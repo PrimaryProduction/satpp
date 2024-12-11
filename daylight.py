@@ -1,0 +1,161 @@
+
+import numpy as np
+
+def thekaekara(jday):
+    day_points = [
+        0., 3., 31., 42., 59., 78., 90., 93., 120., 133., 151., 170.,
+        181., 183., 206., 212., 243., 265., 273., 277., 304., 306.,
+        334., 355., 365.
+    ]
+    ir_points = [
+        1399., 1399., 1393., 1389., 1378., 1364., 1355., 1353.,
+        1332., 1324., 1316., 1310., 1309., 1309., 1312., 1313.,
+        1329., 1344., 1350., 1353., 1347., 1375., 1392., 1398., 1399.
+    ]
+
+    # NOTE (jad): I would personally use np.argmin here but I want the initial version to closely follow
+    # what was done in the fortran version
+    for i in range(len(day_points)):
+        idx = i
+        if i >= jday:
+            break
+
+    if idx == 0:
+        return ir_points[idx]
+    else:
+        temp = (jday - day_points[idx - 1]) / (day_points[idx] - day_points[idx - 1])
+        return ir_points[idx - 1] - (ir_points[idx - 1] - ir_points[idx]) * temp
+
+
+def compute_zenith(day_of_year, lat, time_of_day):
+    """Compute Zenith using XXX
+    
+    Ref
+    ---
+    YYY
+    """
+    _,delta,phi = compute_sunrise(day_of_year, lat, return_all=True)
+    th = (time_of_day - 12) * (np.pi / 12)
+    zen = np.sin(delta) * np.sin(phi) + np.cos(delta) * np.cos(phi) * np.cos(th)
+    zen = np.maximum(zen, -1)
+    zen = np.minimum(zen,  1)
+    return (np.pi / 2.) - np.asin(zen)
+
+
+def compute_zenith_time(day_of_year, lat, zenith_deg):
+    _,delta,phi = compute_sunrise(day_of_year, lat, return_all=True)
+    zenith_rad  = np.deg2rad(zenith_deg)
+    cos_theta   = ((np.cos(zenith_rad) - (np.sin(delta) * np.sin(phi))) / 
+                   (np.cos(delta) * np.cos(phi)))
+    theta_1     = np.acos(cos_theta)
+
+    def scalar_theta2time(theta_1):
+        if cos_theta <= -1.0:
+            local_time = 0.0
+        elif cos_theta >= 1.0:
+            local_time = -1.0
+        else:
+            local_time = 12.0 + (theta_1 / (np.pi / 12.0))
+        if local_time > 12.0 :
+            local_time = 24.0 - local_time
+        return local_time
+
+    def array_theta2time(theta_1):
+        local_time = 12.0 + (theta_1 / (np.pi / 12.0))
+        local_time[cos_theta <= -1.0] =  0
+        local_time[cos_theta >= 1.0]  = -1
+        local_time[local_time > 12.0] = 24.0 - local_time[local_time > 12.0]
+        return local_time
+
+    try:
+        return array_theta2time(theta_1)
+    except TypeError:
+        return scalar_theta2time(theta_1)
+
+
+def compute_sunrise(day_of_year, lat, return_all=False):
+    """Compute the XXX sunrise using YYY
+    
+    
+    Ref
+    ---
+
+    """
+    theta = (2 * np.pi * day_of_year) / 365.
+    delta = (0.006918 - 0.399912 * np.cos(theta) + 0.070257 * np.sin(theta) - 
+             0.060758 * np.cos(2. * theta) + 0.000907 * np.sin(2. * theta) - 
+             0.002697 * np.cos(3. * theta) + 0.001480 * np.sin(3. * theta))
+    phi = np.deg2rad(lat)
+    phidel = -np.tan(phi) * np.tan(delta)
+    phidel = np.maximum(phidel, -1)
+    phidel = np.minimum(phidel,  1)
+    if return_all:
+        return 12 - np.rad2deg(np.acos(phidel)) / 15, delta, phi
+    else:
+        return 12 - np.rad2deg(np.acos(phidel)) / 15
+
+mnlen = np.array([31,28,31,30,31,30,31,31,30,31,30,31])
+
+
+def daylength(day_of_year, lat):
+    """Computes the length of the day (the time between sunrise and
+    sunset) given the day of the year and latitude of the location.
+    Function uses the Brock model for the computations.
+   
+    Parameters
+    ----------
+    dayOfYear : int
+        The day of the year. 1 corresponds to 1st of January
+        and 365 to 31st December (on a non-leap year).
+    lat : float
+        Latitude of the location in degrees. Positive values
+        for north and negative for south.
+    
+    Returns
+    -------
+    d : float
+        Daylength in hours.
+   
+    Ref
+    ---
+    Forsythe et al., "A model comparison for daylength as a
+    function of latitude and day of year", Ecological Modelling,
+    1995. 
+      
+    """
+    latInRad = np.deg2rad(lat)
+    declinationOfEarth = 23.45*np.sin(np.deg2rad(360.0*(283.0+day_of_year)/365.0))
+    mask = -np.tan(latInRad) * np.tan(np.deg2rad(declinationOfEarth))
+    hourAngle = np.rad2deg(np.arccos(-np.tan(latInRad) * np.tan(np.deg2rad(declinationOfEarth))))
+    day_hours = 2.0*hourAngle/15.0
+    day_hours[mask<=-1.0] = 24.0
+    day_hours[mask>= 1.0] = 0
+    return day_hours
+
+def mns_to_doy(mnlist):
+    mnlen = [31,28,31,30,31,30,31,31,30,31,30,31]
+    np.cumsum(mnlen) - 15
+    cmnlen = np.cumsum(mnlen) - 15
+    return cmnlen[mnlist-1]
+
+def times_of_day(day_of_year, lat, num_hours=12):
+    """Generate a vector of times between sunrise and high noon."""
+    sunrise,delta,phi = computeSunrise(day_of_year, lat)
+    sunset  = sunrise + (12. - sunrise) * 2
+    return np.linspace(sunrise, 12, num_hours+1)[:-1]
+
+
+####
+    sunrise, delta, phi = computeSunrise(iday, lat)
+    zen_80_time = compute_zenith_time(delta, phi, 80)
+    times = genTimeArray(zen_80_time, num_time_steps)
+    zenR_array = np.asarray([computeZenith(x, delta, phi) for x in times])
+    delta_t = (12.0 - sunrise) / len(times)
+    start_time_idx = 0
+    start_time = zen_80_time
+    daylength = 2 * (12.0 - sunrise)
+    iom = par * np.pi / (2 * daylength)
+    delta_prestart = start_time - sunrise
+    if debug:
+        print('Daylength: ', daylength)
+        print('iom: ', iom)

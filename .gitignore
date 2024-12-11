@@ -165,3 +165,7 @@ cython_debug/
 
 .DS_Store
 notebooks/.jupyter/
+
+# pixi environments
+.pixi
+*.egg-info
