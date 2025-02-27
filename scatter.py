@@ -1,6 +1,8 @@
 
 import numpy as np
 
+import config
+
 """
 Scattering Coefficients pure seawater at 500nm
 """
@@ -8,8 +10,18 @@ Scattering Coefficients pure seawater at 500nm
 bw500 = 0.00288  # Scattering coefficient of pure sea-water at 500nm
 br488 = 0.00027
 
+def all(wavelengths=None):
+    wavelengths = config.wavelengths if wavelengths is None else wavelengths
+    return dict(
+        ay = calc_ay(wavelengths),
+        bbr = calc_bbr(wavelengths),
+        bw = calc_bw(wavelengths),  
+        aw = calc_aw(wavelengths),
+        d_lambda = np.append(np.diff(wavelengths), np.diff(wavelengths)[-1]))
+
 def calc_bw(wavelengths=None):
-    """Pure sea-water scattering""" 
+    """Pure sea-water scattering"""
+    wavelengths = config.wavelengths if wavelengths is None else wavelengths
     bw = bw500 * (wavelengths / 500.) ** -4.3
     return bw
 
@@ -20,11 +32,13 @@ def calc_bbr(wavelengths=None):
     ===
     Jasmine Bartlett
     """ 
+    wavelengths = config.wavelengths if wavelengths is None else wavelengths
     bbr = 0.5 * br488 * (wavelengths/ 488.) ** -5.3
     return bbr
 
 def calc_ay(wavelengths=None):
     """Absorption by CDOM"""
+    wavelengths = config.wavelengths if wavelengths is None else wavelengths
     ay = np.exp(-0.014 * (wavelengths - 440))
     return ay
 
@@ -35,15 +49,6 @@ def calc_aw(wavelengths=None):
     ---
     DOI:10.1364/AO.36.008710 (Pope & Fry 1997)
     """
-    aw_lambda = np.asarray(
-        [400, 405, 410, 415, 420, 425, 430, 435, 
-         440, 445, 450, 455, 460, 465, 470, 475,
-         480, 485, 490, 495, 500, 505, 510, 515,
-         520, 525, 530, 535, 540, 545, 550, 555,
-         560, 565, 570, 575, 580, 585, 590, 595,
-         600, 605, 610, 615, 620, 625, 630, 635,
-         640, 645, 650, 655, 660, 665, 670, 675,
-         680, 685, 690, 695, 700], dtype=np.float64)
     aw = np.asarray(
         [0.00663, 0.00530, 0.00473, 0.00444, 0.00454, 0.00478, 0.00495, 0.00530,
          0.00635, 0.00751, 0.00922, 0.00962, 0.00979, 0.01011, 0.0106,  0.0114,
@@ -53,5 +58,8 @@ def calc_aw(wavelengths=None):
          0.2224,  0.2577,  0.2644,  0.2678,  0.2755,  0.2834,  0.2916,  0.3012,
          0.3108,  0.325,   0.340,   0.371,   0.410,   0.429,   0.439,   0.448,
          0.465,   0.486,   0.516,   0.559,   0.624])
-    aw_requested=np.interp(wavelengths, aw_lambda, aw)
-    return aw_requested
+    if wavelengths is None:
+        return aw
+    else:
+        return np.interp(wavelengths, config.phyto_wl, aw)
+

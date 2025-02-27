@@ -69,7 +69,7 @@ class Irradiance:
     _air_albedo = None
     
     def __init__(self, zenith_deg, wavelengths=None):
-        self.zenith_deg = np.minimum(zenith_deg, 79.5)
+        self.zenith_deg = zenith_deg #np.minimum(zenith_deg, 79.5)
         self.zenith_rad = np.deg2rad(self.zenith_deg)
         if wavelengths is None:
             self.cfdict = cfdict
@@ -224,7 +224,7 @@ class Irradiance:
 
                 'diffuse': self.diffuse_irradiance}
 
-def irradiance(zenith_deg):
-    ir = Irradiance(zenith_deg)
+def all(zenith_deg, wavelengths=None):
+    ir = Irradiance(zenith_deg, wavelengths=wavelengths)
     return ir.irradiance
 

@@ -2,15 +2,11 @@ import numpy as np
 
 from config import phyto_wl
 
+from size_fraction import brewin as calc_psd
+
 """
 Specific absorption for different phyto plankton types
 """
-
-cm_pn = 0.77
-s_pn = 0.94 / cm_pn
-cm_p = 0.13
-s_p = 0.80 / cm_p
-
 NANO  = np.asarray([0.01600000, 0.017600,   0.02426667, 0.0265625, 0.02776562,  0.02896875, 
                     0.03017188, 0.031375,   0.03257812, 0.03241667, 0.03020833, 0.0280000,
                     0.03135000, 0.034700,   0.03242917, 0.03015833, 0.0278875,  0.02561667,
@@ -43,41 +39,29 @@ MICRO = np.asarray([0.01518182, 0.0167,     0.01686667, 0.0176,     0.018475,   
                     0.0165,     0.01480769, 0.01311538, 0.01067647, 0.00711765, 0.00355882, 0.])
 
 
-def size_fractions(chl):
-    '''
-    Calculate Chl size fractions for different phytoplankton size classes.
-    
-    coefficients taken from Brewin et al 2011 and 2015
-    '''
-    #compute fractions
-    pico_chl  = cm_p * (1.0 - np.exp(-s_p * chl))
-    nano_chl  = cm_pn * (1.0 - np.exp(-s_pn * chl)) - pico_chl
-    micro_chl = chl - (cm_pn * (1.0 - np.exp(-s_pn * chl)))
-    pico_chl  = np.atleast_1d(np.where(pico_chl>=0,  pico_chl, 0))
-    nano_chl  = np.atleast_1d(np.where(nano_chl>=0,  nano_chl, 0))
-    micro_chl = np.atleast_1d(np.where(micro_chl>=0, micro_chl, 0))
-    return pico_chl, nano_chl, micro_chl
 
 def calc_ac(chl, wavelengths=None):
-    '''
-    Calculate Chl fractions for different phytoplankton size classes.
+    """Calculate absorption by different phytoplankton size classes.
     
-    coefficients taken from Brewin et al 2011 and 2015
-    '''
-    pico_chl, nano_chl, micro_chl = size_fractions(chl)
+    
+    coefficients taken from Brewin et al 2011 and 2015"""
+    pico_chl, nano_chl, micro_chl = calc_psd(chl)
 
     if wavelengths is not None:
-        pico_abs_wls  = np.interp(wavelengths, phyto_wl, PICO)
-        nano_abs_wls  = np.interp(wavelengths, phyto_wl, NANO)
-        micro_abs_wls = np.interp(wavelengths, phyto_wl, MICRO)
+        pico_abs  = np.interp(wavelengths, phyto_wl, PICO)
+        nano_abs  = np.interp(wavelengths, phyto_wl, NANO)
+        micro_abs = np.interp(wavelengths, phyto_wl, MICRO)
     else:
-        pico_abs_wls  = PICO
-        nano_abs_wls  = NANO
-        micro_abs_wls = MICRO
+        pico_abs  = PICO
+        nano_abs = NANO
+        micro_abs = MICRO
 
-    absorption = ((pico_abs_wls  * pico_chl[...,None]) + 
-                  (nano_abs_wls  * nano_chl[...,None]) + 
-                  (micro_abs_wls * micro_chl[...,None]))
+    if np.iterable(chl):
+        absorption = ((pico_abs  * pico_chl[...,None]) + 
+                      (nano_abs  * nano_chl[...,None]) + 
+                      (micro_abs * micro_chl[...,None]))
+    else:
+        absorption = (pico_abs*pico_chl + nano_abs*nano_chl + micro_abs*micro_chl)
     mean_absorption = absorption.mean(axis=-1)
     return (absorption, np.squeeze(mean_absorption))
 
