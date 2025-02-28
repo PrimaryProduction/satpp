@@ -40,7 +40,7 @@ MICRO = np.asarray([0.01518182, 0.0167,     0.01686667, 0.0176,     0.018475,   
 
 
 
-def calc_ac(chl, wavelengths=None):
+def calc_ac(chl, wavelengths=None, size_class="all"):
     """Calculate absorption by different phytoplankton size classes.
     
     
@@ -61,7 +61,16 @@ def calc_ac(chl, wavelengths=None):
                       (nano_abs  * nano_chl[...,None]) + 
                       (micro_abs * micro_chl[...,None]))
     else:
-        absorption = (pico_abs*pico_chl + nano_abs*nano_chl + micro_abs*micro_chl)
+        if "n" in size_class.lower():
+            print("nano")
+            absorption = nano_abs*nano_chl 
+        elif "m" in size_class.lower():
+            absorption = micro_abs*micro_chl 
+        elif "p" in size_class.lower():
+            absorption = pico_abs*pico_chl 
+        else:
+            absorption = (pico_abs*pico_chl + nano_abs*nano_chl + micro_abs*micro_chl)
+
     mean_absorption = absorption.mean(axis=-1)
     return (absorption, np.squeeze(mean_absorption))
 

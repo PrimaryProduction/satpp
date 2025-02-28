@@ -49,12 +49,14 @@ def instant(dtm, lat, par, wavelengths=None, cloud=0, verbose=False):
     sol = daydict["TOA_Irr"]
     direct  = direct * sol / 1353.
     diffuse = diffuse * sol / 1353.
-    print("direct:", direct)
-    print("diffuse:", diffuse)
+    if verbose:
+        print("direct:", direct)
+        print("diffuse:", diffuse)
     i_direct  =  np.sum(direct * np.cos(zenithR))
     i_diffuse =  np.sum(diffuse)
-    print("i_direct:", i_direct)
-    print("i_diffuse:", i_diffuse)
+    if verbose:
+        print("i_direct:", i_direct)
+        print("i_diffuse:", i_diffuse)
     i_surface = i_direct + i_diffuse
 
     # compute and correct for albedo
@@ -109,3 +111,4 @@ def instant(dtm, lat, par, wavelengths=None, cloud=0, verbose=False):
     if verbose:
         print('I_Z: ', i_zero)
     return {"direct":direct, "diffuse":diffuse, "total": total, "i_zero":i_zero}
+
