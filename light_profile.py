@@ -23,7 +23,8 @@ def compute_profile(chl_profile,
     mu_d = (direct * np.cos(zenw) + diffuse * 0.831000) / I0
     
     ac,_ = calc_ac(chl_profile, wavelengths)
-    ac440 = ac[:,np.where(wavelengths==440.0)[0][0]]
+    ac440idx = np.argmin(np.abs(wavelengths-440))
+    ac440 = ac[:,ac440idx]
     ay440 = yellow_substance * ac440
     atot = scdict["aw"] + ac + (ay440[:,np.newaxis] * scdict["ay"]) + 2.0 * scdict["bbr"]
 
