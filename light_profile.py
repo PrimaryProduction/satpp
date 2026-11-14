@@ -46,7 +46,7 @@ def compute_profile(chl_profile,
     Iz = np.array(Izlist)[1:,:]
     izpar=(Iz*scdict["d_lambda"]).sum(axis=1)
     euphotic_depth = depths[np.nonzero(izpar/izpar[0]>=0.01)[0].max()]
-    return dict(Iz=Iz, IzPAR=izpar, K=K, 
+    return dict(Iz=Iz, IzPAR=izpar, K=K, mu_d=mu_d,
                 euphotic_depth=euphotic_depth, atot=atot)
 
     x=np.log10(100*izpar/izpar[0])[::-1] #need to reverse arrays as np.interp cannot handle decreasing values of x :( 

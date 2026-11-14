@@ -84,7 +84,7 @@ def zenith_time(dtm, lat, zenith_deg, return_dtm=True):
     zenith_rad  = np.deg2rad(zenith_deg)
     cos_theta   = ((np.cos(zenith_rad) - (np.sin(dlt) * np.sin(phi))) / 
                    (np.cos(dlt) * np.cos(phi)))
-    theta_1     = np.acos(cos_theta)
+    theta_1     = np.arccos(cos_theta)
 
     def scalar_theta2time(theta_1):
         if cos_theta <= -1.0:
@@ -131,7 +131,7 @@ def sunrise(dtm, lat, return_dtm=True, return_all=False):
     phidel = -np.tan(phi) * np.tan(delta(dtm))
     phidel = np.maximum(phidel, -1)
     phidel = np.minimum(phidel,  1)
-    srise = 12 - np.rad2deg(np.acos(phidel)) / 15
+    srise = 12 - np.rad2deg(np.arccos(phidel)) / 15
     if return_dtm:
         srise = decimal_hour_to_dtm(dtm, srise)
     if return_all:
