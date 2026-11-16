@@ -2,13 +2,13 @@
 import numpy as np
 import pandas as pd
 
-import absorption
-import irradiance
-import daylight
-import scatter
-import config
+from . import absorption
+from . import irradiance
+from . import daylight
+from . import scatter
+from . import config
 
-import irradiance as bird_irr
+from . import irradiance as bird_irr
 
 def instant(dtm, lat, par, wavelengths=None, cloud=0, verbose=False):
     """_summary_
@@ -34,7 +34,14 @@ def instant(dtm, lat, par, wavelengths=None, cloud=0, verbose=False):
     #Calculate daylengths etc
     daydict = daylight.all(dtm, lat)
     zenithR = daydict["zenith_rad"]
-    iom = par * np.pi / (2 * daydict["daylength"])
+    # Day length from the same declination as sunrise(), so that the sine shape below is
+    # zero at sunrise and sunset (daylight.daylength uses a different declination formula).
+    dl = daylight.daylength_hours(dtm, lat)
+    iom = par * np.pi / (2 * dl)
+    if np.cos(zenithR) <= 0 or dl <= 0:
+        # sun at or below the horizon
+        zeros = np.zeros(len(wavelengths))
+        return {"direct": zeros, "diffuse": zeros.copy(), "total": zeros.copy(), "i_zero": 0.0}
     if verbose:
         print('Daylength: ', daydict["daylength"])
         print('iom: ', iom)
@@ -92,8 +99,8 @@ def instant(dtm, lat, par, wavelengths=None, cloud=0, verbose=False):
 
     # Calculate surface irradiance from total daily surface irradiance
     # (e.g. satellite PAR)
-    frac_of_day = ((dtm - daydict["sunrise"]).seconds/3600)/daydict["daylength"]
-    i_surface_par = iom * np.sin(np.pi * frac_of_day)
+    frac_of_day = ((pd.to_datetime(dtm) - daydict["sunrise"]).total_seconds()/3600)/dl
+    i_surface_par = iom * np.sin(np.pi * np.clip(frac_of_day, 0, 1))
         
     if verbose:
         print('Isurface : ', i_surface.sum())

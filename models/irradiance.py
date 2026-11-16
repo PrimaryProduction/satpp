@@ -3,7 +3,7 @@ import numpy as np
 from scipy.interpolate import interp1d
 from scipy.spatial import KDTree
 
-import config
+from . import config
 
 def interpolate_lut(wavelengths):
     c = np.asarray(
@@ -122,9 +122,12 @@ class Irradiance:
         else:
             airmass = self.airmass
         # AEROSOL SCATTERING AND ABSORBTION
+        # Bird (1984): alpha1/beta1 below 0.5 um, alpha2/beta2 from 0.5 um. The split used to be
+        # at array index 10, which is 500 nm only on the 24-band coefficient grid.
+        lo = wld < 0.5
         ta = np.zeros_like(self.tr)
-        ta[..., 0:10] = np.exp(-self.beta1 * wld[0:10] ** (-self.alpha1) * airmass)
-        ta[..., 10:]  = np.exp(-self.beta2 * wld[10:]  ** (-self.alpha2) * airmass)
+        ta[..., lo]  = np.exp(-self.beta1 * wld[lo] ** (-self.alpha1) * airmass)
+        ta[..., ~lo] = np.exp(-self.beta2 * wld[~lo] ** (-self.alpha2) * airmass)
         return ta
     @property
     def ta(self):

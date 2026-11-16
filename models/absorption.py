@@ -1,8 +1,8 @@
 import numpy as np
 
-from config import phyto_wl
+from .config import phyto_wl
 
-from size_fraction import brewin as calc_psd
+from .size_fraction import brewin as calc_psd
 
 """
 Specific absorption for different phyto plankton types

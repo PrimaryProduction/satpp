@@ -1,7 +1,7 @@
 
 import numpy as np
 
-from config import phyto_wl
+from .config import phyto_wl
 
 cm_pn = 0.77
 s_pn = 0.94 / cm_pn

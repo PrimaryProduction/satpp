@@ -1,7 +1,7 @@
 
 import numpy as np
 
-import config
+from . import config
 
 """
 Scattering Coefficients pure seawater at 500nm

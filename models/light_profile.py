@@ -1,9 +1,9 @@
 
 import numpy as np
 
-import config
-import scatter
-from absorption import calc_ac
+from . import config
+from . import scatter
+from .absorption import calc_ac
 
 def compute_profile(chl_profile,
                     zenith_deg,
@@ -40,17 +40,14 @@ def compute_profile(chl_profile,
     bb = bc * bbtilda[:,np.newaxis] + scdict["bw"] * 0.50
     K = (atot + bb) / mu_d
     
+    # Irradiance at the top of each layer: Iz[0] is the subsurface value I0, and
+    # Iz[j] = I0 * prod_{i<j} exp(-K_i dz_i). (Previously Izlist[1:] was used, which
+    # attenuated the surface value by one layer and shifted the profile down one step.)
     Izlist = [I0,]
     for dz, Ki in zip(np.gradient(depths), K):
         Izlist.append(Izlist[-1] * np.exp(-Ki * dz))
-    Iz = np.array(Izlist)[1:,:]
+    Iz = np.array(Izlist)[:-1,:]
     izpar=(Iz*scdict["d_lambda"]).sum(axis=1)
     euphotic_depth = depths[np.nonzero(izpar/izpar[0]>=0.01)[0].max()]
     return dict(Iz=Iz, IzPAR=izpar, K=K, mu_d=mu_d,
                 euphotic_depth=euphotic_depth, atot=atot)
-
-    x=np.log10(100*izpar/izpar[0])[::-1] #need to reverse arrays as np.interp cannot handle decreasing values of x :( 
-    y=depth_array[::-1]
-    euphotic_depth=np.interp(0,x,y)
-    euph_id=np.where(depth_array<euphotic_depth)[0][-1]
-    return izpar, Iz, K, euphotic_depth, euph_id, ac

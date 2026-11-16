@@ -31,18 +31,10 @@ def thekaekara(dtm):
         1329., 1344., 1350., 1353., 1347., 1375., 1392., 1398., 1399.
     ]
 
-    # NOTE (jad): I would personally use np.argmin here but I want the initial version to closely follow
-    # what was done in the fortran version
-    for i in range(len(day_points)):
-        idx = i
-        if i >= jday:
-            break
-
-    if idx == 0:
-        return ir_points[idx]
-    else:
-        temp = (jday - day_points[idx - 1]) / (day_points[idx] - day_points[idx - 1])
-        return ir_points[idx - 1] - (ir_points[idx - 1] - ir_points[idx]) * temp
+    # Linear interpolation in the table. (The loop used to compare the index i with jday
+    # instead of day_points[i], so from late January on it extrapolated the last segment;
+    # the error cancels when the spectrum is scaled to daily PAR.)
+    return float(np.interp(jday, day_points, ir_points))
 
 def delta(dtm):
     """Compute delta component of sunrise"""
@@ -90,7 +82,8 @@ def zenith_time(dtm, lat, zenith_deg, return_dtm=True):
         if cos_theta <= -1.0:
             local_time = 0.0
         elif cos_theta >= 1.0:
-            local_time = -1.0
+            # The sun never gets this close to the zenith on this day
+            return None if return_dtm else -1.0
         else:
             local_time = 12.0 + (theta_1 / (np.pi / 12.0))
         if local_time > 12.0 :
@@ -142,13 +135,29 @@ def sunrise(dtm, lat, return_dtm=True, return_all=False):
 def time_range(dtm, lat, steps=12, zenith_deg=None):
     """Generate a vector of times between sunrise and high noon."""
     dtm = pd.to_datetime(dtm)
-    if zenith_deg is None:
+    dtm1 = None if zenith_deg is None else zenith_time(dtm, lat, zenith_deg)
+    if dtm1 is None:
+        # no zenith limit, or the sun never reaches zenith_deg: start at sunrise
         dtm1 = sunrise(dtm, lat)
-    else:
-        dtm1 = zenith_time(dtm, lat, zenith_deg)
     noon = dtm.normalize() + pd.Timedelta('12:00:00')
     return pd.date_range(dtm1, noon+(noon-dtm1), periods=steps)
 
+
+
+def daylength_hours(dtm, lat):
+    """Day length [h] consistent with sunrise() (same declination), 2*(12 - sunrise)."""
+    return 2 * (12 - sunrise(dtm, lat, return_dtm=False))
+
+
+def time_midpoints(dtm, lat, steps=12):
+    """Mid-points of `steps` equal intervals between sunrise and sunset, and the interval
+    length in hours. Integrating a rate over these times with the midpoint rule gives a
+    daily total, and surface_light.instant never sees sunrise or sunset exactly."""
+    dtm = pd.to_datetime(dtm)
+    sr = sunrise(dtm, lat)
+    dl = daylength_hours(dtm, lat)
+    frac = (np.arange(steps) + 0.5) / steps
+    return pd.DatetimeIndex([sr + pd.Timedelta(hours=f * dl) for f in frac]), dl / steps
 
 
 def daylength(dtm, lat):
@@ -207,19 +216,3 @@ def daylength(dtm, lat):
 #    np.cumsum(mnlen) - 15
 #    cmnlen = np.cumsum(mnlen) - 15
 #    return cmnlen[mnlist-1]
-
-
-####
-    sunrise, delta, phi = computeSunrise(iday, lat)
-    zen_80_time = compute_zenith_time(delta, phi, 80)
-    times = genTimeArray(zen_80_time, num_time_steps)
-    zenR_array = np.asarray([computeZenith(x, delta, phi) for x in times])
-    delta_t = (12.0 - sunrise) / len(times)
-    start_time_idx = 0
-    start_time = zen_80_time
-    daylength = 2 * (12.0 - sunrise)
-    iom = par * np.pi / (2 * daylength)
-    delta_prestart = start_time - sunrise
-    if debug:
-        print('Daylength: ', daylength)
-        print('iom: ', iom)
