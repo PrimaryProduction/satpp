@@ -6,6 +6,8 @@ Primary production models driven with satellite-derived data.
                        arrigo08, marra03, vgpm, drpp, kiefer_mitchell, cbpm05, uitz10,
                        belanger13, hirawake, zoffoli18, arteaga16, hirata09, kameda05,
                        ondrusek01)
+      geostationary/   GOCI / GOCI-II models: goci_abpm (Wu et al. 2022), asaoka20,
+                       son05, kosc_vgpm (YSVGPM and Kameda-Ishizaka for Korean waters)
     hybrid.py          mix-and-match of optics, light and physiology from PSM, CAFE, AbPM and WRM
     hybrid.ipynb       validations, factorial comparison, CbPM2 and nutrient sections
 

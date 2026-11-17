@@ -22,8 +22,15 @@ Arteaga et al. (2016):                     arteaga16
 Hirata et al. (2009), surface only:        hirata09
 Kameda & Ishizaka (2005):                  kameda05
 Ondrusek et al. (2001):                    ondrusek01
+Noon light fields of every model (for light_attenuation.ipynb):  light_fields
+Geostationary (GOCI) models:
+  Wu et al. (2022) diurnal AbPM:           goci_abpm
+  Asaoka et al. (2020) Hiroshima Bay:      asaoka20
+  Son et al. (2005) Yellow Sea:            son05
+  Regional VGPM family (YSVGPM, KI):       kosc_vgpm
 Shared helpers for the catalogue modules:  common
 
-One notebook per model lives in ../model_notebooks; hybrid.py at the repository root combines
+One notebook per model lives in ../model_notebooks (geostationary models in
+../model_notebooks/geostationary); hybrid.py at the repository root combines
 the PSM, CAFE, AbPM and WRM components.
 """
