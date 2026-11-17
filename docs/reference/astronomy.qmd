@@ -1,0 +1,579 @@
+---
+title: "astronomy"
+---
+
+## `pp_models.astronomy`
+
+
+```text
+Solar geometry and day length.
+
+Modules
+-------
+solar
+    Yearday-based geometry with the OSU/CAFE conventions, used by most models.
+daylight
+    Datetime-based geometry and top-of-atmosphere irradiance, used by the PSM.
+```
+
+## `pp_models.astronomy.daylight`
+
+
+```text
+Datetime-based solar geometry used by the PSM.
+
+Declination follows Spencer (1971), the top-of-atmosphere irradiance follows
+Thekaekara (1973), and ``daylength`` uses the Brock model (Forsythe et al. 1995).
+Times are local solar time taken from the datetime.
+```
+
+### `all`
+
+```python
+def all(dtm, lat)
+```
+
+Top-of-atmosphere irradiance, sunrise, day length and zenith angle.
+
+**Parameters**
+
+
+`dtm` : *datetime-like*
+:   Date and local solar time.
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+
+**Returns**
+
+
+`dict`
+:   ``TOA_Irr`` \[W m-2\], ``sunrise`` (Timestamp), ``daylength`` \[h, Brock model\] and ``zenith_rad`` \[rad\] at `dtm`.
+
+
+### `time_of_day`
+
+```python
+def time_of_day(dtm)
+```
+
+Decimal hour of a datetime.
+
+**Parameters**
+
+
+`dtm` : *datetime-like*
+:   Date and time.
+
+
+**Returns**
+
+
+`float`
+:   Hour of the day \[h\].
+
+
+### `thekaekara`
+
+```python
+def thekaekara(dtm)
+```
+
+Top-of-atmosphere solar irradiance for the day of the year.
+
+Linear interpolation in the Thekaekara (1973) table.
+
+**Parameters**
+
+
+`dtm` : *datetime-like*
+:   Date.
+
+
+**Returns**
+
+
+`float`
+:   Solar irradiance \[W m-2\].
+
+
+### `delta`
+
+```python
+def delta(dtm)
+```
+
+Solar declination (Spencer 1971).
+
+**Parameters**
+
+
+`dtm` : *datetime-like*
+:   Date.
+
+
+**Returns**
+
+
+`float`
+:   Declination \[rad\].
+
+
+### `zenith`
+
+```python
+def zenith(dtm, lat)
+```
+
+Solar zenith angle at a given date and local solar time.
+
+**Parameters**
+
+
+`dtm` : *datetime-like*
+:   Date and local solar time.
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+
+**Returns**
+
+
+`float`
+:   Zenith angle \[rad\].
+
+
+### `zenith_time`
+
+```python
+def zenith_time(dtm, lat, zenith_deg, return_dtm=True)
+```
+
+Morning time at which the sun reaches a given zenith angle.
+
+**Parameters**
+
+
+`dtm` : *datetime-like*
+:   Date.
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`zenith_deg` : *float or ndarray*
+:   Zenith angle \[degrees\].
+
+`return_dtm` : *bool, optional*
+:   Return a Timestamp (default) instead of a decimal hour.
+
+
+**Returns**
+
+
+`Timestamp, float, ndarray or None`
+:   Time before noon at which the zenith angle is `zenith_deg`. For a scalar angle the sun never reaches, None (or -1.0 if `return_dtm` is False). For an array, decimal hours with -1 where the angle is never reached and 0 where the sun never sets.
+
+
+### `decimal_hour_to_dtm`
+
+```python
+def decimal_hour_to_dtm(dtm, hour)
+```
+
+Combine a date and a decimal hour into a Timestamp.
+
+**Parameters**
+
+
+`dtm` : *Timestamp*
+:   Date.
+
+`hour` : *float*
+:   Decimal hour \[h\].
+
+
+**Returns**
+
+
+`Timestamp`
+:   Date at the given hour, to the second.
+
+
+### `sunrise`
+
+```python
+def sunrise(dtm, lat, return_dtm=True, return_all=False)
+```
+
+Time of sunrise.
+
+**Parameters**
+
+
+`dtm` : *datetime-like*
+:   Date.
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`return_dtm` : *bool, optional*
+:   Return a Timestamp (default) instead of a decimal hour.
+
+`return_all` : *bool, optional*
+:   Also return the declination and the latitude in radians.
+
+
+**Returns**
+
+
+`sunrise` : *Timestamp or float*
+:   Time of sunrise.
+
+`delta` : *float*
+:   Declination \[rad\], only if `return_all` is True.
+
+`phi` : *float*
+:   Latitude \[rad\], only if `return_all` is True.
+
+
+### `time_range`
+
+```python
+def time_range(dtm, lat, steps=12, zenith_deg=None)
+```
+
+Equally spaced times between sunrise and the symmetric afternoon time.
+
+**Parameters**
+
+
+`dtm` : *datetime-like*
+:   Date.
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`steps` : *int, optional*
+:   Number of times. Default 12.
+
+`zenith_deg` : *float, optional*
+:   Start when the sun reaches this zenith angle instead of at sunrise.
+
+
+**Returns**
+
+
+`DatetimeIndex`
+:   Times from the start to its mirror image about noon.
+
+
+### `daylength_hours`
+
+```python
+def daylength_hours(dtm, lat)
+```
+
+Day length consistent with `sunrise`.
+
+**Parameters**
+
+
+`dtm` : *datetime-like*
+:   Date.
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+
+**Returns**
+
+
+`float`
+:   Day length \[h\], ``2 (12 - sunrise)``.
+
+
+### `time_midpoints`
+
+```python
+def time_midpoints(dtm, lat, steps=12)
+```
+
+Mid-points of equal intervals between sunrise and sunset.
+
+Integrating a rate over these times with the midpoint rule gives a daily total, and `pp_models.light.surface.instant` never sees sunrise or sunset exactly.
+
+**Parameters**
+
+
+`dtm` : *datetime-like*
+:   Date.
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`steps` : *int, optional*
+:   Number of intervals. Default 12.
+
+
+**Returns**
+
+
+`times` : *DatetimeIndex*
+:   Interval mid-points.
+
+`dt_h` : *float*
+:   Interval length \[h\].
+
+
+### `daylength`
+
+```python
+def daylength(dtm, lat)
+```
+
+Day length with the Brock model.
+
+**Parameters**
+
+
+`dtm` : *datetime-like*
+:   Date.
+
+`lat` : *float or array_like*
+:   Latitude \[degrees north\].
+
+
+**Returns**
+
+
+`float or ndarray`
+:   Day length \[h\]; 24 under the midnight sun and 0 in polar night.
+
+
+**References**
+
+
+Forsythe, W. C. et al. (1995). A model comparison for daylength as a function of latitude and day of year. Ecological Modelling, 80, 87-95.
+
+## `pp_models.astronomy.solar`
+
+
+```text
+Solar geometry from latitude and yearday.
+
+The functions follow the conventions of the OSU/CAFE C code: the declination is
+``23.5 cos(2 pi (yd - 172) / 365)`` degrees, there is no equation of time, and
+hours are local solar time (noon = 12). For datetime-based geometry with the
+Thekaekara top-of-atmosphere irradiance, used by the PSM surface-light model, see
+`pp_models.astronomy.daylight`.
+```
+
+### `declination_rad`
+
+```python
+def declination_rad(yd)
+```
+
+Solar declination with the OSU/CAFE formula.
+
+**Parameters**
+
+
+`yd` : *float or array_like*
+:   Day of the year.
+
+
+**Returns**
+
+
+`float or ndarray`
+:   Declination \[rad\].
+
+
+### `daylength_days`
+
+```python
+def daylength_days(lat, yd)
+```
+
+Day length as a fraction of a day.
+
+**Parameters**
+
+
+`lat` : *float or array_like*
+:   Latitude \[degrees north\].
+
+`yd` : *float or array_like*
+:   Day of the year.
+
+
+**Returns**
+
+
+`float or ndarray`
+:   Day length \[d\], between 0 (polar night) and 1 (midnight sun).
+
+
+### `daylength_hours`
+
+```python
+def daylength_hours(lat, yd)
+```
+
+Day length in hours.
+
+**Parameters**
+
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+
+**Returns**
+
+
+`float`
+:   Day length \[h\].
+
+
+### `sun_times`
+
+```python
+def sun_times(lat, yd)
+```
+
+Sunrise and sunset in local solar time.
+
+**Parameters**
+
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+
+**Returns**
+
+
+`sunrise, sunset` : *float*
+:   Times \[h\], symmetric about noon.
+
+
+### `noon_zenith_deg`
+
+```python
+def noon_zenith_deg(lat, yd)
+```
+
+Solar zenith angle at local noon.
+
+The C code's construction with ``cos(pi)`` reduces to ``|lat - declination|``.
+
+**Parameters**
+
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+
+**Returns**
+
+
+`float`
+:   Zenith angle \[degrees\].
+
+
+### `solar_zenith_deg`
+
+```python
+def solar_zenith_deg(lat, yd, hour)
+```
+
+Solar zenith angle at a given local solar time.
+
+**Parameters**
+
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`hour` : *float or array_like*
+:   Local solar time \[h\].
+
+
+**Returns**
+
+
+`float or ndarray`
+:   Zenith angle \[degrees\]; values above 90 mean the sun is below the horizon.
+
+
+### `solar_cosine`
+
+```python
+def solar_cosine(lat, yd, frac)
+```
+
+Cosine of the solar zenith angle at fractions of the photoperiod.
+
+**Parameters**
+
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`frac` : *float or array_like*
+:   Fraction of the photoperiod, 0 at sunrise and 1 at sunset.
+
+
+**Returns**
+
+
+`float or ndarray`
+:   Cosine of the zenith angle, clipped to \[0, 1\].
+
+
+### `mean_daylight_zenith_deg`
+
+```python
+def mean_daylight_zenith_deg(lat, yd, n=200)
+```
+
+Mean solar zenith angle over the daylight hours.
+
+**Parameters**
+
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`n` : *int, optional*
+:   Number of hour angles between sunrise and sunset. Default 200.
+
+
+**Returns**
+
+
+`float`
+:   Mean zenith angle \[degrees\]; 90 during polar night.
+

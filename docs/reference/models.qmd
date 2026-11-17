@@ -1,0 +1,3762 @@
+---
+title: "models"
+---
+
+## `pp_models.models`
+
+
+```text
+Primary production models, one module per model.
+
+Chl x P-I curve
+    psm (Platt & Sathyendranath 1988; Kulk et al. 2020), vgpm, kameda05, drpp,
+    son05, kosc_vgpm (YSVGPM), asaoka20.
+Chl x absorbed light
+    morel91, uitz10, belanger13.
+Absorption x quantum yield
+    kiefer_mitchell, marra03, ondrusek01, abpm, zoffoli18, cafe, wrm, hirawake,
+    hirata09, goci_abpm.
+Carbon x growth rate
+    arrigo08, cbpm05, cbpm (CbPM2), arteaga16.
+
+The geostationary (GOCI) models are goci_abpm, asaoka20, son05 and kosc_vgpm.
+Relationships shared between models live in the other subpackages.
+```
+
+## `pp_models.models.abpm`
+
+
+```text
+AbPM absorption-based primary production model (Wu et al. 2024).
+
+AbPM: absorption-based primary production model (Lee et al. 1996, 2011), as described in
+Wu, Lee, Goes, Gomes & Wei (2024), Remote Sens. Environ. 302, 113983,
+doi:10.1016/j.rse.2023.113983, with the implementation details they defer to
+Zoffoli, Lee & Marra (2018), Front. Mar. Sci. 5:446, doi:10.3389/fmars.2018.00446.
+
+    NPP     = 12000 * integral_0^Zeu  phi(z) * Eabs(z) dz                 [mg C m-2 d-1]
+    Eabs(z) = integral_400^700 aph(l) Eday(z,l) dl                 [mol photons m-3 d-1]
+    Eday(z,l) = Eday(0-,l) exp(-Kd(l) z)                                    (Wu Eq. 5)
+    phi(z)  = phi_m * K_phi / (K_phi + PARday(z)) * exp(-nu * PARday(z))     (Wu Eq. 6)
+
+with phi_m = 0.06 mol C (mol photons)-1, K_phi = 10 mol photons m-2 d-1 and nu = 0.01
+(m2 d mol-1; the paper lists mol photons m-2 d-1) kept constant (Wu et al. 2024).
+Unlike CAFE and PSM there is no time of day: light and quantum yield are daily
+quantities (Kiefer & Mitchell 1983), irradiance is downwelling (no scalar conversion),
+and aph is constant with depth.
+
+Choices this module makes where the papers do not give the detail:
+  * aph(l) from aph(443) with the Lee et al. (1998, Table 2) model on aph(440); aph(440)
+    is solved from aph(443). The model can go negative in the red for small aph; values
+    are clipped at zero.
+  * Eday(0-,l) = PAR * normalised spectrum. Zoffoli et al. use a HydroLight spectrum
+    (their Table A1, 2 nm); here the ASTM G173 PAR spectrum from pp_models.optics,
+    renormalised. No surface loss is applied (none is described); `surface_loss` sets
+    one.
+  * Kd(l) from total a and bb with Lee et al. (2005) at the mean daylight solar zenith
+    angle (Zoffoli et al.: "average daily zenith angle"). `kd_model="lee2013"` uses the
+    Lee et al. (2013) form with the bb ratio term (coefficients as commonly cited:
+    m1 = 4.259, gamma = 0.265; check against the paper before relying on it).
+  * a = aw + aph + adg(443) exp(-S (l - 443)), S = 0.015 nm-1 (QAA default);
+    bb = bbw (Zhang et al. 2009, via pp_models.optics) + bbp(443) (443/l)^eta.
+  * Zeu = depth of 1 % of surface PARday (`zeu_frac=0.005` for the 0.5 % Wu et al. 2021
+    suggest).
+```
+
+### `kd`
+
+```python
+def kd(a, bb, bbw, zenith_deg, model='lee2005')
+```
+
+Diffuse attenuation with the AbPM choice of formula.
+
+**Parameters**
+
+
+`a` : *array_like*
+:   Total absorption \[m-1\].
+
+`bb` : *array_like*
+:   Total backscattering \[m-1\].
+
+`bbw` : *array_like*
+:   Backscattering by water \[m-1\] (used by Lee et al. 2013).
+
+`zenith_deg` : *float*
+:   Solar zenith angle \[degrees\].
+
+`model` : *{'lee2005', 'lee2013'}, optional*
+:   Formula. Default 'lee2005'.
+
+
+**Returns**
+
+
+`ndarray`
+:   Kd \[m-1\].
+
+
+### `quantum_yield`
+
+```python
+def quantum_yield(par_day, phi_m=0.06, K_phi=10.0, nu=0.01)
+```
+
+Quantum yield from daily PAR (Wu et al. 2024, Eq. 6).
+
+**Parameters**
+
+
+`par_day` : *float or array_like*
+:   Daily PAR at depth \[mol photons m-2 d-1\].
+
+`phi_m` : *float, optional*
+:   Maximum quantum yield \[mol C (mol photons)-1\]. Default 0.06.
+
+`K_phi` : *float, optional*
+:   Half-saturation PAR \[mol photons m-2 d-1\]. Default 10.
+
+`nu` : *float, optional*
+:   Photoinhibition coefficient \[(mol photons m-2 d-1)-1\]. Default 0.01.
+
+
+**Returns**
+
+
+`float or ndarray`
+:   Quantum yield \[mol C (mol photons)-1\].
+
+
+### `abpm`
+
+```python
+def abpm(PAR, aph_443, adg_443, bbp_443, bbp_s, lat, yd, sst=20.0, phi_m=0.06, K_phi=10.0, nu=0.01, s_dg=0.015, zeu_frac=0.01, kd_model='lee2005', surface_loss=0.0, dz=0.5, zmax=400.0, wavelengths=array([...]), full_output=False)
+```
+
+Daily NPP from the absorption-based model.
+
+``NPP(z) = 12000 phi(z) int aph(l) E(z, l) dl``, with E the daily spectral light and phi a Kiefer & Mitchell yield with photoinhibition, integrated to the euphotic depth.
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR just above the surface \[mol photons m-2 d-1\].
+
+`aph_443` : *float*
+:   Phytoplankton absorption at 443 nm \[m-1\].
+
+`adg_443` : *float*
+:   CDOM + detritus absorption at 443 nm \[m-1\].
+
+`bbp_443` : *float*
+:   Particulate backscattering at 443 nm \[m-1\].
+
+`bbp_s` : *float*
+:   Spectral slope of particulate backscattering.
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`sst` : *float, optional*
+:   Temperature for seawater scattering \[degrees C\]. Default 20.
+
+`phi_m` : *float, optional*
+:   Maximum quantum yield \[mol C (mol photons)-1\]. Default 0.06.
+
+`K_phi` : *float, optional*
+:   Half-saturation PAR \[mol photons m-2 d-1\]. Default 10.
+
+`nu` : *float, optional*
+:   Photoinhibition coefficient \[(mol photons m-2 d-1)-1\]. Default 0.01.
+
+`s_dg` : *float, optional*
+:   Spectral slope of adg \[nm-1\]. Default 0.015.
+
+`zeu_frac` : *float, optional*
+:   Light level that defines the euphotic depth. Default 0.01.
+
+`kd_model` : *{'lee2005', 'lee2013'}, optional*
+:   Kd formula. Default 'lee2005'.
+
+`surface_loss` : *float, optional*
+:   Fraction of PAR lost at the surface. Default 0.
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 0.5.
+
+`zmax` : *float, optional*
+:   Deepest depth computed \[m\]. Default 400.
+
+`wavelengths` : *array_like, optional*
+:   Wavelengths \[nm\]. Default 400-700 nm at 5 nm.
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and the IOPs, ``Kd``, the light and yield profiles ``par_z``, ``eabs``, ``phi``, ``npp_z`` on ``z``, ``zenith`` and ``zeu``.
+
+
+## `pp_models.models.arrigo08`
+
+
+```text
+Arrigo et al. (2008) polar primary production algorithm.
+
+Arrigo et al. (2008) Southern Ocean / Arctic primary production algorithm (Arrigo, van
+Dijken & Bushinsky 2008, JGR 113, C08004; Pabi et al. 2008; built on Arrigo et al. 1998,
+JGR 103, 15587). Growth-rate (carbon-specific) formulation:
+
+    PP       = integral_0^100 integral_0^24h Chl(z) (C:Chl) G(z,t) dt dz      (Eq. 7)
+    G(z,t)   = Gmax(T) L(z,t),  Gmax = G0 exp(r T)                          (Eqs. 8-9)
+               G0 = 0.59 d-1, r = 0.0633 C-1
+    L(z,t)   = 1 - exp(-PUR(z,t) / Ek'(z))                                   (Eq. 10)
+    PUR      = integral_400^700 Ed(l,z,t) a*(l)/a*max dl                     (Eq. 11)
+    Ek'(z)   = Ek'max / (1 + 2 exp(-B PUR*(z)))                            (Eqs. 13-14)
+               B = exp(1.089 - 2.12 log10 Ek'max)
+    PUR*     = PUR averaged over the photoperiod, and over depth inside the
+               mixed layer                                                   (Eq. 12)
+    Kd(l)    = (aw + ad + as + a*ph Chl + bbw + bbp) / mu
+    ad = 0.006 Chl exp(-0.0143 (l-400)),  as = 0.025 exp(-0.012 (l-400))
+    C:Chl = 88.5 g:g,  Ek'max = 80 umol m-2 s-1
+            (so Ek'min = Ek'max/3 = 26.7, paper: 26.4)
+    Chl(z) = Chl(0) in the mixed layer, Chl(0) exp(-0.033 (z - MLD)) below       (Eq. 1)
+
+Notes on the transcription:
+  * The paper writes B with "log"; log10 is used here because it reproduces the stated
+    Ek'min (= Ek'max/3 at PUR* = 0) and gives realistic acclimation (ln makes B ~ 3e-4,
+    so Ek' never leaves its minimum).
+  * Eq. 1 as extracted reads exp[0.033 (z - MLD)], which grows with depth; the decaying
+    form is used (the paper notes results are insensitive to this choice).
+  * G0 is per day; the hourly rate is Gmax/24 L.
+Substitutions:
+  * a*ph(l): Arrigo et al. (1998b) Ross Sea spectrum is not tabulated here; Bricaud et
+    al.
+    (1998) Chl-specific absorption is used instead (it is also a*(l) in the PUR weight).
+  * bbp: Morel & Maritorena (2001)-type backscatter (the paper cites Smith & Baker
+    1981).
+  * mu = cosine of the refracted solar zenith angle, hour by hour.
+  * Surface irradiance: daily satellite PAR (clouds included) spread over the day as
+    cos(zenith), times the ASTM spectral shape; (1 - R) with R = 0 by default.
+  * Sea ice: pixels with ice concentration > 10 % return NaN, as the paper excludes
+    them.
+Units: PAR mol photons m-2 d-1. Returns NPP in mg C m-2 d-1.
+```
+
+### `chl_profile`
+
+```python
+def chl_profile(chl0, z, mld, decay=0.033)
+```
+
+Chl uniform in the mixed layer and decaying exponentially below it.
+
+**Parameters**
+
+
+`chl0` : *float*
+:   Surface Chl \[mg m-3\].
+
+`z` : *ndarray*
+:   Depths \[m\].
+
+`mld` : *float*
+:   Mixed-layer depth \[m\].
+
+`decay` : *float, optional*
+:   Decay rate below the mixed layer \[m-1\]. Default 0.033.
+
+
+**Returns**
+
+
+`ndarray`
+:   Chl \[mg m-3\] at `z`.
+
+
+### `kd_spectrum`
+
+```python
+def kd_spectrum(chl, mu, wavelengths=array([...]), sst=0.0)
+```
+
+Spectral Kd from Arrigo's absorption and backscattering terms.
+
+``Kd = (aw + a_detritus + a_CDOM + aph + bbw + bbp) / mu``.
+
+**Parameters**
+
+
+`chl` : *ndarray, shape (nz, 1) or (nz,)*
+:   Chl \[mg m-3\].
+
+`mu` : *float*
+:   Cosine of the in-water solar zenith angle.
+
+`wavelengths` : *array_like, optional*
+:   Wavelengths \[nm\]. Default 400-700 nm at 10 nm.
+
+`sst` : *float, optional*
+:   Temperature for seawater scattering \[degrees C\]. Default 0.
+
+
+**Returns**
+
+
+`ndarray`
+:   Kd \[m-1\], shape (nz, nl).
+
+
+### `arrigo08`
+
+```python
+def arrigo08(PAR, chl, lat, yd, sst, mld, ice=0.0, ekmax=80.0, surface_loss=0.0, zmax=100.0, dz=1.0, nt=24, wavelengths=array([...]), full_output=False)
+```
+
+Daily NPP of Arrigo et al. (2008) on a 1 m, hourly grid.
+
+Growth ``G = Gmax(T) \[1 - exp(-PUR / Ek')\]`` with photoacclimated Ek', times carbon from Chl with C:Chl = 88.5.
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR just above the surface \[mol photons m-2 d-1\].
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`sst` : *float*
+:   Sea surface temperature \[degrees C\].
+
+`mld` : *float*
+:   Mixed-layer depth \[m\].
+
+`ice` : *float, optional*
+:   Sea-ice fraction that blocks light. Default 0.
+
+`ekmax` : *float, optional*
+:   Maximum Ek' \[umol photons m-2 s-1\]. Default 80.
+
+`surface_loss` : *float, optional*
+:   Fraction of PAR lost at the surface. Default 0.
+
+`zmax` : *float, optional*
+:   Deepest depth \[m\]. Default 100.
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 1.
+
+`nt` : *int, optional*
+:   Time steps over the day. Default 24.
+
+`wavelengths` : *array_like, optional*
+:   Wavelengths \[nm\]. Default 400-700 nm at 10 nm.
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``z``, ``chl_z``, ``PAR_z``, ``PUR``, ``pur_star``, ``Ek``, ``pp_z``, ``gmax`` and ``DL``.
+
+
+## `pp_models.models.arteaga16`
+
+
+```text
+Arteaga et al. (2016) optimality-based growth and Chl:C model.
+
+Optimality-based phytoplankton growth and Chl:C model of Arteaga, Pahlow & Oschlies
+(2014, GBC 28, 648-661; 2016, GBC 30, 1791-1810), built on the chain model of Pahlow,
+Dietze & Oschlies (2013, MEPS 489, 1-16). Mixed-layer model: nitrate, light and
+temperature set the optimal N:C quota, chloroplast Chl:C and growth rate; satellite Chl
+divided by the modelled Chl:C gives phytoplankton carbon.
+
+Light (Arteaga 2014 Eq. 1, 2016 Eq. 1):
+    Ig  = PAR exp(-K490 MLD / 2) / D        D = day length as a fraction of 24 h
+Temperature (2014 Appendix, 2016 Eq. 8):
+    V0 = V0C = V0N = 1.4 x 1.066^T                   mol mol C-1 d-1
+Chloroplast (Pahlow et al. 2013, Eqs. 2, A1-A5):
+    S_I    = 1 - exp(-alpha Ig theta / V0)
+    A(theta) = D V0 S_I (1 - zeta_chl theta) - zeta_chl theta R_M
+               daily C gain per unit chloroplast C
+    theta_opt maximises A; theta_opt = 0 below I0 = zeta_chl R_M / (D alpha)    (Eq. A5)
+Nutrient uptake (optimal uptake kinetics, Smith & Yamanaka 2007; Pahlow et al. 2013,
+Eq. 7):
+    V*_N = (1/sqrt(V0) + 1/sqrt(A0 N))^-2
+           phosphate replete, so all uptake capacity goes to N (f_N = 1), as
+           Arteaga et al. 2016 assume
+Balanced growth (Pahlow et al. 2013 Eqs. 1-4, A2):
+    mu = (1 - Q_s/Q - f_V) A - zeta_N f_V V*_N,   with  mu Q = f_V V*_N
+    =>  mu(Q) = A (1 - Q_s/Q) / (1 + zeta_N Q + A Q / V*_N)
+    optimal Q = Q_s [1 + sqrt(1 + 1/(Q_s k))],  k = zeta_N + A / V*_N    (maximises mu)
+    f_V = mu Q / V*_N
+Cell Chl:C (2016 Eq. 7):  Chl:C = theta_opt (1 - Q_s/Q - f_V)        g Chl (mol C)-1
+Spatially varying affinities (2016 Eqs. 11-12), solved by fixed-point iteration:
+    alpha = 1.0 L_I + 0.3,   A0 = 100 L_N + 40,   L_I = 1 - S_I,  L_N = Q_s / Q
+
+Parameters (2016 Table 1): Q_s = 0.025 mol N mol C-1, zeta_chl = 0.6 mol C (g Chl)-1,
+zeta_N = 0.6 mol C (mol N)-1; R_M (Chl maintenance cost) = 0.1 d-1 (2014 Table 1; not
+listed in 2016).
+
+What is reconstructed rather than read: the 2014/2016 papers give V*_N, R_chl and the
+f_V optimisation only by reference to Pahlow et al. (2013). The chloroplast cost (A1),
+daily gain (A2) and the uptake kinetics were read from that paper's equations; the
+closed-form optimal Q follows from maximising mu(Q) above and matches the form of Pahlow
+& Oschlies (2013). The subsistence quota in L_N is taken equal to Q_s. Chl:C is solved
+numerically (bounded scalar maximisation of A) instead of through the Lambert-W
+expression, to avoid transcription errors.
+
+Arteaga et al. (2016) report Chl:C and phytoplankton carbon, not NPP. NPP here is mu x C
+for the mixed layer (mg C m-3 d-1) and, for a column value comparable with the other
+modules, C mu Zeu h(PAR) as in CbPM (Behrenfeld et al. 2005, Eq. 5). That column step is
+borrowed, not part of the 2016 paper.
+Units: PAR mol photons (E) m-2 d-1, nitrate umol L-1, Chl mg m-3. Carbon in mg C m-3.
+```
+
+### `v0`
+
+```python
+def v0(T)
+```
+
+Maximum nutrient-uptake rate, ``1.4 \* 1.066^T``.
+
+**Parameters**
+
+
+`T` : *float or array_like*
+:   Temperature \[degrees C\].
+
+
+**Returns**
+
+
+`float or ndarray`
+:   V0 \[d-1\].
+
+
+### `chloroplast`
+
+```python
+def chloroplast(Ig, D, V0, alpha, zeta_chl=0.6, r_m=0.1)
+```
+
+Optimal chloroplast allocation for a given light.
+
+**Parameters**
+
+
+`Ig` : *float*
+:   Light \[mol photons m-2 d-1, daylight mean scaled to the day\].
+
+`D` : *float*
+:   Day length as a fraction of a day.
+
+`V0` : *float*
+:   Maximum rate \[d-1\].
+
+`alpha` : *float*
+:   Chl-specific light affinity.
+
+`zeta_chl` : *float, optional*
+:   Cost of Chl synthesis. Default 0.6.
+
+`r_m` : *float, optional*
+:   Maintenance respiration \[d-1\]. Default 0.1.
+
+
+**Returns**
+
+
+`theta` : *float*
+:   Optimal chloroplast Chl:C \[g Chl (mol C)-1\]; 0 below the compensation light.
+
+`S_I` : *float*
+:   Light saturation, ``1 - exp(-alpha Ig theta / V0)``.
+
+`A` : *float*
+:   Daily net gain of the chloroplast \[d-1\].
+
+
+### `uptake`
+
+```python
+def uptake(V0, A0, N)
+```
+
+Nutrient-uptake rate (Pahlow 2005 optimal uptake).
+
+**Parameters**
+
+
+`V0` : *float*
+:   Maximum rate \[d-1\].
+
+`A0` : *float*
+:   Nutrient affinity.
+
+`N` : *float*
+:   Nitrate \[umol L-1\].
+
+
+**Returns**
+
+
+`float`
+:   Uptake rate \[d-1\]; 0 when nitrate is 0.
+
+
+### `growth`
+
+```python
+def growth(Ig, D, T, nitrate_um, alpha=None, A0=None, n_iter=30)
+```
+
+Optimal growth rate and allocation (Pahlow et al. 2013, Arteaga et al. 2016).
+
+**Parameters**
+
+
+`Ig` : *float*
+:   Light \[mol photons m-2 d-1, daylight mean scaled to the day\].
+
+`D` : *float*
+:   Day length as a fraction of a day.
+
+`T` : *float*
+:   Temperature \[degrees C\].
+
+`nitrate_um` : *float*
+:   Nitrate \[umol L-1\].
+
+`alpha` : *float, optional*
+:   Light affinity. Default: from the fixed point with `A0`.
+
+`A0` : *float, optional*
+:   Nutrient affinity. Default: from the fixed point with `alpha`.
+
+`n_iter` : *int, optional*
+:   Fixed-point iterations for `alpha` and `A0`. Default 30.
+
+
+**Returns**
+
+
+`dict`
+:   ``mu`` growth rate \[d-1\], cell quota ``Q``, uptake allocation ``fV``, chloroplast ``theta``, ``S_I``, ``A``, ``chl_c`` \[g Chl (g C)-1\], ``chl_c_g_per_molC``, and the ``alpha``, ``A0`` and ``V0`` used.
+
+
+### `arteaga16`
+
+```python
+def arteaga16(PAR, chl, sst, nitrate, mld, k490, lat, yd, alpha=None, A0=None, full_output=False)
+```
+
+Column NPP from optimal growth times carbon (Arteaga et al. 2016).
+
+Growth from `growth` in the mixed-layer light, times carbon from Chl and the optimal Chl:C, scaled over the euphotic depth as in the CbPM.
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR just above the surface \[mol photons m-2 d-1\].
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`sst` : *float*
+:   Sea surface temperature \[degrees C\].
+
+`nitrate` : *float*
+:   Nitrate \[umol L-1\].
+
+`mld` : *float*
+:   Mixed-layer depth \[m\].
+
+`k490` : *float*
+:   Kd(490) \[m-1\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`alpha, A0` : *float, optional*
+:   Light and nutrient affinities (see `growth`).
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily column NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and the `growth` fields, carbon ``C``, ``Ig``, ``D``, ``h``, ``npp_ml`` and ``zeu``.
+
+
+## `pp_models.models.asaoka20`
+
+
+```text
+Asaoka et al. (2020) GOCI primary production model for Hiroshima Bay.
+
+Modified Kameda & Ishizaka model for Hiroshima Bay with hourly GOCI data:
+Asaoka, Nakada, Umehara, Ishizaka & Nishijima (2020), "Estimation of spatial
+distribution of coastal ocean primary production in Hiroshima Bay, Japan, with a
+geostationary ocean color satellite", Estuar. Coast. Shelf Sci. 244, 106897,
+doi:10.1016/j.ecss.2020.106897.
+(The catalogue lists this as "Takano et al. 2020, ECSS 235, 106571"; no such paper turns
+up.
+The Hiroshima Bay GOCI model with these features is Asaoka et al.)
+
+The original Kameda & Ishizaka (2005) VGPM (kameda05.py, Eqs. 4 and 6 of Asaoka et al.)
+gave r2 = 0.109 against 14C in the bay. Three changes produce Eq. 9:
+
+    IPP     = 0.1362 * Pobs * [E0 / (E0 + 4.1)] * Zeu * Chl_cor * Dirr    [mg C m-2 d-1]
+    Pobs    = 0.0109 I + 0.388                                       [mg C mg Chl-1 h-1]
+    Chl_cor = 3.46 * mean(hourly GOCI Chl)
+    Dirr    = 12 h (fixed to match the field incubation protocol)
+    Zeu     = depth of 1 % E0 from the GDPS extinction coefficient k_sat
+
+  1. Pobs, a linear fit to observed P^B against PAR (autumn data; the winter slope was
+  0.0104),
+     replaces P^B_opt(SST, Chl). Temperature and the small/large split are dropped.
+  2. GOCI Chl was about a third of measured Chl (attributed to atmospheric correction in
+     these waters), hence the factor 3.46.
+  3. The VGPM coefficient 0.66125 becomes 0.1362, fitted to the bay's 14C data.
+Result: r2 = 0.750, slope 1.00, RMSE 165 mg C m-2 d-1 (original: r2 0.109, slope 1.69,
+RMSE 379).
+
+The geostationary part is the Chl: the eight GOCI slots (09:00-16:00) are averaged to
+one daily Chl, which fills cloud and tidal-turbidity gaps that a single polar-orbiter
+pass leaves.
+E0 and SST come from MODIS-Aqua.
+
+Choices where the manuscript is unclear:
+  * I. The paper gives I as PAR in "E m-2 s-1" (the accepted manuscript loses the micro
+    sign elsewhere too, e.g. Chl in "g L-1"). It is taken here as the mean daytime PAR
+    in umol photons m-2 s-1, I = E0 * 1e6 / (Dirr * 3600); this reproduces the reported
+    PP range.
+    Pass `I` to override.
+  * Zeu. Eq. 5 is printed as "E%(z) = 1 = exp{2.3 (k_sat) z}". Zeu = ln(100) / k_sat is
+    used, treating k_sat as a natural-log attenuation coefficient. The GDPS product
+    behind k_sat is not named; Kd(490) or Kd(PAR) are the candidates.
+Units: E0 mol photons m-2 d-1, Chl mg m-3, k_sat m-1.
+```
+
+### `daily_chl`
+
+```python
+def daily_chl(chl_hourly)
+```
+
+Mean of the valid hourly GOCI Chl retrievals.
+
+**Parameters**
+
+
+`chl_hourly` : *float or array_like*
+:   Chl per slot \[mg m-3\]; NaN for missing slots.
+
+
+**Returns**
+
+
+`float`
+:   Daily mean Chl \[mg m-3\].
+
+
+### `pobs`
+
+```python
+def pobs(I)
+```
+
+Observed Chl-specific production from light, ``0.0109 I + 0.388``.
+
+**Parameters**
+
+
+`I` : *float or array_like*
+:   Mean daytime PAR \[umol photons m-2 s-1\].
+
+
+**Returns**
+
+
+`float or ndarray`
+:   P^B \[mg C (mg Chl)-1 h-1\].
+
+
+### `asaoka20`
+
+```python
+def asaoka20(PAR, chl_hourly, k_sat, sst=None, I=None, variant='asaoka', coef=0.1362, chl_factor=3.46, dirr=12.0, full_output=False)
+```
+
+Daily NPP of the Hiroshima Bay model of Asaoka et al. (2020).
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR \[mol photons m-2 d-1\].
+
+`chl_hourly` : *float or array_like*
+:   GOCI Chl per hourly slot \[mg m-3\]; averaged to a daily value.
+
+`k_sat` : *float*
+:   Attenuation coefficient \[m-1\]; Zeu = ln(100) / k_sat.
+
+`sst` : *float, optional*
+:   Temperature \[degrees C\]; needed for ``variant='original'``.
+
+`I` : *float, optional*
+:   Mean daytime PAR \[umol photons m-2 s-1\]. Default: from `PAR` over `dirr`.
+
+`variant` : *{'asaoka', 'original'}, optional*
+:   Eq. 9 of the paper (default), or Kameda & Ishizaka (2005) with the same Chl averaging, Zeu and day length.
+
+`coef` : *float, optional*
+:   Scaling coefficient. Default 0.1362.
+
+`chl_factor` : *float, optional*
+:   Correction of GOCI Chl. Default 3.46.
+
+`dirr` : *float, optional*
+:   Day length \[h\]. Default 12.
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of NPP.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP``, ``pb``, ``chl_daily``, ``chl_used``, ``zeu``, ``I`` and ``light_factor``.
+
+
+## `pp_models.models.belanger13`
+
+
+```text
+Bélanger et al. (2013) spectral Arctic primary production model.
+
+Arctic primary production model of Belanger, Babin & Tremblay (2013, Biogeosciences 10,
+4087-4101, doi:10.5194/bg-10-4087-2013), a spectral Chl-based P-E model for optically
+complex Arctic waters:
+
+    PP  = Chl P^B_m integral_0^24h integral_{z(100%)}^{z(0.1%)}
+              [1 - exp(-PUR(z,t)/E_k(z))] dz dt                               (Eq. 1)
+    PUR = integral_400^700 E0(l,0-,t) exp(-Kd(l) z) a_ph(l)/a_ph(443) dl         (Eq. 2)
+    E0  = Ed / mu_bar,  mu_bar = (a + b_b) / Kd
+    P^B_m = 2.0 mg C (mg Chl)-1 h-1 (constant: no robust Arctic temperature dependence)
+    E_k  photoacclimates to the mean daily PUR at each depth, following Arrigo et
+         al. (1998)
+    PAR(0-) and PP scaled by the open-water fraction (1 - SIC)
+    3 h time steps, 12 optical depths to the 0.1 % light level
+
+Substitutions, stated plainly:
+  * a_ph(l) from Chl: Matsuoka et al. (2011) Arctic coefficients are not given in the
+    paper; Bricaud et al. (1998) is used. a and b_b: Case-1 IOPs from Chl
+    (pp_models.optics.case1) in place of QAA retrievals; Kd from Lee et al. (2005) at
+    the sun angle of each time step.
+  * E_k: Arrigo-type photoacclimation as in Arrigo et al. 2008
+    (pp_models.physiology.photoacclimation) (E_k'max = 80 umol m-2 s-1, B with log10),
+    applied to the daily-mean PUR at each depth (no mixed-layer averaging).
+  * Surface light: daily satellite PAR spread over the day as cos(zenith) and given the
+    ASTM spectral shape, instead of the SBDART cloud lookup table.
+  * A finer depth grid (dz) instead of 12 optical depths; 8 time steps of 3 h by
+    default.
+  * The paper's PUR is normalised by a_ph(443), not by the maximum, so PUR < E0 weighted
+    by absorption shape; this is kept.
+Units: PAR mol photons m-2 d-1 above the surface (before the ice scaling). Returns mg C
+m-2 d-1.
+```
+
+### `belanger13`
+
+```python
+def belanger13(PAR, chl, lat, yd, sic=0.0, sst=0.0, pbm=2.0, ekmax=80.0, nt=8, dz=0.5, zmax=300.0, full_output=False)
+```
+
+Daily NPP of Bélanger et al. (2013) for ice-covered and open Arctic water.
+
+``P = Chl PBm \[1 - exp(-PUR / Ek')\]`` with photoacclimated Ek', in 8 three-hour steps, with light reduced by the sea-ice fraction.
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR just above the surface \[mol photons m-2 d-1\].
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`sic` : *float, optional*
+:   Sea-ice concentration (0-1). Default 0.
+
+`sst` : *float, optional*
+:   Temperature for seawater scattering \[degrees C\]. Default 0.
+
+`pbm` : *float, optional*
+:   Maximum Chl-specific rate \[mg C (mg Chl)-1 h-1\]. Default 2.
+
+`ekmax` : *float, optional*
+:   Maximum Ek' \[umol photons m-2 s-1\]. Default 80.
+
+`nt` : *int, optional*
+:   Time steps over the day. Default 8.
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 0.5.
+
+`zmax` : *float, optional*
+:   Deepest depth \[m\]. Default 300.
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``z``, ``PAR_z``, ``PUR``, ``Ek``, ``pp_z`` and ``DL``.
+
+
+## `pp_models.models.cafe`
+
+
+```text
+CAFE net primary production model (Silsbe et al. 2016, GBC, doi:10.1002/2016GB005521).
+
+Vectorised Python version of the OSU reference code `opp_cafe.c`
+(https://orca.science.oregonstate.edu/cafe.code.php). With the default flags
+it reproduces the C code to ~1e-9 (relative). The flags switch on corrections
+for the issues found when comparing code and paper:
+
+    fix_daylength      The irradiance in tanh(Ek/E) is a dose per unit *fraction of
+                       daylight* (pi/2*PAR*sin(pi*t)), while Ek is a true rate
+                       (umol m-2 s-1 * 0.0864). Divides E by DL so both are rates.
+    spectral_factor    Undocumented constant in the spectral correction (C code: 1.3,
+                       paper Eq. 16: none). Set to 1.0 to follow the paper.
+    fix_light_below_mld  The C code recomputes absorbed light below the MLD after the
+                       aphi adjustment (Step 9) but not the irradiance used in tanh().
+                       The paper says both are recomputed.
+    nt                 Number of time steps from sunrise to sunset (C: 51, paper: 101).
+
+Units follow the C code: PAR [mol photons m-2 d-1], NPP [mg C m-2 d-1].
+
+Guards (not in the C code): returns NaN for PAR*0.95 <= 0.1 mol m-2 d-1 (the
+euphotic depth, defined as the 0.1 mol m-2 d-1 isolume, would be <= 0), for
+day length 0, and for non-positive aph_443 or chl.
+```
+
+### `trapz_w`
+
+```python
+def trapz_w(x, dl=10.0)
+```
+
+Trapezoidal integral over the last (wavelength) axis, as in the C code.
+
+**Parameters**
+
+
+`x` : *ndarray*
+:   Values on the 10 nm grid.
+
+`dl` : *float, optional*
+:   Wavelength step \[nm\]. Default 10.
+
+
+**Returns**
+
+
+`float or ndarray`
+:   Integral over wavelength.
+
+
+### `aphi_spectrum`
+
+```python
+def aphi_spectrum(aph_443, chl, wavelengths=array([...]))
+```
+
+Phytoplankton absorption from GIOP aph(443) with the Chl-dependent Bricaud shape.
+
+**Parameters**
+
+
+`aph_443` : *float*
+:   Phytoplankton absorption at 443 nm \[m-1\].
+
+`chl` : *float*
+:   Chl \[mg m-3\].
+
+`wavelengths` : *array_like, optional*
+:   Wavelengths \[nm\]. Default 400-700 nm at 10 nm.
+
+
+**Returns**
+
+
+`ndarray`
+:   Absorption \[m-1\].
+
+
+### `iops`
+
+```python
+def iops(aph_443, adg_443, bbp_443, bbp_s, chl, sst, wavelengths=array([...]))
+```
+
+Spectral IOPs at the model wavelengths (Step 2).
+
+**Parameters**
+
+
+`aph_443` : *float*
+:   Phytoplankton absorption at 443 nm \[m-1\].
+
+`adg_443` : *float*
+:   CDOM + detritus absorption at 443 nm \[m-1\].
+
+`bbp_443` : *float*
+:   Particulate backscattering at 443 nm \[m-1\].
+
+`bbp_s` : *float*
+:   Spectral slope of particulate backscattering.
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`sst` : *float*
+:   Sea surface temperature \[degrees C\].
+
+`wavelengths` : *array_like, optional*
+:   Wavelengths \[nm\]. Default 400-700 nm at 10 nm.
+
+
+**Returns**
+
+
+`dict`
+:   ``aw``, ``aphi``, ``adg``, total ``a``, ``bbw``, ``bbp`` and total ``bb`` \[m-1\].
+
+
+### `ek_profile`
+
+```python
+def ek_profile(PAR, DL, kdpar, mld, zeu, zseq)
+```
+
+Photoacclimated Ek(z) (Behrenfeld et al. 2016, Eqs. 14 and 17).
+
+The mixed-layer value follows the daylight-mean PAR, is modified when the MLD is shallower than Zeu, and decreases linearly with daily light below the MLD to 10 umol m-2 s-1 at 0.1 mol m-2 d-1.
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR \[mol photons m-2 d-1\].
+
+`DL` : *float*
+:   Day length \[d\].
+
+`kdpar` : *float*
+:   K_PAR \[m-1\].
+
+`mld` : *float*
+:   Mixed-layer depth \[m\].
+
+`zeu` : *float*
+:   Euphotic depth \[m\].
+
+`zseq` : *ndarray*
+:   Depths \[m\].
+
+
+**Returns**
+
+
+`ndarray`
+:   Ek \[umol photons m-2 s-1\] at `zseq`.
+
+
+### `phimax_from_ek`
+
+```python
+def phimax_from_ek(Ek_umol)
+```
+
+Maximum quantum yield, linear in Ek between 10 and 150 umol m-2 s-1.
+
+**Parameters**
+
+
+`Ek_umol` : *float or array_like*
+:   Ek \[umol photons m-2 s-1\].
+
+
+**Returns**
+
+
+`float or ndarray`
+:   phi_max \[mol C (mol photons)-1\], between 0.018 and 0.030.
+
+
+### `aphi_factor`
+
+```python
+def aphi_factor(Ek, zseq, mld, zeu)
+```
+
+Increase of aph below the mixed layer (Eq. 18).
+
+``aph(z > MLD) = aph(MLD) (1 + 0.15 Ek(MLD) / Ek(z))``; note the 15 % step at the MLD.
+
+**Parameters**
+
+
+`Ek` : *ndarray*
+:   Ek \[umol photons m-2 s-1\] on `zseq`.
+
+`zseq` : *ndarray*
+:   Depths \[m\].
+
+`mld` : *float*
+:   Mixed-layer depth \[m\].
+
+`zeu` : *float*
+:   Euphotic depth \[m\].
+
+
+**Returns**
+
+
+`ndarray`
+:   Multiplier of aph at `zseq`; all ones when the MLD is below Zeu.
+
+
+### `cafe`
+
+```python
+def cafe(PAR, chl, mld, lat, yd, aph_443, adg_443, bbp_443, bbp_s, sst, fix_daylength=False, spectral_factor=1.3, fix_light_below_mld=False, nt=51, nz=101, full_output=False)
+```
+
+Daily NPP from the CAFE model (Silsbe et al. 2016).
+
+The default flags reproduce opp_cafe.c.
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR just above the surface \[mol photons m-2 d-1\].
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`mld` : *float*
+:   Mixed-layer depth \[m\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`aph_443` : *float*
+:   Phytoplankton absorption at 443 nm \[m-1\].
+
+`adg_443` : *float*
+:   CDOM + detritus absorption at 443 nm \[m-1\].
+
+`bbp_443` : *float*
+:   Particulate backscattering at 443 nm \[m-1\].
+
+`bbp_s` : *float*
+:   Spectral slope of particulate backscattering.
+
+`sst` : *float*
+:   Sea surface temperature \[degrees C\].
+
+`fix_daylength` : *bool, optional*
+:   Divide the irradiance in tanh(Ek/E) by the day length so that it is a rate, like Ek. Default False (the C code's behaviour).
+
+`spectral_factor` : *float, optional*
+:   Spectral correction of KPUR. Default 1.3.
+
+`fix_light_below_mld` : *bool, optional*
+:   Also recompute the irradiance in tanh() below the MLD after aph is raised there, as the paper describes. Default False (the C code recomputes only the absorbed light).
+
+`nt` : *int, optional*
+:   Time steps over the day. Default 51.
+
+`nz` : *int, optional*
+:   Depth steps to the euphotic depth. Default 101.
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and the IOPs, light fields ``E_tzw``, ``E_tz``, ``AP_tz``, ``Ek_umol``, ``phimax``, ``KPUR``, ``NPP_tz``, ``NPP_z`` on ``zseq`` and ``tseq``, ``kd``, ``kdpar``, ``zeu`` and ``DL``.
+
+
+## `pp_models.models.cbpm`
+
+
+```text
+CbPM2 carbon-based production model (Westberry et al. 2008).
+
+CbPM2: spectrally and depth-resolved Carbon-based Productivity Model
+(Westberry, Behrenfeld, Siegel & Boss 2008, GBC 22, GB2024, doi:10.1029/2007GB003078).
+
+Python port of the OSU reference code `opp_cbpm2.c`
+(https://orca.science.oregonstate.edu/cbpm2.code.php, revision 01-25-2023, 300 m depth).
+With default arguments it reproduces the C code to round-off.
+
+    NPP = integral over z of mu(z) * C(z)            [mg C m-2 d-1]
+    C   = 13000 * (bbp - 0.00035)                    phytoplankton carbon [mg C m-3]
+    mu  = mu_max * f(nut,T) * f(Ig),  mu_max = 2 d-1
+    f(nut,T) = ((Chl/C)_sat - y0) / ((Chl/C)_max - y0),  y0 = 0.0003
+    f(Ig)    = 1 - exp(-5 Ig),  Ig = median mixed-layer light [mol photons m-2 h-1]
+    (Chl/C)_max = 0.022 + (0.045 - 0.022) exp(-3 Ig)
+
+Below the mixed layer Chl:C photoacclimates to the local light and is reduced above the
+nitracline, carbon declines where growth falls below 0.1 d-1, and Kd(l) follows the
+modelled Chl (Morel & Maritorena 2001) plus a constant non-algal offset.
+
+Differences from the C code (all only where the C code misbehaves):
+  * irr <= 0 returns 0 (as C); the C sentinel -9999 for a euphotic zone deeper than
+    pure water is returned as NaN (`sentinel=True` restores -9999).
+  * MLD <= 1 m: the C code reads index -1 at the first depth (undefined behaviour);
+    here the first layer below the mixed layer starts from the surface values.
+```
+
+### `cbpm2`
+
+```python
+def cbpm2(chl, bbp, irr, k490, mld, zno3, daylength, full_output=False, sentinel=False)
+```
+
+Daily NPP from the carbon-based model CbPM2 (Westberry et al. 2008).
+
+**Parameters**
+
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`bbp` : *float*
+:   Particulate backscatter \[m-1\] (443 nm in the OSU products).
+
+`irr` : *float*
+:   Daily PAR \[mol photons m-2 d-1\].
+
+`k490` : *float*
+:   Kd(490) \[m-1\].
+
+`mld` : *float*
+:   Mixed-layer depth \[m\].
+
+`zno3` : *float*
+:   Nitracline depth \[m\].
+
+`daylength` : *float*
+:   Day length \[h\].
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of NPP.
+
+`sentinel` : *bool, optional*
+:   Return -9999 instead of NaN when the euphotic zone is deeper than in pure water, as the C code does.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``npp`` and the profiles ``ppz``, ``mu``, ``carbon``, ``chl``, ``chl_C``, ``parz`` on ``z``, ``z_eu``, ``par_mld`` and the light and nutrient terms.
+
+
+## `pp_models.models.cbpm05`
+
+
+```text
+CbPM carbon-based production model (Behrenfeld et al. 2005).
+
+CbPM: the original Carbon-based Production Model (Behrenfeld, Boss, Siegel & Shea 2005,
+GBC 19, GB1006, doi:10.1029/2004GB002299). Depth-integrated; the parent of CbPM2
+(cbpm.py).
+
+    C         = 13000 (bbp(440) - 0.00035)                phytoplankton carbon, mg C m-3
+    Ig        = I0 exp(-k490 MLD / 2)              median mixed-layer light, mol m-2 h-1
+    mu        = 2 [Chl:C_sat / (0.022 + (0.045 - 0.022) exp(-3 Ig))]
+                (1 - exp(-3 Ig))                                               (Eq. 4)
+    NPP       = C mu Zeu h(I0)                                   (Eq. 5)
+    Zeu       = ln(0.01) / -k490
+    h(I0)     = 0.66125 I0 / (I0 + 4.1)                        (the VGPM light function)
+
+Chl:C_sat = Chl / C from the satellite. mu_max = 2 divisions d-1 (Banse 1991).
+
+Choices made here:
+  * I0 for Ig is daily PAR divided by day length (the paper gives I0 in mol m-2 h-1);
+    h(I0) uses daily PAR in mol m-2 d-1, as in the VGPM it is borrowed from. The paper
+    uses the same symbol for both, so this reading is an interpretation.
+  * The paper does not cap mu; `mu_cap` (default None) can impose one.
+  * bbp at 443 nm is used for the paper's 440 nm.
+Units: Chl mg m-3, bbp m-1, PAR mol photons m-2 d-1, k490 m-1, MLD m. Returns mg C m-2
+d-1.
+```
+
+### `carbon`
+
+```python
+def carbon(bbp)
+```
+
+Phytoplankton carbon from backscatter, ``13000 (bbp - 0.00035)``.
+
+**Parameters**
+
+
+`bbp` : *float or array_like*
+:   Particulate backscatter at 443 nm \[m-1\].
+
+
+**Returns**
+
+
+`float or ndarray`
+:   Carbon \[mg C m-3\].
+
+
+### `chl_c_max`
+
+```python
+def chl_c_max(Ig)
+```
+
+Maximum Chl:C as a function of mixed-layer light.
+
+**Parameters**
+
+
+`Ig` : *float or array_like*
+:   Daylight-mean mixed-layer PAR \[mol photons m-2 h-1\].
+
+
+**Returns**
+
+
+`float or ndarray`
+:   Maximum Chl:C \[mg Chl (mg C)-1\].
+
+
+### `growth_rate`
+
+```python
+def growth_rate(chl, C, Ig, mu_cap=None)
+```
+
+Growth rate of Behrenfeld et al. (2005).
+
+``mu = 2 (Chl / C) / (Chl:C)max(Ig) (1 - exp(-3 Ig))``.
+
+**Parameters**
+
+
+`chl` : *float*
+:   Chl \[mg m-3\].
+
+`C` : *float*
+:   Carbon \[mg C m-3\].
+
+`Ig` : *float or array_like*
+:   Daylight-mean mixed-layer PAR \[mol photons m-2 h-1\].
+
+`mu_cap` : *float, optional*
+:   Upper limit on the growth rate \[d-1\].
+
+
+**Returns**
+
+
+`float or ndarray`
+:   Growth rate \[d-1\].
+
+
+### `cbpm05`
+
+```python
+def cbpm05(chl, bbp, PAR, k490, mld, lat, yd, mu_cap=None, full_output=False)
+```
+
+Daily column NPP of the CbPM (Behrenfeld et al. 2005).
+
+``NPP = C mu Zeu h``, with the VGPM-type light factor h.
+
+**Parameters**
+
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`bbp` : *float*
+:   Particulate backscatter at 443 nm \[m-1\].
+
+`PAR` : *float*
+:   Daily PAR just above the surface \[mol photons m-2 d-1\].
+
+`k490` : *float*
+:   Kd(490) \[m-1\].
+
+`mld` : *float*
+:   Mixed-layer depth \[m\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`mu_cap` : *float, optional*
+:   Upper limit on the growth rate \[d-1\].
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``C``, ``chl_c``, ``chl_c_max``, ``mu``, ``Ig``, ``h``, ``zeu`` and ``DL``.
+
+
+## `pp_models.models.drpp`
+
+
+```text
+DRPP depth-resolved primary productivity model (Sundararaman & Shanmugam 2023).
+
+DRPP: depth-resolved primary productivity model of Sundararaman & Shanmugam (2023, IEEE
+Access 11, 21144-21159, doi:10.1109/ACCESS.2023.3249235). VGPM-style, with an empirical
+vertical shape:
+
+    PP(z)   = Chl(z) P^B_z DL,   P^B_z = P^B_rel(z) P^B_opt                   (Eqs. 2-3)
+    P^B_rel = (104.6 PAR_rel - 4.003) / (11.89 + PAR_rel)    [%],  PAR_rel in %  (Eq. 7)
+          or  82.39 exp(-((zeta - 0.5998) / 2.1460)^2)       [%],  zeta = Kpar z (Eq. 9)
+    P^B_opt : M1 = VGPM polynomial (Eq. 5), or the paper's regressions M2-M8 (Table 3);
+              M8 ("SSTCP", best in the paper) = (0.1497 SST - 3.3061) + (0.0178 SPAR -
+              4.2006) + 10^(-0.0091 SCHL + 0.9598)
+    DIPP    : VGPM (Eq. 4) with P^B_opt from M1 or M8 (see pp_models.models.vgpm)
+
+Both P^B_rel curves were fitted to medians of 712 OSU/BCO-DMO 14C profiles; they are
+percentages of P^B_opt, which is the maximum over the profile (not the surface value),
+so P^B_rel stays below 100 % (Eq. 7 reaches 93 % at the surface, Eq. 9 peaks at 82 % at
+zeta = 0.6).
+
+Inputs this module has to supply (the paper uses measured profiles):
+  * Kpar: from Kd(490) with Morel et al. (2007) (kdpar_morel2007); Kd(490) from Chl with
+    Morel & Maritorena (2001) (kd490_morel_maritorena2001) unless given.
+  * Chl(z): uniform by default, or an array on the depth grid.
+  * Integration to the 1 % light depth (zeta = 4.6). DL from the OSU day length.
+Units: PAR mol photons m-2 d-1 (SPAR), Chl mg m-3, SST C. Returns mg C m-2 d-1.
+```
+
+### `pbopt`
+
+```python
+def pbopt(sst, chl, par, model='M8')
+```
+
+Optimal Chl-specific rate of the DRPP (Table 3, M2-M8) or the VGPM (M1).
+
+**Parameters**
+
+
+`sst` : *float*
+:   Temperature \[degrees C\].
+
+`chl` : *float*
+:   Chl \[mg m-3\].
+
+`par` : *float*
+:   Daily PAR \[mol photons m-2 d-1\].
+
+`model` : *{'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8'}, optional*
+:   Regression. Default 'M8'.
+
+
+**Returns**
+
+
+`float`
+:   P^B_opt \[mg C (mg Chl)-1 h-1\].
+
+
+### `pbrel_par`
+
+```python
+def pbrel_par(par_rel_pct)
+```
+
+Relative P^B as a function of relative PAR.
+
+**Parameters**
+
+
+`par_rel_pct` : *float or array_like*
+:   PAR as a percentage of the surface value.
+
+
+**Returns**
+
+
+`float or ndarray`
+:   P^B / P^B_opt.
+
+
+### `pbrel_zeta`
+
+```python
+def pbrel_zeta(zeta)
+```
+
+Relative P^B as a function of optical depth.
+
+**Parameters**
+
+
+`zeta` : *float or array_like*
+:   Optical depth, K_PAR z.
+
+
+**Returns**
+
+
+`float or ndarray`
+:   P^B / P^B_opt.
+
+
+### `drpp`
+
+```python
+def drpp(PAR, chl, sst, lat, yd, pbopt_model='M8', shape='zeta', kd490=None, chl_profile=None, dz=0.25, full_output=False)
+```
+
+Daily NPP of the depth-resolved production model (DRPP).
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR just above the surface \[mol photons m-2 d-1\].
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`sst` : *float*
+:   Sea surface temperature \[degrees C\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`pbopt_model` : *str, optional*
+:   Regression for P^B_opt (see `pbopt`). Default 'M8'.
+
+`shape` : *{'zeta', 'par'}, optional*
+:   Vertical shape of P^B, as a function of optical depth (default) or of relative PAR.
+
+`kd490` : *float, optional*
+:   Kd(490) \[m-1\]. Default: from Chl (Morel & Maritorena 2001).
+
+`chl_profile` : *ndarray, optional*
+:   Chl \[mg m-3\] on the model depth grid. Default uniform surface Chl.
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 0.25.
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``z``, ``pp_z``, ``pbrel``, ``pbopt``, ``kpar``, ``zeu`` and ``DL``.
+
+
+## `pp_models.models.goci_abpm`
+
+
+```text
+GOCI hourly absorption-based primary production model (Wu et al. 2022).
+
+Diurnal (hourly) absorption-based model for the Geostationary Ocean Color Imager:
+Wu, Goes, Gomes, Lee, Noh, Wei, Shang, Salisbury, Mannino, Kim, Park, Ondrusek, Lance,
+Wang & Frouin (2022), "Estimates of diurnal and daily net primary productivity using the
+Geostationary Ocean Color Imager (GOCI) data", Remote Sens. Environ. 280, 113183,
+doi:10.1016/j.rse.2022.113183. (The catalogue entry cites this as a JGR paper; it is
+RSE.)
+
+For every GOCI hour t (8 slots, about 09:16-16:16 KST):
+
+    NPP_t(z)   = 12000 * 1.2 * phi_t(z) * integral_400^700 aph_t(l) E_t(z,l) dl
+                 [mg C m-3 h-1]
+    E_t(z,l)   = PAR_t * S(l) * exp(-Kd_t(l) z)                                  (Eq. 3)
+    phi_t(z)   = phi_m * K_phi / (K_phi + PAR_t(z))           (Eq. 8, Kiefer & Mitchell)
+    IPP_t      = integral_0^Zeu NPP_t(z) dz, 1 m steps                    [mg C m-2 h-1]
+    daily NPP  = time integral of IPP_t from sunrise (j = 0, IPP = 0) through the GOCI
+    slots
+                 (j = 1..8) to sunset (j = 9, IPP = 0)
+
+The factor 1.2 converts planar to scalar irradiance (stated in the paper). phi_m and
+K_phi are set per optical-biogeochemical (O-BGC) biome from KORUS-OC (May-June 2016) P-E
+data (Table 1, below). There is no photoinhibition term and no time-of-day term in the
+parameters: the diurnal signal comes from PAR_t and from aph_t, which GOCI retrieves
+hourly.
+
+    biome  K_phi (mol photons m-2 h-1)  phi_m (mol C mol photons-1)   where
+      1         0.511                       0.012       northern East Sea / N Yellow Sea
+      2         0.408                       0.029                  oligotrophic East Sea
+      3         0.639                       0.037                 central Yellow Sea (a)
+      4         0.417                       0.042                 central Yellow Sea (b)
+      5         0.383                       0.074            coastal waters around Korea
+
+Gaps and choices (the published equations did not survive text extraction cleanly; check
+the version of record before relying on details):
+  * Table 1 gives biome 5 phi_m = 0.074, but the Results text says biome-5 values ranged
+    0.10-0.125. Table 1 is used.
+  * aph(l) shape: the paper uses HOPE (Lee et al. 1999) on GIOP aph(443). Here the Lee
+    et al.
+    (1998) shape (pp_models.optics.phytoplankton), as in the daily AbPM.
+  * Kd: Lee et al. (2005) from a and bb, evaluated at each hour's solar zenith angle.
+  * Zeu: the paper takes it from QAA a and bb (Lee et al. 2007) without stating the
+    light level; here the depth of 1 % of that hour's PAR.
+  * Sunrise/sunset: the paper fits a curve to j = 0..9 and integrates; the fit is not
+    named. Default here is a shape-preserving PCHIP through the ten points;
+    `time_int="trapz"` uses straight lines.
+  * phi is evaluated with PAR_t(z) at depth (phi_t(z) in the paper);
+    `phi_light="surface"` uses PAR_t(0-).
+Units: PAR_t in mol photons m-2 h-1 (instantaneous rate); IOPs in m-1 at 443 nm.
+```
+
+### `hourly_ipp`
+
+```python
+def hourly_ipp(PAR_t, aph_443, adg_443, bbp_443, bbp_s, zenith_deg, biome=5, phi_m=None, K_phi=None, sst=20.0, s_dg=0.015, zeu_frac=0.01, dz=1.0, zmax=300.0, phi_light='depth', wavelengths=array([...]), full_output=False)
+```
+
+Euphotic-column NPP rate for one GOCI hour.
+
+**Parameters**
+
+
+`PAR_t` : *float*
+:   Instantaneous PAR \[mol photons m-2 h-1\].
+
+`aph_443` : *float*
+:   Phytoplankton absorption at 443 nm \[m-1\].
+
+`adg_443` : *float*
+:   CDOM + detritus absorption at 443 nm \[m-1\].
+
+`bbp_443` : *float*
+:   Particulate backscattering at 443 nm \[m-1\].
+
+`bbp_s` : *float*
+:   Spectral slope of particulate backscattering.
+
+`zenith_deg` : *float*
+:   Solar zenith angle \[degrees\].
+
+`biome` : *{1, 2, 3, 4, 5}, optional*
+:   O-BGC biome that sets phi_m and K_phi. Default 5.
+
+`phi_m` : *float, optional*
+:   Override the biome's maximum quantum yield.
+
+`K_phi` : *float, optional*
+:   Override the biome's half-saturation PAR \[mol photons m-2 h-1\].
+
+`sst` : *float, optional*
+:   Temperature for seawater scattering \[degrees C\]. Default 20.
+
+`s_dg` : *float, optional*
+:   Spectral slope of adg \[nm-1\]. Default 0.015.
+
+`zeu_frac` : *float, optional*
+:   Light level that defines the euphotic depth. Default 0.01.
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 1.
+
+`zmax` : *float, optional*
+:   Deepest depth \[m\]. Default 300.
+
+`phi_light` : *{'depth', 'surface'}, optional*
+:   Use PAR at depth (default) or at the surface in the yield.
+
+`wavelengths` : *array_like, optional*
+:   Wavelengths \[nm\]. Default 400-700 nm at 5 nm.
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the rate.
+
+
+**Returns**
+
+
+`float or dict`
+:   Column NPP rate \[mg C m-2 h-1\]. With `full_output`, a dict with ``IPP``, ``z``, ``npp_z``, ``phi``, ``par_z``, ``eabs``, ``zeu`` and ``Kd``.
+
+
+### `goci_abpm`
+
+```python
+def goci_abpm(PAR_t, aph_443, adg_443, bbp_443, bbp_s, lat, yd, hours=array([...]), biome=5, phi_m=None, K_phi=None, sst=20.0, time_int='pchip', phi_light='depth', full_output=False, **kw)
+```
+
+Daily NPP from hourly geostationary observations (Wu et al. 2022).
+
+The inputs may be scalars or arrays with one value per slot in `hours`; a scalar is held constant through the day. NaN slots (cloud) are dropped and the day is integrated over the remaining slots, from zero at sunrise to zero at sunset.
+
+**Parameters**
+
+
+`PAR_t` : *float or array_like*
+:   Instantaneous PAR \[mol photons m-2 h-1\] per slot.
+
+`aph_443` : *float*
+:   Phytoplankton absorption at 443 nm \[m-1\].
+
+`adg_443` : *float*
+:   CDOM + detritus absorption at 443 nm \[m-1\].
+
+`bbp_443` : *float*
+:   Particulate backscattering at 443 nm \[m-1\].
+
+`bbp_s` : *float*
+:   Spectral slope of particulate backscattering.
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`hours` : *array_like, optional*
+:   Local solar time of each slot \[h\]. Default: the GOCI-I slots.
+
+`biome` : *{1, 2, 3, 4, 5}, optional*
+:   O-BGC biome. Default 5.
+
+`phi_m, K_phi` : *float, optional*
+:   Override the biome parameters.
+
+`sst` : *float, optional*
+:   Temperature for seawater scattering \[degrees C\]. Default 20.
+
+`time_int` : *{'pchip', 'trapz'}, optional*
+:   Integration over the day. Default 'pchip'.
+
+`phi_light` : *{'depth', 'surface'}, optional*
+:   Light used in the yield. Default 'depth'.
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+`**kw`
+:   Passed to `hourly_ipp`.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``hours``, ``IPP_t``, ``zeu_t``, ``zenith``, ``sunrise``, ``sunset``, ``phi_m`` and ``K_phi``.
+
+
+## `pp_models.models.hirata09`
+
+
+```text
+Hirata et al. (2009) size-class primary production model.
+
+Surface, size-class photosynthetic rate from phytoplankton absorption (Hirata, Hardman-
+Mountford, Barlow, Lamont, Brewin, Smyth & Aiken 2009, Prog. Oceanogr. 83, 393-397).
+
+    PR = Phi integral E0 a_ph dl = p abar_ph,   p = 300 Phi E0bar             (Eqs. 1-2)
+    abar_ph = B a_ph(443),  B = 0.43 (Benguela; 0.42 globally, NOMAD)
+    PR = A abar_ph - D = C a_ph(443) - D,  A = 0.51, D = 0.0011, C = A B = 0.22  (Eq. 3)
+PR in mol C m-3 d-1. A and D are the Equatorial Pacific regression of Marra et al.
+(2007).
+
+This is a SURFACE model only (< 10 m). The paper says explicitly that p depends on depth
+and that the linear relation does not hold through the water column, so it is not
+depth-resolved, although the search file lists it among depth-resolved models. Size
+classes come from the absorption-based dominance classification of Hirata et al. (2008),
+not reproduced here; the rate itself does not depend on the class (p is kept constant
+across classes in the paper).
+Returns the surface rate in mg C m-3 d-1.
+```
+
+### `hirata09`
+
+```python
+def hirata09(aph443, B_ratio=0.43, full_output=False)
+```
+
+Surface production from phytoplankton absorption (Hirata et al. 2009).
+
+**Parameters**
+
+
+`aph443` : *float or array_like*
+:   Phytoplankton absorption at 443 nm \[m-1\].
+
+`B_ratio` : *float, optional*
+:   Ratio of the mean absorption to aph(443). Default 0.43 (Benguela).
+
+`full_output` : *bool, optional*
+:   Also return the mean absorption.
+
+
+**Returns**
+
+
+`float, ndarray or dict`
+:   Surface production \[mg C m-3 d-1\]. With `full_output`, a dict with ``PR`` and ``abar_ph``.
+
+
+## `pp_models.models.hirawake`
+
+
+```text
+Hirawake et al. (2011) absorption-based primary production model.
+
+Absorption-based primary productivity model of Hirawake et al. (2011, Polar Biology 34,
+291-302), in the form documented in the JAXA GCOM-C/SGLI ATBD (Hirawake, ver. 3.3),
+which extends it to temperate waters. VGPM structure with Chl x P^B_opt replaced by a
+function of phytoplankton absorption, so neither Chl nor SST is used:
+
+    PP_eu   = 0.66125 [P_opt C_surf](ARA) E0/(E0 + 4.1) Zeu D_irr                (Eq. 1)
+    ARA     = abar_ph(0-) E0 / D_irr           absorbed radiation per day length (Eq. 3)
+    P_opt C = 10^(2.89497 + 1.39751 log10 ARA)   for 0 <= E0 < 20                (Eq. 4)
+            = 10^(1.74729 + 0.96122 log10 ARA)   for 20 <= E0 < 40               (Eq. 5)
+            = 10^(1.3221  + 0.79609 log10 ARA)   for E0 >= 40                    (Eq. 6)
+    abar_ph(0-) = 0.59472 aph(443, 0-)^1.09856  (spectral mean over 400-700 nm)  (Eq. 7)
+
+E0 daily PAR (mol photons m-2 d-1), D_irr day length (h), Zeu the 1 % light depth.
+
+The 2011 Polar Biology coefficients (Southern Ocean) are not reproduced in the ATBD and
+were not available here, so this module implements the ATBD (GCOM-C) version. The three
+E0 ranges make P_opt C jump where E0 crosses 20 and 40 mol m-2 d-1.
+
+Choices made here: Zeu from Kd(490) via Morel et al. (2007) K_PAR when not given (the
+ATBD uses the SGLI euphotic-depth product). Units: returns mg C m-2 d-1.
+```
+
+### `abar_ph`
+
+```python
+def abar_ph(aph443)
+```
+
+Spectrally averaged phytoplankton absorption from aph(443).
+
+**Parameters**
+
+
+`aph443` : *float or array_like*
+:   Phytoplankton absorption at 443 nm \[m-1\].
+
+
+**Returns**
+
+
+`float or ndarray`
+:   Mean absorption \[m-1\], ``0.59472 aph443^1.09856``.
+
+
+### `popt_c`
+
+```python
+def popt_c(ara, E0)
+```
+
+Optimal production from absorbed radiation (GCOM-C ATBD).
+
+**Parameters**
+
+
+`ara` : *float*
+:   Absorbed radiation per hour of daylight.
+
+`E0` : *float*
+:   Daily PAR \[mol photons m-2 d-1\], selects one of three regressions.
+
+
+**Returns**
+
+
+`float`
+:   P_opt x C_surf \[mg C m-3 h-1\].
+
+
+### `hirawake`
+
+```python
+def hirawake(PAR, aph443, lat, yd, zeu=None, kd490=None, full_output=False)
+```
+
+Daily NPP of the absorption-based VGPM of Hirawake et al. (2011).
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR just above the surface \[mol photons m-2 d-1\].
+
+`aph443` : *float*
+:   Phytoplankton absorption at 443 nm \[m-1\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`zeu` : *float, optional*
+:   Euphotic depth \[m\]. Default: from `kd490`.
+
+`kd490` : *float, optional*
+:   Kd(490) \[m-1\], used when `zeu` is not given.
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``abar_ph``, ``ARA``, ``popt_c``, ``zeu`` and ``DL``.
+
+
+## `pp_models.models.kameda05`
+
+
+```text
+Kameda & Ishizaka (2005) two-community VGPM.
+
+Two-phytoplankton community VGPM of Kameda & Ishizaka (2005, J. Oceanogr. 61, 663-672).
+Depth-integrated VGPM with P^B_opt a function of SST and surface Chl, and a split into
+small and large phytoplankton:
+
+    IPP     = 0.66125 P^B_opt E0/(E0+4.1) Zeu Chl D_irr                          (Eq. 1)
+    P^B_opt = (0.071 T - 3.2e-3 T^2 + 3.0e-5 T^3) / Chl
+              + (1.0 + 0.17 T - 2.5e-3 T^2 - 8.0e-5 T^3)                         (Eq. 9)
+    P^B_opt,large = 1.0 + 0.17 T - 2.5e-3 T^2 - 8.0e-5 T^3                      (Eq. 12)
+    P^B_opt,small = P^B_opt,large
+                    + (0.071 T - 3.2e-3 T^2 + 3.0e-5 T^3) / Chl_small          (Eq. 11)
+    Chl = Chl_small + Chl_large, Chl_small constant (an upper envelope, Fig. 2;
+    paper shows 0.05-0.5 mg m-3)
+Valid for 0-30 C and Chl > 0.05 mg m-3.
+
+Sign of the cubic term: Eq. 9 as printed has +8.0e-5 T^3 in the large term, but Eqs.
+11-12, derived from it, have -8.0e-5, and only the minus sign reproduces Fig. 3 (P^B_opt
+~ 2 at 30 C for Chl = 5; the plus sign gives 6). The minus sign is used.
+
+Chl_small: if Chl <= Chl_small all Chl is small (Chl_large = 0). Default Chl_small = 0.2
+mg m-3 (the middle envelope in Fig. 2); the paper requires the user to choose it.
+Zeu from Morel & Berthon (1989) as in the VGPM (pp_models.optics.euphotic). Returns
+mg C m-2 d-1.
+```
+
+### `pbopt_large`
+
+```python
+def pbopt_large(T)
+```
+
+P^B_opt of large cells.
+
+**Parameters**
+
+
+`T` : *float or array_like*
+:   Temperature \[degrees C\].
+
+
+**Returns**
+
+
+`float or ndarray`
+:   P^B_opt \[mg C (mg Chl)-1 h-1\].
+
+
+### `pbopt`
+
+```python
+def pbopt(T, chl)
+```
+
+P^B_opt of the whole community (Kameda & Ishizaka 2005).
+
+**Parameters**
+
+
+`T` : *float or array_like*
+:   Temperature \[degrees C\].
+
+`chl` : *float or array_like*
+:   Chl \[mg m-3\].
+
+
+**Returns**
+
+
+`float or ndarray`
+:   P^B_opt \[mg C (mg Chl)-1 h-1\].
+
+
+### `pbopt_small`
+
+```python
+def pbopt_small(T, chl_small)
+```
+
+P^B_opt of small cells.
+
+**Parameters**
+
+
+`T` : *float or array_like*
+:   Temperature \[degrees C\].
+
+`chl_small` : *float*
+:   Chl in small cells \[mg m-3\].
+
+
+**Returns**
+
+
+`float or ndarray`
+:   P^B_opt \[mg C (mg Chl)-1 h-1\].
+
+
+### `kameda05`
+
+```python
+def kameda05(PAR, chl, sst, lat, yd, chl_small=0.2, full_output=False)
+```
+
+Daily NPP of the size-fractionated VGPM of Kameda & Ishizaka (2005).
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR just above the surface \[mol photons m-2 d-1\].
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`sst` : *float*
+:   Sea surface temperature \[degrees C\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`chl_small` : *float, optional*
+:   Chl in small cells, capped at the total \[mg m-3\]. Default 0.2.
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``pbopt``, ``pbopt_small``, ``pbopt_large``, ``chl_small``, ``chl_large``, ``NPP_small``, ``NPP_large``, ``zeu`` and ``DL``.
+
+
+## `pp_models.models.kiefer_mitchell`
+
+
+```text
+Kiefer & Mitchell (1983) quantum-yield primary production model.
+
+Kiefer & Mitchell (1983, L&O 28, 770-776) steady-state growth model, applied down a
+water column as the simplest absorption x quantum-yield primary production model. It is
+the quantum-yield core of AbPM (Lee et al. 1996), Marra et al. (2003) and Zoffoli et al.
+(2018).
+
+Table 1 of the paper:
+    mu + r = phi a*_Chl (Chl/C) E0                        (1)  gross specific production
+    phi    = phi_m K_phi / (K_phi + E0)                               (2)
+    r      = a1 + b1 mu                                               (3)  respiration
+    phi_m = 0.06 mol C (mol quanta)-1, K_phi = 10 mol quanta m-2 d-1,
+    a*_Chl = 17 m2 (g Chl)-1 = 0.017 m2 (mg Chl)-1, a1 = 0.046 d-1, b1 = 0.20
+E0 is the daily scalar irradiance. The constants were fitted to the diatom Thalassiosira
+weissflogii in culture; using them for natural assemblages is the step later models
+took.
+
+Volumetric gross production is P_g(z) = phi(E0(z)) a* Chl(z) E0(z) (Eq. 1 times C). Net
+production follows from Eq. 3: mu C = (P_g - a1 C) / (1 + b1); it needs carbon biomass,
+given here as a Chl:C ratio (g/g) when net production is wanted.
+
+Choices made here (the paper is a culture model, not a satellite algorithm):
+  * E0(z) = PAR exp(-K_PAR z) / mu, mu = 0.8 converting downwelling to scalar
+    irradiance; K_PAR from Kd(490) (Morel et al. 2007), Kd(490) from Chl (Morel &
+    Maritorena 2001) unless given.
+  * Uniform Chl, integration to the 1 % light depth.
+Units: PAR mol photons m-2 d-1, Chl mg m-3. Returns mg C m-2 d-1.
+```
+
+### `quantum_yield`
+
+```python
+def quantum_yield(E0, phi_m=0.06, k_phi=10.0)
+```
+
+Kiefer & Mitchell (1983) quantum yield from daily light.
+
+**Parameters**
+
+
+`E0` : *float or array_like*
+:   Daily scalar PAR \[mol photons m-2 d-1\].
+
+`phi_m` : *float, optional*
+:   Maximum quantum yield \[mol C (mol photons)-1\]. Default 0.06.
+
+`k_phi` : *float, optional*
+:   Half-saturation PAR \[mol photons m-2 d-1\]. Default 10.
+
+
+**Returns**
+
+
+`float or ndarray`
+:   Quantum yield \[mol C (mol photons)-1\].
+
+
+### `kiefer_mitchell`
+
+```python
+def kiefer_mitchell(PAR, chl, kd490=None, astar=0.017, phi_m=0.06, k_phi=10.0, mu=0.8, chl_to_c=None, dz=0.25, full_output=False)
+```
+
+Daily production of Kiefer & Mitchell (1983).
+
+Gross production, or net production if `chl_to_c` is given.
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR just above the surface \[mol photons m-2 d-1\].
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`kd490` : *float, optional*
+:   Kd(490) \[m-1\]. Default: from Chl (Morel & Maritorena 2001).
+
+`astar` : *float, optional*
+:   Chl-specific absorption \[m2 (mg Chl)-1\]. Default 0.017.
+
+`phi_m` : *float, optional*
+:   Maximum quantum yield \[mol C (mol photons)-1\]. Default 0.06.
+
+`k_phi` : *float, optional*
+:   Half-saturation PAR \[mol photons m-2 d-1\]. Default 10.
+
+`mu` : *float, optional*
+:   Mean cosine for scalar irradiance. Default 0.8.
+
+`chl_to_c` : *float, optional*
+:   Chl:C \[g Chl (g C)-1\] for the respiration term; without it gross production is returned.
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 0.25.
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily production \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``GPP``, ``z``, ``pp_z``, ``gpp_z``, ``phi``, ``E0``, ``C``, ``kpar`` and ``zeu``.
+
+
+## `pp_models.models.kosc_vgpm`
+
+
+```text
+KOSC VGPM for GOCI (Korea Ocean Satellite Center).
+
+Regional VGPM family for Korean waters with hourly GOCI input ("KOSC/KIOST standard
+algorithm" in the catalogue).
+
+No algorithm theoretical basis document for a KOSC GOCI or GOCI-II primary production
+product could be found. What KIOST has published is a comparison of VGPM variants
+against 117 simulated in situ 14C profiles from the East Sea, Yellow Sea, East China Sea
+and Yeosu Bay (Yoon, Park & Yoo 2012, Ocean Sci. J. 47, 473-487,
+doi:10.1007/s12601-012-0043-1; GOCI version: Yoon, Yoo & Park 2012, ISRS proceedings).
+Its recommendation, which this module implements, is YSVGPM for gross and Kameda &
+Ishizaka (2005) for net primary production.
+All variants share the VGPM skeleton (Behrenfeld & Falkowski 1997):
+
+    PP = 0.66125 P^B_opt [E0 / (E0 + 4.1)] Zeu Chl Dirr
+
+    "ysvgpm"  P^B_opt = -0.013 SST^2 + 0.27 SST + 3        (Yoo et al. 2008; gross PP)
+              fitted on 66 Yellow Sea profiles with SST < 27.2 C; Yoon et al. note it
+              gives very low P^B_opt above that, so SST is clipped at 27.2 here
+              (`clip_sst`).
+    "kameda05" P^B_opt(SST, Chl) of Kameda & Ishizaka (2005)  (net PP; kameda05.py)
+    "vgpm"    the original seventh-order polynomial         (net PP; vgpm.py)
+
+    Zeu = 4.6 / K_PAR, with K_PAR from Secchi depth (1.44 / SD) or a satellite Kd;
+    Morel & Berthon (1989) from Chl when no attenuation is given.
+
+Yoon et al. found the original VGPM overestimates in Korean waters (slope 1.65 against
+SIPP with NPP = 0.9 GPP), YSVGPM tracks gross PP (slope 0.96, r2 0.43) and fails in the
+East Sea, and KI and the Sagami Bay variant do best for net PP. The Siswanto et al.
+(2006) East China Sea and Ishizaka et al. (2007) Sagami Bay variants are not included:
+their printed forms did not survive text extraction.
+
+Geostationary use. Chl and the attenuation coefficient may be given as arrays, one value
+per GOCI slot (8 for GOCI, 10 for GOCI-II). With hourly PAR as weights, the column term
+is the light-weighted mean of the hourly Zeu * Chl:
+
+    PP = 0.66125 P^B_opt [E0 / (E0 + 4.1)] Dirr * sum_h w_h Zeu_h Chl_h,
+    w_h = PAR_h / sum PAR_h
+
+which reduces to the daily form for constant Chl. Without hourly PAR the slots are
+weighted equally (the averaging Asaoka et al. 2020 used). This weighting is a choice
+made here.
+Units: E0 mol photons m-2 d-1, Chl mg m-3, K m-1. Returns mg C m-2 d-1.
+```
+
+### `pbopt_ysvgpm`
+
+```python
+def pbopt_ysvgpm(sst, clip_sst=True)
+```
+
+P^B_opt of the Yellow Sea VGPM (Yoo et al. 2008).
+
+**Parameters**
+
+
+`sst` : *float or array_like*
+:   Temperature \[degrees C\].
+
+`clip_sst` : *bool, optional*
+:   Clip temperature at 27.2 degrees C, the upper end of the fit. Default True.
+
+
+**Returns**
+
+
+`float or ndarray`
+:   P^B_opt \[mg C (mg Chl)-1 h-1\].
+
+
+### `pbopt`
+
+```python
+def pbopt(sst, chl, variant='ysvgpm', clip_sst=True)
+```
+
+P^B_opt of one of the regional VGPM variants.
+
+**Parameters**
+
+
+`sst` : *float*
+:   Temperature \[degrees C\].
+
+`chl` : *float*
+:   Chl \[mg m-3\] (used by 'kameda05').
+
+`variant` : *{'ysvgpm', 'kameda05', 'vgpm'}, optional*
+:   Variant. Default 'ysvgpm'.
+
+`clip_sst` : *bool, optional*
+:   Clip temperature for YSVGPM. Default True.
+
+
+**Returns**
+
+
+`float or ndarray`
+:   P^B_opt \[mg C (mg Chl)-1 h-1\].
+
+
+### `kosc_vgpm`
+
+```python
+def kosc_vgpm(PAR, chl, sst, lat, yd, variant='ysvgpm', kpar=None, sd=None, par_weights=None, clip_sst=True, full_output=False)
+```
+
+Daily PP of the regional VGPM family for Korean waters.
+
+`chl`, `kpar` and `sd` may be arrays with one value per GOCI slot (NaN for cloud), combined as the light-weighted mean of Zeu x Chl.
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR \[mol photons m-2 d-1\].
+
+`chl` : *float or array_like*
+:   Chl \[mg m-3\].
+
+`sst` : *float*
+:   Temperature \[degrees C\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`variant` : *{'ysvgpm', 'kameda05', 'vgpm'}, optional*
+:   Variant (gross for 'ysvgpm', net otherwise). Default 'ysvgpm'.
+
+`kpar` : *float or array_like, optional*
+:   K_PAR \[m-1\].
+
+`sd` : *float or array_like, optional*
+:   Secchi depth \[m\], used when `kpar` is not given.
+
+`par_weights` : *array_like, optional*
+:   PAR per slot used as weights. Default equal weights.
+
+`clip_sst` : *bool, optional*
+:   Clip temperature for YSVGPM. Default True.
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of PP.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily PP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP``, ``pbopt``, ``zeu``, ``column_chl``, ``chl_mean``, ``DL`` and ``kind``.
+
+
+## `pp_models.models.marra03`
+
+
+```text
+Marra et al. (2003) absorption-based primary production model.
+
+Marra, Ho & Trees (2003) absorption-based algorithm (LDEO Technical Report, NASA
+NAG5-11215), the PPARR3 entry that became OPAL (Marra et al. 2007). Port of the report's
+Appendix 1 MATLAB routine (Cheng Ho, 2002):
+
+    P(z)  = phi(z) a*ph(SST) Chl(z) E(z)                       (Eq. 2, daily)
+    phi   = phi_max Kphi / (Kphi + E(z))   (Kiefer & Mitchell 1983; used in the code)
+          or phi_max tanh(Kphi / E(z))     (Eq. 4, Bidigare et al. 1992)
+    a*ph  = 0.00433 exp(0.08249 SST),        SST >= 12      (total pigment, Fig. 1)
+          = 0.0105 + 0.0001 SST,              SST < 12
+    a*ps  = 0.00433 exp(0.85 * 0.08249 SST),  SST >= 14.475  (photosynthetic only)
+          = 0.0105 + 0.0001 SST,              SST < 14.475
+    Kpar(z) = 0.04 + a*ph Chl(z) + 0.02    (water + phytoplankton + "other"), 2 m layers
+    Chl(z)  = Chl0 + h/(sig sqrt(2 pi)) exp(-(z - zm)^2 / (2 sig^2)) / y
+              (Chl0 > 0.4: h, sig, zm, y = 42, 50, 5, 20;  else 20, 18, 75, 1)
+    Kphi = 10 mol photons m-2 d-1; phi_max = 0.03 in the code (0.06 in the text for the
+    North Atlantic; 0.03-0.04 for the Arabian Sea).
+
+a*ph(SST) sets light attenuation; a*ps sets the absorbed light that drives production.
+
+Issues in the published code (and what this port does):
+  * The integration depth `dp` is used but only defined in a commented-out line
+    (dp = 50, i.e. all 50 layers to 98 m). The code also computes, but never uses, the
+    1 % light layer `clp`. Default here: `zint="all"` (dp = 50); `zint="zeu"` stops at
+    1 %.
+  * Layer i is attenuated with Kpar of layer i rather than the mean over the layer.
+    Kept.
+  * Chl(z) for Chl0 > 0.4 adds a broad bump of only 42/50/sqrt(2pi)/20 = 0.017 mg m-3,
+    so the profile is effectively uniform; for oligotrophic water it adds a 0.44 mg m-3
+    maximum at 75 m, which can exceed the surface value tenfold.
+  * Daily E(z) is used directly in the Kiefer-Mitchell term, so phi uses no diel cycle.
+Units: PAR mol photons m-2 d-1, Chl mg m-3. Returns NPP in mg C m-2 d-1.
+```
+
+### `astar_total`
+
+```python
+def astar_total(sst)
+```
+
+Chl-specific absorption by all pigments as a function of temperature.
+
+**Parameters**
+
+
+`sst` : *float or array_like*
+:   Temperature \[degrees C\].
+
+
+**Returns**
+
+
+`float or ndarray`
+:   a\* \[m2 (mg Chl)-1\].
+
+
+### `astar_ps`
+
+```python
+def astar_ps(sst)
+```
+
+Chl-specific absorption by photosynthetic pigments as a function of temperature.
+
+**Parameters**
+
+
+`sst` : *float or array_like*
+:   Temperature \[degrees C\].
+
+
+**Returns**
+
+
+`float or ndarray`
+:   a\*_ps \[m2 (mg Chl)-1\].
+
+
+### `chl_profile`
+
+```python
+def chl_profile(chl0, z)
+```
+
+Chl profile of the published code: surface Chl plus a Gaussian peak.
+
+A shallow broad peak for Chl above 0.4 mg m-3, a deep narrow one otherwise.
+
+**Parameters**
+
+
+`chl0` : *float*
+:   Surface Chl \[mg m-3\].
+
+`z` : *ndarray*
+:   Depths \[m\].
+
+
+**Returns**
+
+
+`ndarray`
+:   Chl \[mg m-3\] at `z`.
+
+
+### `quantum_yield`
+
+```python
+def quantum_yield(E, phi_max=0.03, k_phi=10.0, form='km')
+```
+
+Quantum yield from daily light.
+
+**Parameters**
+
+
+`E` : *float or array_like*
+:   Daily PAR at depth \[mol photons m-2 d-1\].
+
+`phi_max` : *float, optional*
+:   Maximum quantum yield \[mol C (mol photons)-1\]. Default 0.03.
+
+`k_phi` : *float, optional*
+:   Half-saturation or saturation PAR \[mol photons m-2 d-1\]. Default 10.
+
+`form` : *{'km', 'tanh'}, optional*
+:   Kiefer & Mitchell (default) or tanh form.
+
+
+**Returns**
+
+
+`float or ndarray`
+:   Quantum yield \[mol C (mol photons)-1\].
+
+
+### `marra03`
+
+```python
+def marra03(PAR, chl, sst, phi_max=0.03, k_phi=10.0, phi_form='km', zint='all', chl_profile_on=True, dz=2.0, nz=50, full_output=False)
+```
+
+Daily NPP of Marra et al. (2003) on the 2 m, 0-98 m grid of the published code.
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR just above the surface \[mol photons m-2 d-1\].
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`sst` : *float*
+:   Sea surface temperature \[degrees C\].
+
+`phi_max` : *float, optional*
+:   Maximum quantum yield \[mol C (mol photons)-1\]. Default 0.03.
+
+`k_phi` : *float, optional*
+:   Half-saturation PAR \[mol photons m-2 d-1\]. Default 10.
+
+`phi_form` : *{'km', 'tanh'}, optional*
+:   Form of the yield. Default 'km'.
+
+`zint` : *{'all', 'zeu'}, optional*
+:   Integrate over all 50 layers (default) or stop at 1 % light.
+
+`chl_profile_on` : *bool, optional*
+:   Use the published Chl profile (default) or uniform Chl.
+
+`dz` : *float, optional*
+:   Layer thickness \[m\]. Default 2.
+
+`nz` : *int, optional*
+:   Number of layers. Default 50.
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``z``, ``pp_z``, ``chl_z``, ``E``, ``phi``, ``kpar``, ``astar``, ``astar_ps`` and ``nlayers``.
+
+
+## `pp_models.models.morel91`
+
+
+```text
+Morel (1991) spectral light-photosynthesis model.
+
+Morel (1991) spectral light-photosynthesis model, in the form adapted for satellite use
+by Antoine & Morel (1996, Global Biogeochem. Cycles 10, 43-55) and used by Smyth et al.
+(2005).
+
+    P(z,t)  = 12 Chl(z) a*max phi_mu_max KPUR(T) f(x),   x = PUR(z,t) / KPUR(T)
+    PUR     = integral_400^700 [a*(l) / a*max] E0(l,z,t) dl    (absorption-weighted PAR)
+    KPUR(T) = KPUR(20) 1.065^(T - 20),  KPUR(20) = 80 umol quanta m-2 s-1
+    f(x)    = 1 - exp(-x)    (the "standard" light-saturation curve; no photoinhibition)
+
+In the light-limited limit P = 12 phi_mu_max Chl integral a* E0 dl: quantum yield times
+absorbed light, the same core as CAFE, AbPM and WRM. a*max phi_mu_max KPUR is the
+saturated P^B_max, so temperature enters only through the saturation irradiance
+(Eppley-type 1.065 per degree, about 1.88 per 10 degrees).
+
+phi_mu_max = 0.06 mol C (mol quanta)-1 and KPUR(20) = 80 umol m-2 s-1 follow Antoine &
+Morel (1996) and Smyth et al. (2005).
+
+Substitutions (documented in the notebook):
+  * a*(l): `astar="fixed"` (default) uses one mean spectrum, the Bricaud et al. (1998)
+    shape at Chl = 1 mg m-3 (a*max = 0.038 m2 mg-1 at 440 nm), in the spirit of the mean
+    a*(l) of Morel (1991). `astar="chl"` makes it Chl-dependent (Bricaud 1998). Because
+    P^B_max = a*max phi_mu_max KPUR, the Chl-dependent option raises P^B_max with a*max:
+    at Chl = 0.07 and 26 C it reaches ~30 mg C (mg Chl)-1 h-1, several times observed
+    values.
+  * Kd(l): Lee et al. (2005) from Case-1 IOPs (models.case1.iops). Morel (1991) used the
+    Morel (1988) Kw + chi Chl^e table, which is not reproduced here.
+  * Scalar irradiance E0 = Ed / mu with mu = 0.8 by default.
+  * Chl(z): uniform, or any array/callable (Morel & Berthon 1989 profiles are not built
+    in).
+Units: PAR mol photons m-2 d-1, Chl mg m-3, T deg C. Returns NPP in mg C m-2 d-1.
+```
+
+### `kpur`
+
+```python
+def kpur(sst, kpur20=80.0)
+```
+
+Temperature-dependent saturation parameter KPUR (Morel 1991).
+
+``KPUR = KPUR20 \* 1.065^(T - 20)``.
+
+**Parameters**
+
+
+`sst` : *float or array_like*
+:   Temperature \[degrees C\].
+
+`kpur20` : *float, optional*
+:   KPUR at 20 degrees C \[umol photons m-2 s-1\]. Default 80.
+
+
+**Returns**
+
+
+`float or ndarray`
+:   KPUR \[mol photons m-2 h-1\].
+
+
+### `morel91`
+
+```python
+def morel91(PAR, chl, lat, yd, sst, chl_profile=None, phi_mu_max=0.06, kpur20=80.0, mu=0.8, astar='fixed', nt=24, dz=0.5, zmax=None, wavelengths=array([...]), full_output=False)
+```
+
+Daily NPP of the spectral model of Morel (1991).
+
+Integration stops at the depth of 0.1 % noon PAR unless `zmax` is given.
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR just above the surface \[mol photons m-2 d-1\].
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`sst` : *float*
+:   Sea surface temperature \[degrees C\].
+
+`chl_profile` : *ndarray or callable, optional*
+:   Chl \[mg m-3\] on the depth grid, or a function chl(z). Default uniform.
+
+`phi_mu_max` : *float, optional*
+:   Maximum quantum yield for growth \[mol C (mol photons)-1\]. Default 0.06.
+
+`kpur20` : *float, optional*
+:   KPUR at 20 degrees C \[umol photons m-2 s-1\]. Default 80.
+
+`mu` : *float, optional*
+:   Mean cosine for scalar irradiance. Default 0.8.
+
+`astar` : *{'fixed', 'chl'}, optional*
+:   Fixed mean a\* spectrum (default) or Chl-dependent (Bricaud 1998).
+
+`nt` : *int, optional*
+:   Time steps over the day. Default 24.
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 0.5.
+
+`zmax` : *float, optional*
+:   Deepest depth \[m\].
+
+`wavelengths` : *array_like, optional*
+:   Wavelengths \[nm\]. Default 400-700 nm at 10 nm.
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``z``, ``chl_z``, ``PAR_z``, ``PUR``, ``astar``, ``amax``, ``KPUR``, ``pbmax``, ``pp_z`` and ``DL``.
+
+
+## `pp_models.models.ondrusek01`
+
+
+```text
+Ondrusek et al. (2001) spectral model for the North Pacific Subtropical Gyre.
+
+Full spectral model for the North Pacific Subtropical Gyre of Ondrusek, Bidigare, Waters
+& Karl (2001, Deep-Sea Res. II 48, 1837-1863), developed at Station ALOHA (HOT):
+
+    P(z,t) = 12000 phi(z,t) E_a(z,t)                  mg C m-3 h-1           (Eq. 1)
+    phi    = phi_max (E_k / E_PAR) tanh(E_PAR / E_k)                         (Eq. 2)
+             (Jassby & Platt; Bidigare 1992)
+    E_a    = integral a_ph(l) E(l,z,t) dl              absorbed quanta
+    phi_max = 0.030 mol C (mol quanta)-1 (default; 0.026 +- 0.009 measured)
+    10 time steps 06:00-20:00, depths every 5 m to 200 m
+So P = 12000 phi_max (E_a/E_PAR) E_k tanh(E_PAR/E_k): absorbed-light-limited at low
+light, saturating at 12000 phi_max abar E_k.
+
+E_k options:
+  * "table" (default here): the depth x time-of-day E_k of Table 3 (umol m-2 s-1; 442 at
+    the surface at 13:00, 28 at 100 m late afternoon), bilinear in depth and local time.
+    The paper's default instead used the Waters et al. (1994) E_k/E_PAR function, whose
+    coefficients are not given in the paper; Table 3 performed as well (Table 2).
+  * "chl": E_k from surface Chl, Table 1 regression E_k = -1671 Chl + 562
+    (photosynthetron), adjusted in situ with E_k,is = 0.463 E_k - 27.938; constant in
+    depth and time.
+  * a number: constant E_k.
+Chl(z): uniform, or the Gaussian of Eq. 5 b(z) = b0 + h/(sigma sqrt(2 pi))
+exp(-(z-zm)^2/(2 sigma^2)) with user parameters (the monthly HOT means are shown only
+graphically in Fig. 6).
+Light and absorption: Bricaud aph and Case-1 Kd (pp_models.optics.case1) in place of the
+5S + two-stream code; E_PAR is downwelling PAR in umol m-2 s-1.
+Units: PAR mol photons m-2 d-1. Returns mg C m-2 d-1.
+```
+
+### `ek_table`
+
+```python
+def ek_table(z, hour)
+```
+
+Ek from the depth x hour table of Ondrusek et al. (2001, Table 3).
+
+Bilinear interpolation, clamped at the edges of the table.
+
+**Parameters**
+
+
+`z` : *float or array_like*
+:   Depth \[m\].
+
+`hour` : *float*
+:   Local time \[h\].
+
+
+**Returns**
+
+
+`float or ndarray`
+:   Ek \[umol photons m-2 s-1\].
+
+
+### `ek_chl`
+
+```python
+def ek_chl(chl)
+```
+
+Ek from Chl (regression of Ondrusek et al. 2001), at least 5.
+
+**Parameters**
+
+
+`chl` : *float*
+:   Chl \[mg m-3\].
+
+
+**Returns**
+
+
+`float`
+:   Ek \[umol photons m-2 s-1\].
+
+
+### `gaussian_chl`
+
+```python
+def gaussian_chl(z, b0, h, sigma, zm)
+```
+
+Shifted-Gaussian Chl profile in this module's argument order.
+
+**Parameters**
+
+
+`z` : *float or array_like*
+:   Depth \[m\].
+
+`b0` : *float*
+:   Background Chl \[mg m-3\].
+
+`h` : *float*
+:   Chl in the peak \[mg m-2\].
+
+`sigma` : *float*
+:   Width of the peak \[m\].
+
+`zm` : *float*
+:   Depth of the peak \[m\].
+
+
+**Returns**
+
+
+`float or ndarray`
+:   Chl \[mg m-3\].
+
+
+### `ondrusek01`
+
+```python
+def ondrusek01(PAR, chl, lat, yd, phi_max=0.03, ek='table', chl_profile=None, sst=24.0, nt=10, dz=5.0, zmax=200.0, full_output=False)
+```
+
+Daily NPP of the quantum-yield model of Ondrusek et al. (2001).
+
+``P = 12000 phi_max (Ek / E) tanh(E / Ek) E_absorbed``, in 10 steps over the day.
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR just above the surface \[mol photons m-2 d-1\].
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`phi_max` : *float, optional*
+:   Maximum quantum yield \[mol C (mol photons)-1\]. Default 0.030.
+
+`ek` : *{'table', 'chl'} or float, optional*
+:   Ek from the depth x hour table (default), from Chl, or a constant \[umol photons m-2 s-1\].
+
+`chl_profile` : *ndarray, optional*
+:   Chl \[mg m-3\] on the depth grid. Default uniform.
+
+`sst` : *float, optional*
+:   Temperature for seawater scattering \[degrees C\]. Default 24.
+
+`nt` : *int, optional*
+:   Time steps over the day. Default 10.
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 5.
+
+`zmax` : *float, optional*
+:   Deepest depth \[m\]. Default 200.
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``z``, ``chl_z``, ``pp_z`` and ``DL``.
+
+
+## `pp_models.models.psm`
+
+
+```text
+PSM primary production model (Platt & Sathyendranath; Kulk et al. 2020).
+
+PSM primary production (Platt & Sathyendranath; Kulk et al. 2020) built on the modules
+in this repository.
+
+    P(z,t) = B(z) P^B_m [1 - exp(-I*(z,t))],
+    I*     = sum_l alpha^B a*(z,l)/abar*(z) E0(z,t,l) dl / P^B_m,     E0 = Ed / mu_d
+
+alpha^B units are selected with `alpha_units`:
+    "W"    : mg C mg Chl-1 h-1 (W m-2)-1   (legacy PSM Fortran; factor 6022/(2.77*36))
+    "umol" : mg C mg Chl-1 h-1 (umol m-2 s-1)-1   (Kulk et al. 2020; factor 1e6/3600)
+Irradiance from pp_models.light.surface is in Einst m-2 h-1 nm-1, production in mg C m-3
+h-1.
+
+(This file replaces an earlier, unfinished port that referenced undefined names.)
+```
+
+### `instant`
+
+```python
+def instant(chl_profile, dtm, lat, par, alpha_b, pbm, alpha_units='W', yellow_substance=None, wavelengths=None, depths=None, cloud=0)
+```
+
+PSM production profile at one time.
+
+Uses the true solar zenith for that time and the PSM bio-optics.
+
+**Parameters**
+
+
+`chl_profile` : *ndarray*
+:   Chl \[mg m-3\] at `depths`.
+
+`dtm` : *datetime-like*
+:   Date and local solar time.
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`par` : *float*
+:   Daily PAR \[Einst m-2 d-1\].
+
+`alpha_b` : *float*
+:   Initial slope alpha^B, per W m-2 or per umol m-2 s-1 (see `alpha_units`).
+
+`pbm` : *float*
+:   Assimilation number P^B_m \[mg C (mg Chl)-1 h-1\].
+
+`alpha_units` : *{'W', 'umol'}, optional*
+:   Units of `alpha_b`. Default 'W' (legacy PSM code).
+
+`yellow_substance` : *float, optional*
+:   CDOM at 440 nm as a fraction of aph(440). Default ``config.yellow_substance``.
+
+`wavelengths` : *ndarray, optional*
+:   Wavelengths \[nm\]. Default ``config.wavelengths``.
+
+`depths` : *ndarray, optional*
+:   Depths \[m\]. Default ``config.depths``.
+
+`cloud` : *float, optional*
+:   Cloud cover \[%\]. Default 0.
+
+
+**Returns**
+
+
+`dict`
+:   ``pp`` production \[mg C m-3 h-1\] at `depths`, the underwater (``irz``) and surface (``irs``) light fields and ``zenith_deg``.
+
+
+### `daily`
+
+```python
+def daily(chl_profile, dtm, lat, par, alpha_b, pbm, steps=12, **kw)
+```
+
+Daily PSM production.
+
+Midpoint rule over `steps` equal intervals between sunrise and sunset.
+
+**Parameters**
+
+
+`chl_profile` : *ndarray*
+:   Chl \[mg m-3\] at the depths.
+
+`dtm` : *datetime-like*
+:   Date.
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`par` : *float*
+:   Daily PAR \[Einst m-2 d-1\].
+
+`alpha_b` : *float*
+:   Initial slope alpha^B (see `instant`).
+
+`pbm` : *float*
+:   Assimilation number P^B_m \[mg C (mg Chl)-1 h-1\].
+
+`steps` : *int, optional*
+:   Number of time steps. Default 12.
+
+`**kw`
+:   Passed to `instant`.
+
+
+**Returns**
+
+
+`dict`
+:   ``pp_z`` profile \[mg C m-3 d-1\], ``pp`` column total \[mg C m-2 d-1\], ``pp_tz`` the hourly field, ``times`` and the step ``dt_h`` \[h\].
+
+
+## `pp_models.models.son05`
+
+
+```text
+Son et al. (2005) Yellow Sea bio-optical primary production model.
+
+Yellow Sea bio-optical primary production model:
+Son, Campbell, Dowell, Yoo & Noh (2005), "Primary production in the Yellow Sea
+determined by ocean color remote sensing", Mar. Ecol. Prog. Ser. 303, 91-103,
+doi:10.3354/meps303091.
+
+The model is the PSM in its Platt & Sathyendranath (1988) form, spectrally integrated,
+with Yellow Sea parameters; Kulk et al. (2020, the PSM modules in this package) is a
+later iteration of the same model. A SeaWiFS-era (polar-orbiter) model, listed with the
+geostationary models because it is the regional base the GOCI algorithms grew from: the
+province parameters, the Secchi-based attenuation for turbid water and the Gaussian Chl
+profiles of the Yellow Sea.
+
+    IPP    = int_t1^t2 int_0^Zeu B(z) aB E(z,t) / sqrt(1 + (aB E(z,t) / PmB)^2)
+             dz dt                                                            (Eq. 2)
+    E(z,t) = E(0,t) exp(-kd z)
+    B(z)   = B0 + h / (sigma sqrt(2 pi)) exp(-(z - zm)^2 / (2 sigma^2))          (Eq. 3)
+    kd     = 1.44 / SD (Kirk 1994),  SD = 6.4023 nLw(555)^-0.7269
+    Zeu    = 4.6 / kd = 3.2 SD
+
+Photosynthetic parameters and profiles are province averages for May and September (the
+only months with P-E data) in three sub-regions: Chinese Coastal Waters (CCW, < 50 m),
+Mid-Yellow Sea (MYS, > 50 m) and Korean Coastal Waters (KCW, < 50 m). The paper found no
+relation between PmB and SST in its 141 P-E curves, so it chose the province approach
+over a VGPM-style P^B_opt(SST).
+
+Sources of the numbers below:
+  * Gaussian parameters: printed in Fig. 7 (B0 mg m-3, zm m, h mg m-2, sigma m).
+  * aB and PmB: the paper refers to a Table 2 that is not in the published PDF. The
+    values were read from the vector paths of Fig. 6 (means; the error bars are 95 %
+    CIs), to about +-0.0005 for aB and +-0.05 for PmB. Fig. 6's caption says
+    "December"; the text and axis labels say September.
+  * Eq. 2's P-E form is garbled in the PDF text layer; the pieces match the Smith (1936)
+    function written above. `pe="exp"` uses Platt et al. (1980) without inhibition
+    instead.
+  * The paper does not say how the satellite Chl sets the Gaussian. Default
+    `profile="scaled"` scales the province profile so B(0) equals the satellite Chl
+    (Platt et al. 1988 convention). "absolute" uses the printed profile as is, "uniform"
+    a constant B = Chl (the paper's treatment of well-mixed water, which it identified
+    from nLw(670) and modelled temperature; that classifier is unpublished).
+  * Chl itself: Ahn (2004) Yellow Sea band ratio, Chl = 1.05 (Rrs490/Rrs555)^-1.70, read
+    from a garbled equation (sign and digits uncertain); provided as `chl_ahn04` for
+    completeness.
+  * E(0,t): SeaWiFS daily PAR spread over the day with a sine; pass hourly values (e.g.
+    from GOCI) through `par_t`/`hours`.
+Units: PAR mol photons m-2 d-1; aB mg C (mg Chl)-1 h-1 (umol photons m-2 s-1)-1;
+PmB mg C (mg Chl)-1 h-1. Returns mg C m-2 d-1.
+```
+
+### `chl_ahn04`
+
+```python
+def chl_ahn04(rrs490, rrs555)
+```
+
+Yellow Sea band-ratio Chl of Ahn (2004).
+
+**Parameters**
+
+
+`rrs490, rrs555` : *float or array_like*
+:   Remote-sensing reflectance at 490 and 555 nm \[sr-1\].
+
+
+**Returns**
+
+
+`float or ndarray`
+:   Chl \[mg m-3\], ``1.05 (Rrs490 / Rrs555)^-1.70``.
+
+
+### `secchi_from_nlw555`
+
+```python
+def secchi_from_nlw555(nlw555)
+```
+
+Secchi depth from SeaWiFS nLw(555) (r2 = 0.78, 300 match-ups).
+
+**Parameters**
+
+
+`nlw555` : *float or array_like*
+:   Normalised water-leaving radiance at 555 nm \[mW cm-2 um-1 sr-1\].
+
+
+**Returns**
+
+
+`float or ndarray`
+:   Secchi depth \[m\].
+
+
+### `son05`
+
+```python
+def son05(PAR, chl, region, month, lat, yd, sd=None, nlw555=None, kd=None, profile='scaled', pe='smith', par_t=None, hours=None, alpha=None, pmb=None, dz=0.5, nt=48, full_output=False)
+```
+
+Daily production of the Yellow Sea model of Son et al. (2005).
+
+The PSM in its Platt & Sathyendranath (1988) form with province parameters and Secchi-based attenuation. Attenuation comes from `kd`, `sd` or `nlw555`, in that order. Hourly PAR `par_t` at `hours` replaces the sine-shaped day when given.
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR just above the surface \[mol photons m-2 d-1\].
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`region` : *{'CCW', 'MYS', 'KCW'}*
+:   Province: Chinese coastal, mid-Yellow Sea or Korean coastal water.
+
+`month` : *{5, 9}*
+:   Month of the province parameters.
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`sd` : *float, optional*
+:   Secchi depth \[m\].
+
+`nlw555` : *float, optional*
+:   nLw(555) \[mW cm-2 um-1 sr-1\].
+
+`kd` : *float, optional*
+:   K_PAR \[m-1\].
+
+`profile` : *{'scaled', 'absolute', 'uniform'}, optional*
+:   Province Gaussian scaled to the surface Chl (default), as printed, or uniform.
+
+`pe` : *{'smith', 'exp'}, optional*
+:   P-I curve. Default 'smith'.
+
+`par_t` : *array_like, optional*
+:   PAR \[mol photons m-2 h-1\] at `hours`.
+
+`hours` : *array_like, optional*
+:   Local solar times of `par_t` \[h\].
+
+`alpha, pmb` : *float, optional*
+:   Override the province alpha^B and P^B_m.
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 0.5.
+
+`nt` : *int, optional*
+:   Time steps over the day. Default 48.
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily production \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``z``, ``pp_z``, ``B``, ``kd``, ``zeu``, ``sd``, ``alpha``, ``pmb`` and ``DL``.
+
+
+## `pp_models.models.uitz10`
+
+
+```text
+Uitz et al. (2010) class-specific primary production model.
+
+Class-specific primary production of Uitz, Claustre, Gentili & Stramski (2010, GBC 24,
+GB3016): the Morel (1991) model applied separately to micro-, nano- and
+picophytoplankton, with class-specific Chl profiles (Uitz et al. 2006, JGR 111, C08005)
+and class-specific, depth-dependent photophysiology (Uitz et al. 2008, L&O 53, 614-630).
+Total = sum of classes.
+
+Chl profiles (Uitz et al. 2006):
+  * Stratified water (Zeu < MLD is "mixed"): trophic class S1-S9 from surface Chl, then
+    for each class i a dimensionless profile on zeta = z/Zeu
+        c_i(zeta) = Cb - s zeta + Cmax exp(-((zeta - zeta_max)/dzeta)^2)         (Eq. 7)
+    scaled by the euphotic-layer mean <Chl>_Zeu / Zeu, where
+        <Chl>_Zeu = 36.1 Chl^0.357 (Chl <= 1) or 37.7 Chl^0.615 (Chl > 1)
+                    [mg m-2] (Table 4)
+  * Mixed water: each class keeps its surface share (Table 6, global mixed waters
+    M1-M5), uniform with depth.
+  * Zeu from <Chl>_Zeu with Morel & Maritorena (2001): 912.5 C^-0.839, or 426.3 C^-0.547
+    when the first gives Zeu > 102 m (iterated, since <Chl>_Zeu and Zeu depend on each
+    other only through the trophic class here).
+
+Photophysiology (Uitz et al. 2008, Table 4, fitted on stratified waters):
+    x_i(zeta) = x_i(0) exp(-s_i zeta)
+    P^B_max: micro 4.26 (s 0.37), nano 2.94 (s 0.78), pico 3.75 (s 2.16)
+             [mg C (mg Chl)-1 h-1]
+    alpha^B: micro 0.032 (s 0.08), nano 0.026 (s -0.67), pico 0.007 (s -1.26)
+             mg C (mg Chl)-1 h-1 (umol quanta m-2 s-1)-1
+So picophytoplankton P^B_max falls ninefold from the surface to Zeu, and alpha^B of nano
+and pico rises with depth (photoacclimation).
+
+Substitution, stated plainly: Uitz et al. (2010) used Morel's spectral form with
+class-specific a*(l) and phi_max whose coefficients are in a web appendix not available
+here.
+This module instead uses the class-specific P-E parameters of the same 2008 paper in a
+broadband exponential P-E curve,
+    P_i(z,t) = Chl_i(z) P^B_max,i [1 - exp(-alpha^B_i E0(z,t) / P^B_max,i)],
+with E0 = Ed/0.8 from the spectral Case-1 light field of pp_models.optics.case1 driven
+by the total Chl profile. No temperature dependence (as in Uitz et al. 2010).
+Integration to 1.5 Zeu, as in the paper. Units: returns mg C m-2 d-1 (total, and per
+class with full_output).
+```
+
+### `uitz10`
+
+```python
+def uitz10(PAR, chl, lat, yd, mld, sst=20.0, nt=24, dz=0.5, full_output=False)
+```
+
+Daily NPP of Uitz et al. (2010), summed over three size classes.
+
+Class Chl profiles from Uitz et al. (2006), class P-I parameters from Uitz et al. (2008) with an exponential curve, and the Case-1 spectral light field; integrated to 1.5 Zeu.
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR just above the surface \[mol photons m-2 d-1\].
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`mld` : *float*
+:   Mixed-layer depth \[m\].
+
+`sst` : *float, optional*
+:   Temperature for seawater scattering \[degrees C\]. Default 20.
+
+`nt` : *int, optional*
+:   Time steps over the day. Default 24.
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 0.5.
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and the per-class ``NPP_\*``, ``pp_z_\*`` and ``chl_z_\*``, the totals ``pp_z`` and ``chl_z`` on ``z``, ``regime``, ``zeu`` and ``DL``.
+
+
+## `pp_models.models.vgpm`
+
+
+```text
+VGPM vertically generalized production model (Behrenfeld & Falkowski 1997).
+
+Vertically Generalized Production Model (Behrenfeld & Falkowski 1997, L&O 42, 1-20), as
+in the OSU Ocean Productivity code. Depth-integrated; included because it is the parent
+of DRPP (drpp.py), Kameda & Ishizaka (2005) and many regional variants, and because its
+P^B_opt(SST) polynomial is the M1 option of DRPP.
+
+    NPP     = 0.66125 P^B_opt(SST) [E0 / (E0 + 4.1)] Zeu Chl DL
+    P^B_opt = 1.2956 + 2.749e-1 T + 6.17e-2 T^2 - 2.05e-2 T^3 + 2.462e-3 T^4
+              - 1.348e-4 T^5 + 3.4132e-6 T^6 - 3.27e-8 T^7   [mg C (mg Chl)-1 h-1]
+              (1.13 below -1 C, 4.00 above 28.5 C)
+    Zeu     : Morel & Berthon (1989) from the integrated Chl
+              Ctot = 38.0 Chl^0.425 (Chl < 1) or 40.2 Chl^0.507;  Zeu = 200 Ctot^-0.293,
+              or 568.2 Ctot^-0.746 when that first estimate is <= 102 m
+
+Behrenfeld & Falkowski (1997) also give a depth-resolved form in which P^B(z)/P^B_opt
+depends on relative light; DRPP (Sundararaman & Shanmugam 2023) is a refit of exactly
+that idea, so the depth-resolved version is provided there.
+Units: PAR (E0) mol photons m-2 d-1, Chl mg m-3, DL h. Returns mg C m-2 d-1.
+```
+
+### `pbopt`
+
+```python
+def pbopt(sst)
+```
+
+P^B_opt of the VGPM, a seventh-order polynomial in temperature.
+
+**Parameters**
+
+
+`sst` : *float or array_like*
+:   Temperature \[degrees C\].
+
+
+**Returns**
+
+
+`ndarray`
+:   P^B_opt \[mg C (mg Chl)-1 h-1\]; 1.13 below -1 and 4.0 above 28.5 degrees C.
+
+
+### `vgpm`
+
+```python
+def vgpm(PAR, chl, sst, lat, yd, full_output=False)
+```
+
+Daily NPP of the VGPM (Behrenfeld & Falkowski 1997).
+
+``NPP = 0.66125 P^B_opt E0 / (E0 + 4.1) Zeu Chl DL``.
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR just above the surface \[mol photons m-2 d-1\].
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`sst` : *float*
+:   Sea surface temperature \[degrees C\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``pbopt``, ``zeu``, ``DL`` and ``light_factor``.
+
+
+## `pp_models.models.wrm`
+
+
+```text
+WRM absorption-based, wavelength-resolved primary production model.
+
+WRM: absorption-based, wavelength-resolved primary production model
+(Mili, Lohrenz et al. 2026, J. Geophys. Res. Oceans, doi:10.1029/2025JC023977).
+
+    PP(z,t)  = aph(440) P^aph_max [1 - exp(-phi_max (PUR(z,t)/mu) / P^aph_max)]  (Eq. 8)
+    PUR(z,t) = integral_400^700 ahat_ph(l) Ed(l,z,t) dl                         (Eq. 7)
+    ahat_ph  = aph(l)/aph(440)
+    Ed(l,z)  = Ed(l,0) exp(-Kd(l) z)                                            (Eq. 6)
+    IPP      = integral_0^DL integral_0^Zeu PP dz dt                       (Eqs. 11-12)
+    Zeu      = -ln(0.01)/Kd(490)
+
+PP is in mol C m-3 h-1: aph(440) [m-1] * P^aph_max [mol C m-2 h-1]. mu = 0.8 converts
+downwelling to scalar irradiance. The light-limited rate aph(440) * phi * PUR/mu equals
+phi * integral(aph * Ed/mu), i.e. quantum yield times absorbed light, as in CAFE and
+AbPM; the light-saturated rate is aph(440) * P^aph_max. Photoinhibition (beta) is
+dropped, as in the paper. Absorption, P-E parameters and Kd are constant with depth.
+
+WRM uses measured P-E parameters (Eqs. 2-4 convert them); WRMe, the satellite version,
+estimates them from Kd(490) with the northern Gulf of Mexico fits:
+    P^aph_max(est) = 0.0217 (1 - exp(-5.69 Kd(490)))                            (Eq. 13)
+    phi_max(est)   = -60.3 P^2 + 5.17 P - 0.00354,  P = P^aph_max(est)          (Eq. 14)
+Eq. 13 is a fit to four water-mass cluster means (estuary to outer shelf). In clear
+oligotrophic water (Kd(490) ~ 0.02 m-1) it is an extrapolation and gives phi ~ 0.008.
+
+Choices this module makes where the paper relies on measurements:
+  * ahat_ph(l): the paper uses measured mean shapes; here `aph_shape` = "lee" (Lee et
+    al. 1998, anchored at aph(440); default), "bricaud" (needs chl), or an array on the
+    grid.
+  * Ed(l,0,t) = pi/2 * PAR/DL * sin(pi t/DL) * normalised ASTM spectrum
+    (pp_models.light.spectra); the paper extrapolates midday measured irradiance with
+    the same sinusoid. No surface loss by default (the measured Ed(0-) is already below
+    the surface).
+  * Kd(l) from Kd(490) with Austin & Petzold (1986) (the satellite version has only
+    Kd(490)); `kd_spectrum` overrides it with a measured or modelled Kd(l).
+
+Units: PAR mol photons m-2 d-1; returns NPP in mg C m-2 d-1 (IPP in mol C m-2 d-1 with
+full_output).
+```
+
+### `pmax_b_platt`
+
+```python
+def pmax_b_platt(ps_b, alpha_b, beta_b)
+```
+
+Light-saturated P^B_max from the Platt et al. (1980) fit (Eq. 2).
+
+**Parameters**
+
+
+`ps_b` : *float*
+:   P^B_s, the rate without photoinhibition.
+
+`alpha_b` : *float*
+:   Initial slope alpha^B.
+
+`beta_b` : *float*
+:   Photoinhibition parameter beta^B; P^B_s is returned when it is not positive.
+
+
+**Returns**
+
+
+`float`
+:   P^B_max, in the units of `ps_b`.
+
+
+### `pmax_aph440`
+
+```python
+def pmax_aph440(chl, pmax_b, aph440)
+```
+
+Absorption-specific maximum rate P^aph_max (Eq. 3).
+
+**Parameters**
+
+
+`chl` : *float*
+:   Chl \[mg m-3\].
+
+`pmax_b` : *float*
+:   P^B_max \[mg C (mg Chl)-1 h-1\].
+
+`aph440` : *float*
+:   Phytoplankton absorption at 440 nm \[m-1\].
+
+
+**Returns**
+
+
+`float`
+:   P^aph_max \[mol C m-2 h-1\].
+
+
+### `phi_max_from_alpha`
+
+```python
+def phi_max_from_alpha(alpha_b, aph_star, Eps=None, wavelengths=array([...]))
+```
+
+Maximum quantum yield from alpha^B and the Chl-specific absorption (Eq. 4).
+
+**Parameters**
+
+
+`alpha_b` : *float*
+:   Initial slope \[mg C (mg Chl)-1 (mol photons m-2)-1\].
+
+`aph_star` : *array_like*
+:   Chl-specific absorption a\*ph(l) \[m2 (mg Chl)-1\].
+
+`Eps` : *array_like, optional*
+:   Incubator light spectrum used as weights. Default flat.
+
+`wavelengths` : *array_like, optional*
+:   Wavelengths \[nm\]. Default 400-700 nm at 5 nm.
+
+
+**Returns**
+
+
+`float`
+:   phi_max \[mol C (mol photons)-1\].
+
+
+### `pmax_aph440_est`
+
+```python
+def pmax_aph440_est(kd490)
+```
+
+P^aph_max estimated from Kd(490) (Eq. 13).
+
+**Parameters**
+
+
+`kd490` : *float or array_like*
+:   Kd(490) \[m-1\].
+
+
+**Returns**
+
+
+`float or ndarray`
+:   P^aph_max \[mol C m-2 h-1\].
+
+
+### `phi_max_est`
+
+```python
+def phi_max_est(pmax_aph)
+```
+
+phi_max estimated from P^aph_max (Eq. 14).
+
+**Parameters**
+
+
+`pmax_aph` : *float or array_like*
+:   P^aph_max \[mol C m-2 h-1\].
+
+
+**Returns**
+
+
+`float or ndarray`
+:   phi_max \[mol C (mol photons)-1\].
+
+
+### `euphotic_depth`
+
+```python
+def euphotic_depth(kd490)
+```
+
+Depth of 1 % light from Kd(490), natural log (Eq. 12).
+
+**Parameters**
+
+
+`kd490` : *float or array_like*
+:   Kd(490) \[m-1\].
+
+
+**Returns**
+
+
+`float or ndarray`
+:   Euphotic depth \[m\].
+
+
+### `aph_relative`
+
+```python
+def aph_relative(aph440, wavelengths=array([...]), shape='lee', chl=None)
+```
+
+Relative phytoplankton absorption spectrum, aph(l) / aph(440).
+
+**Parameters**
+
+
+`aph440` : *float*
+:   Phytoplankton absorption at 440 nm \[m-1\].
+
+`wavelengths` : *array_like, optional*
+:   Wavelengths \[nm\]. Default 400-700 nm at 5 nm.
+
+`shape` : *{'lee', 'bricaud'} or array_like, optional*
+:   Lee et al. (1998) shape (default), the Chl-dependent Bricaud shape, or a spectrum on `wavelengths`.
+
+`chl` : *float, optional*
+:   Chl \[mg m-3\], needed for 'bricaud'.
+
+
+**Returns**
+
+
+`ndarray`
+:   aph(l) / aph(440).
+
+
+### `kd_from_kd490`
+
+```python
+def kd_from_kd490(kd490, wavelengths=array([...]))
+```
+
+Spectral Kd from Kd(490) with Austin & Petzold (1986).
+
+**Parameters**
+
+
+`kd490` : *float*
+:   Kd(490) \[m-1\].
+
+`wavelengths` : *array_like, optional*
+:   Wavelengths \[nm\]. Default 400-700 nm at 5 nm.
+
+
+**Returns**
+
+
+`ndarray`
+:   Kd \[m-1\].
+
+
+### `wrm`
+
+```python
+def wrm(PAR, aph440, kd490, lat, yd, pmax_aph=None, phi_max=None, mu=0.8, aph_shape='lee', chl=None, kd_spectrum=None, surface_loss=0.0, nt=24, dz=0.25, wavelengths=array([...]), full_output=False)
+```
+
+Daily NPP of the wavelength-resolved model WRM or its empirical form WRMe.
+
+With `pmax_aph` and `phi_max` given this is the WRM; left as None they are estimated from Kd(490) with Eqs. 13-14 (WRMe).
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR just above the surface \[mol photons m-2 d-1\].
+
+`aph440` : *float*
+:   Phytoplankton absorption at 440 nm \[m-1\].
+
+`kd490` : *float*
+:   Kd(490) \[m-1\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`pmax_aph` : *float, optional*
+:   P^aph_max \[mol C m-2 h-1\].
+
+`phi_max` : *float, optional*
+:   Maximum quantum yield \[mol C (mol photons)-1\].
+
+`mu` : *float, optional*
+:   Mean cosine. Default 0.8.
+
+`aph_shape` : *{'lee', 'bricaud'} or array_like, optional*
+:   Shape of aph(l) (see `aph_relative`). Default 'lee'.
+
+`chl` : *float, optional*
+:   Chl \[mg m-3\], needed for the 'bricaud' shape.
+
+`kd_spectrum` : *array_like, optional*
+:   Kd(l) \[m-1\]. Default: from Kd(490).
+
+`surface_loss` : *float, optional*
+:   Fraction of PAR lost at the surface. Default 0.
+
+`nt` : *int, optional*
+:   Time steps over the day. Default 24.
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 0.25.
+
+`wavelengths` : *array_like, optional*
+:   Wavelengths \[nm\]. Default 400-700 nm at 5 nm.
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``IPP`` \[mol C m-2 d-1\], ``z``, ``pp_z``, ``pp_tz``, ``PAR_z``, ``PUR``, ``Kd``, ``ahat``, ``pmax_aph``, ``phi_max``, ``Ek_pur``, ``zeu`` and ``DL``.
+
+
+### `wim`
+
+```python
+def wim(PAR, chl, kpar, lat, yd, pmax_b, alpha_b, mu=0.8, nt=24, dz=0.25, zeu=None, full_output=False)
+```
+
+Wavelength-integrated, Chl-based comparison model (Eq. 9, WIM-constK).
+
+``PAR(z, t) = PAR(0, t) exp(-K_PAR z)``.
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR just above the surface \[mol photons m-2 d-1\].
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`kpar` : *float*
+:   K_PAR \[m-1\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`pmax_b` : *float*
+:   P^B_max \[mg C (mg Chl)-1 h-1\].
+
+`alpha_b` : *float*
+:   Initial slope \[mg C (mg Chl)-1 (mol photons m-2)-1\].
+
+`mu` : *float, optional*
+:   Mean cosine. Default 0.8.
+
+`nt` : *int, optional*
+:   Time steps over the day. Default 24.
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 0.25.
+
+`zeu` : *float, optional*
+:   Euphotic depth \[m\]. Default ln(100) / K_PAR.
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``IPP`` \[mol C m-2 d-1\], ``z`` and ``pp_z``.
+
+
+## `pp_models.models.zoffoli18`
+
+
+```text
+Zoffoli et al. (2018) absorption-based primary production model.
+
+Zoffoli, Lee & Marra (2018, Front. Mar. Sci. 5:446) regional and dynamic quantum yield
+for the absorption-based model (AbPM). PP = integral phi(z) a_ph(l) PAR_day(z,l) dl dz
+with the Kiefer & Mitchell (1983) yield and no photoinhibition term:
+
+    phi(z) = phi_m K_phi / (K_phi + PAR_day(z))                                  (Eq. 3)
+
+Parameter sets (Table / Eqs. 8-11):
+    "hot"          phi_m = 0.0395 (constant), K_phi = 0.215 PAR_day(0+) - 0.614  (Eq. 9)
+    "bats"         phi_m = -0.1071 SST/20 + 0.1828 (<= 0.125)              (Eq. 10)
+                   K_phi = 0.51 PAR_day(0+) - 4.14                         (Eq. 11)
+    "hot_static"   phi_m = 0.0395, K_phi = 9.5   (median modelled values)
+    "bats_static"  phi_m = 0.060,  K_phi = 15.7
+PAR_day(0+) is daily PAR above the surface. Eq. 8 (phi_m from SST at HOT) is printed but
+was not used by the authors (R2 = 0.17), so it is not offered.
+
+The light, absorption and Kd treatment is that of pp_models.models.abpm (Lee et al. 1998
+aph shape from aph(443), Lee et al. 2005 Kd, daily integration to the 1 % light depth)
+with nu = 0. The paper integrated to fixed depths (125 m at HOT, 120 m at BATS);
+`zeu_frac` controls the cut-off here. The fits come from two subtropical stations and do
+not transfer elsewhere without refitting.
+```
+
+### `parameters`
+
+```python
+def parameters(region, PAR, sst)
+```
+
+Quantum-yield parameters of Zoffoli et al. (2018).
+
+**Parameters**
+
+
+`region` : *{'hot', 'bats', 'hot_static', 'bats_static'}*
+:   Parameter set.
+
+`PAR` : *float*
+:   Daily PAR \[mol photons m-2 d-1\] (dynamic sets).
+
+`sst` : *float*
+:   Temperature \[degrees C\] (BATS set).
+
+
+**Returns**
+
+
+`phi_m` : *float*
+:   Maximum quantum yield \[mol C (mol photons)-1\].
+
+`K_phi` : *float*
+:   Half-saturation PAR \[mol photons m-2 d-1\], at least 1e-3.
+
+
+### `zoffoli18`
+
+```python
+def zoffoli18(PAR, aph_443, adg_443, bbp_443, bbp_s, lat, yd, sst, region='bats', zeu_frac=0.01, full_output=False)
+```
+
+Daily NPP of the AbPM with the regional yields of Zoffoli et al. (2018).
+
+The AbPM optics and light with nu = 0 and the yield parameters from `parameters`.
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR just above the surface \[mol photons m-2 d-1\].
+
+`aph_443` : *float*
+:   Phytoplankton absorption at 443 nm \[m-1\].
+
+`adg_443` : *float*
+:   CDOM + detritus absorption at 443 nm \[m-1\].
+
+`bbp_443` : *float*
+:   Particulate backscattering at 443 nm \[m-1\].
+
+`bbp_s` : *float*
+:   Spectral slope of particulate backscattering.
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`sst` : *float*
+:   Sea surface temperature \[degrees C\].
+
+`region` : *{'hot', 'bats', 'hot_static', 'bats_static'}, optional*
+:   Parameter set. Default 'bats'.
+
+`zeu_frac` : *float, optional*
+:   Light level that defines the euphotic depth. Default 0.01.
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and the AbPM fields, ``phi_m``, ``K_phi``, ``region`` and ``pp_z``.
+

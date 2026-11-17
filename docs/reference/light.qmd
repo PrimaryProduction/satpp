@@ -1,0 +1,397 @@
+---
+title: "light"
+---
+
+## `pp_models.light`
+
+
+```text
+Light: surface irradiance and its propagation into the ocean.
+
+Modules
+-------
+spectra
+    Spectral shape of surface PAR.
+clear_sky
+    Clear-sky direct and diffuse spectra (PSM).
+surface
+    Spectral subsurface irradiance at a given time from daily PAR (PSM).
+diurnal
+    Distribution of daily PAR over the day.
+underwater
+    Propagation with depth: PSM bio-optics, generic Kd propagation, refraction.
+```
+
+## `pp_models.light.clear_sky`
+
+
+```text
+Clear-sky spectral direct and diffuse irradiance at the sea surface.
+
+The Bird (1984) model with the Gregg & Carder (1990) adaptation, as in the PSM
+code. Coefficients are tabulated on 24 bands and interpolated to the model grid.
+```
+
+### `interpolate_lut`
+
+```python
+def interpolate_lut(wavelengths)
+```
+
+Diffuse-light correction factors interpolated to the model wavelengths.
+
+**Parameters**
+
+
+`wavelengths` : *array_like*
+:   Wavelengths \[nm\] within 400-710 nm.
+
+
+**Returns**
+
+
+`ndarray, shape (nl, 7)`
+:   Correction factors for the zenith angles in ``Irradiance.cd``.
+
+
+### `coefficients`
+
+```python
+def coefficients(wavelengths=None)
+```
+
+Atmospheric coefficients on the model wavelengths.
+
+**Parameters**
+
+
+`wavelengths` : *array_like, optional*
+:   Wavelengths \[nm\]. Default ``config.wavelengths``.
+
+
+**Returns**
+
+
+`dict`
+:   Ozone (``ao``) and water vapour (``av``) absorption coefficients, band weights, the extraterrestrial irradiance ``extspir`` \[W m-2 um-1\], the ``wavelengths`` and the diffuse correction table ``correction_lut``.
+
+
+### `Irradiance`
+
+```python
+class Irradiance(zenith_deg, wavelengths=None)
+```
+
+Clear-sky surface irradiance for given solar zenith angles.
+
+**Parameters**
+
+
+`zenith_deg` : *float or ndarray*
+:   Solar zenith angle \[degrees\].
+
+`wavelengths` : *ndarray, optional*
+:   Wavelengths \[nm\]. Default ``config.wavelengths``.
+
+
+**Attributes**
+
+
+`airmass` : *float or ndarray*
+:   Relative air mass; computed from the zenith angle unless set.
+
+`air_albedo` : *ndarray*
+:   Spherical albedo of the sky, computed once at air mass 1.9.
+
+`direct_irradiance, diffuse_irradiance` : *ndarray*
+:   Spectra at the surface \[W m-2 um-1\].
+
+`irradiance` : *dict*
+:   Both spectra, keyed ``direct`` and ``diffuse``.
+
+
+### `all`
+
+```python
+def all(zenith_deg, wavelengths=None)
+```
+
+Clear-sky direct and diffuse irradiance for a zenith angle.
+
+**Parameters**
+
+
+`zenith_deg` : *float or ndarray*
+:   Solar zenith angle \[degrees\].
+
+`wavelengths` : *ndarray, optional*
+:   Wavelengths \[nm\]. Default ``config.wavelengths``.
+
+
+**Returns**
+
+
+`dict`
+:   ``direct`` and ``diffuse`` spectra \[W m-2 um-1\].
+
+
+## `pp_models.light.diurnal`
+
+
+```text
+Distribution of daily PAR over the day.
+```
+
+### `diurnal_par`
+
+```python
+def diurnal_par(PAR_day, lat, yd, hours)
+```
+
+Instantaneous PAR for a clear-sky-shaped day.
+
+The shape is cos(zenith) between sunrise and sunset, scaled so that the day integrates to `PAR_day`.
+
+**Parameters**
+
+
+`PAR_day` : *float*
+:   Daily PAR \[mol photons m-2 d-1\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`hours` : *float or array_like*
+:   Local solar times \[h\].
+
+
+**Returns**
+
+
+`ndarray`
+:   PAR \[mol photons m-2 h-1\] at `hours`, zero outside daylight.
+
+
+### `sine_day`
+
+```python
+def sine_day(PAR_day, daylength_h, t_since_sunrise)
+```
+
+PAR over a sine-shaped day.
+
+``PAR(t) = PAR_day pi / (2 DL) sin(pi t / DL)``.
+
+**Parameters**
+
+
+`PAR_day` : *float*
+:   Daily PAR \[mol photons m-2 d-1\].
+
+`daylength_h` : *float*
+:   Day length DL \[h\].
+
+`t_since_sunrise` : *float or array_like*
+:   Time since sunrise \[h\].
+
+
+**Returns**
+
+
+`float or ndarray`
+:   PAR \[mol photons m-2 h-1\].
+
+
+## `pp_models.light.spectra`
+
+
+```text
+Spectral shape of surface PAR.
+
+The ASTM G173 shape on 400-700 nm at 10 nm, as used by the OSU/CAFE C code.
+```
+
+### `par_spectrum`
+
+```python
+def par_spectrum(wavelengths=array([...]))
+```
+
+Normalised spectral shape of PAR.
+
+**Parameters**
+
+
+`wavelengths` : *array_like, optional*
+:   Wavelengths \[nm\]. Default 400-700 nm at 10 nm.
+
+
+**Returns**
+
+
+`ndarray`
+:   Spectral shape \[nm-1\] that integrates to 1 over `wavelengths` (trapezoid rule).
+
+
+## `pp_models.light.surface`
+
+
+```text
+Spectral irradiance just below the sea surface (PSM).
+
+Spectral surface irradiance below the sea surface at a given time (PSM): clear-sky
+direct and diffuse spectra, cloud and albedo corrections, Fresnel reflection, and
+scaling so that the day integrates to the given daily PAR with a sine-shaped day.
+```
+
+### `instant`
+
+```python
+def instant(dtm, lat, par, wavelengths=None, cloud=0, verbose=False)
+```
+
+Subsurface spectral irradiance at a given time.
+
+Clear-sky direct and diffuse spectra (Bird 1984) are corrected for the top-of-atmosphere irradiance, cloud cover, albedo and Fresnel reflection, and scaled so that a sine-shaped day integrates to `par`.
+
+**Parameters**
+
+
+`dtm` : *datetime-like*
+:   Date and local solar time.
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`par` : *float*
+:   Daily PAR \[Einst m-2 d-1\].
+
+`wavelengths` : *ndarray, optional*
+:   Wavelengths \[nm\]. Default ``config.wavelengths``.
+
+`cloud` : *float, optional*
+:   Cloud cover \[%\]. Default 0.
+
+`verbose` : *bool, optional*
+:   Print intermediate values.
+
+
+**Returns**
+
+
+`dict`
+:   ``direct``, ``diffuse`` and ``total`` spectra \[Einst m-2 h-1 nm-1\] just below the surface, and ``i_zero``, their integral \[Einst m-2 h-1\]. All zero when the sun is below the horizon.
+
+
+## `pp_models.light.underwater`
+
+
+```text
+Propagation of light below the sea surface.
+
+Functions
+---------
+compute_profile
+    Spectral irradiance through a Chl profile with the PSM bio-optics.
+propagate
+    Ed(z, l) from a surface spectrum and Kd(z, l), layer by layer.
+refracted_mu
+    Cosine of the in-water solar zenith angle.
+```
+
+### `refracted_mu`
+
+```python
+def refracted_mu(cosz, n=1.341)
+```
+
+Cosine of the refracted (in-water) solar zenith angle.
+
+**Parameters**
+
+
+`cosz` : *float or array_like*
+:   Cosine of the solar zenith angle in air.
+
+`n` : *float, optional*
+:   Refractive index of seawater. Default 1.341.
+
+
+**Returns**
+
+
+`float or ndarray`
+:   Cosine of the in-water zenith angle (Snell's law).
+
+
+### `propagate`
+
+```python
+def propagate(Ed0, kd, dz)
+```
+
+Spectral irradiance with depth from a surface spectrum and Kd(z, l).
+
+Kd is integrated layer by layer with the trapezoid rule.
+
+**Parameters**
+
+
+`Ed0` : *ndarray, shape (nl,)*
+:   Surface irradiance spectrum.
+
+`kd` : *ndarray, shape (nz, nl)*
+:   Diffuse attenuation \[m-1\] on a regular depth grid.
+
+`dz` : *float*
+:   Depth step \[m\].
+
+
+**Returns**
+
+
+`ndarray, shape (nz, nl)`
+:   Irradiance in the units of `Ed0`, equal to `Ed0` at the surface.
+
+
+### `compute_profile`
+
+```python
+def compute_profile(chl_profile, zenith_deg, direct, diffuse, yellow_substance=0.3, wavelengths=None, depths=None)
+```
+
+Spectral irradiance through a Chl profile with the PSM bio-optics.
+
+Absorption by phytoplankton size classes, CDOM tied to aph(440), Raman and water scattering, and Chl-dependent particle backscatter set K for each layer. Direct and diffuse light are combined through the mean cosine.
+
+**Parameters**
+
+
+`chl_profile` : *ndarray, shape (nz,)*
+:   Chl \[mg m-3\] at `depths`.
+
+`zenith_deg` : *float*
+:   Solar zenith angle in air \[degrees\].
+
+`direct, diffuse` : *ndarray, shape (nl,)*
+:   Subsurface direct and diffuse irradiance spectra.
+
+`yellow_substance` : *float, optional*
+:   CDOM absorption at 440 nm as a fraction of aph(440). Default 0.3.
+
+`wavelengths` : *ndarray, optional*
+:   Wavelengths \[nm\]. Default ``config.wavelengths``.
+
+`depths` : *ndarray, optional*
+:   Depths \[m\]. Default ``config.depths``.
+
+
+**Returns**
+
+
+`dict`
+:   ``Iz`` irradiance at the top of each layer (nz, nl), ``IzPAR`` PAR (nz,), ``K`` attenuation (nz, nl) \[m-1\], ``mu_d`` mean cosine (nl,), ``euphotic_depth`` (1 % of surface PAR) \[m\] and ``atot`` total absorption.
+

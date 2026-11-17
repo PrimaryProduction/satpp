@@ -1,0 +1,52 @@
+---
+title: "Interactive: PSM, CAFE and AbPM"
+---
+
+These pages let you change the inputs of three models and see how production
+responds. The models are taken from `pp_models.hybrid`, which writes them as
+interchangeable components (optics, light, physiology), so every page runs exactly
+the code used in the rest of the documentation.
+
+| Page | What you can change | What it shows |
+|---|---|---|
+| [PSM](psm.qmd) | location, surface Chl, daily PAR, $\alpha^B$, $P^B_m$ | Chl profile, light at depth, saturation, production profile |
+| [CAFE](cafe.qmd) | location, surface Chl, daily PAR, mixed-layer depth | photoacclimated $E_k(z)$, $\phi_{max}$, the absorption step below the MLD |
+| [AbPM](abpm.qmd) | location, surface Chl, daily PAR | quantum yield against the daily light dose, absorbed light |
+| [Comparison](compare.qmd) | all of the above | the three models (and WRM) side by side |
+
+## How the numbers were made
+
+The runs are precomputed on a grid, because the models are Python and the pages
+run in the browser. `docs/scripts/make_interactive_data.py` runs every grid point
+with `hybrid.run` and the model's native components:
+
+| Model | optics | light | physiology |
+|---|---|---|---|
+| PSM | `psm` | `psm` | `psm` |
+| CAFE | `cafe` | `cafe` | `cafe` |
+| AbPM | `abpm` | `abpm` | `abpm` |
+| WRM | `abpm` | `wrm` | `wrm` |
+
+All four use 24 time steps between sunrise and sunset, and integrate over the full
+0 to 250 m grid. The CAFE, AbPM and WRM optics get their IOPs ($a_{ph}(443)$,
+$a_{dg}(443)$, $b_{bp}(443)$) from Chl with the Case-1 relations of
+`pp_models.optics.case1`, so the three optics modules see the same water.
+
+The grid:
+
+* **Locations.** Subtropical gyre (25°N, late June, 26 °C), equatorial (0°, March,
+  28 °C), subpolar spring (50°N, late May, 11 °C) and subpolar winter (50°N, January,
+  9 °C). Latitude and date set the day length and the sun angle.
+* **Surface Chl.** 0.03 to 7 mg m⁻³.
+* **Daily PAR.** 5 to 60 mol photons m⁻² d⁻¹. PAR is set independently of the
+  location, so you can, for example, give the winter case summer light.
+* **Mixed-layer depth** (CAFE only). 10 to 200 m.
+* **PSM P–I parameters.** $\alpha^B$ = 0.015, 0.03, 0.06 mg C (mg Chl)⁻¹ h⁻¹
+  (µmol m⁻² s⁻¹)⁻¹ and $P^B_m$ = 2, 4, 8 mg C (mg Chl)⁻¹ h⁻¹. The PSM normally
+  takes these from a province and season table (Kulk et al. 2020).
+
+To regenerate the data after changing a model:
+
+```sh
+uv run python docs/scripts/make_interactive_data.py
+```

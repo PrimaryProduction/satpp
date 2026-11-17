@@ -1,0 +1,118 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - docs/**/*.qmd
+    - docs/**/*.ipynb
+    - hybrid.ipynb
+    - model_notebooks/*.ipynb
+    - model_notebooks/geostationary/*.ipynb
+  resources:
+    - docs/interactive/data/*.json
+
+website:
+  title: "pp_models"
+  description: "Satellite primary production models: implementations, components and comparisons"
+  page-navigation: true
+  search: true
+  navbar:
+    left:
+      - text: Overview
+        href: index.qmd
+      - text: Interactive
+        href: docs/interactive/index.qmd
+      - text: Models
+        href: docs/models/index.ipynb
+      - text: Components
+        href: docs/components/index.qmd
+      - text: Experiments
+        href: docs/experiments/index.qmd
+      - text: Reference
+        href: docs/reference/index.qmd
+  sidebar:
+    style: docked
+    search: true
+    contents:
+      - index.qmd
+      - section: "Interactive: PSM, CAFE and AbPM"
+        href: docs/interactive/index.qmd
+        contents:
+          - docs/interactive/psm.qmd
+          - docs/interactive/cafe.qmd
+          - docs/interactive/abpm.qmd
+          - docs/interactive/compare.qmd
+      - section: "Models"
+        href: docs/models/index.ipynb
+        contents:
+          - docs/models/families.qmd
+          - section: "Model notebooks"
+            contents:
+              - model_notebooks/light_field.ipynb
+              - model_notebooks/morel91.ipynb
+              - model_notebooks/uitz10.ipynb
+              - model_notebooks/ondrusek01.ipynb
+              - model_notebooks/belanger13.ipynb
+              - model_notebooks/arrigo08.ipynb
+              - model_notebooks/wrm.ipynb
+              - model_notebooks/cafe.ipynb
+              - model_notebooks/kiefer_mitchell.ipynb
+              - model_notebooks/marra03.ipynb
+              - model_notebooks/abpm.ipynb
+              - model_notebooks/zoffoli18.ipynb
+              - model_notebooks/hirata09.ipynb
+              - model_notebooks/vgpm.ipynb
+              - model_notebooks/kameda05.ipynb
+              - model_notebooks/hirawake.ipynb
+              - model_notebooks/drpp.ipynb
+              - model_notebooks/cbpm05.ipynb
+              - model_notebooks/arteaga16.ipynb
+          - section: "Geostationary (GOCI) models"
+            contents:
+              - model_notebooks/geostationary/son05.ipynb
+              - model_notebooks/geostationary/goci_abpm.ipynb
+              - model_notebooks/geostationary/asaoka20.ipynb
+              - model_notebooks/geostationary/kosc_vgpm.ipynb
+      - section: "Components"
+        href: docs/components/index.qmd
+        contents:
+          - docs/components/light.ipynb
+          - docs/components/optics.ipynb
+          - docs/components/physiology.ipynb
+          - docs/components/biomass.ipynb
+          - docs/components/integration.ipynb
+          - docs/components/limitation.ipynb
+          - section: "Detailed analyses"
+            contents:
+              - model_notebooks/light_curves.ipynb
+              - model_notebooks/light_attenuation.ipynb
+              - model_notebooks/pp_depth.ipynb
+      - section: "Experiments"
+        href: docs/experiments/index.qmd
+        contents:
+          - hybrid.ipynb
+          - docs/experiments/same_light.ipynb
+          - docs/experiments/same_light_optics.ipynb
+      - section: "Reference"
+        href: docs/reference/index.qmd
+        contents:
+          - docs/reference/core.qmd
+          - docs/reference/astronomy.qmd
+          - docs/reference/light.qmd
+          - docs/reference/optics.qmd
+          - docs/reference/chlorophyll.qmd
+          - docs/reference/physiology.qmd
+          - docs/reference/models.qmd
+          - docs/reference/hybrid.qmd
+          - docs/reference/diagnostics.qmd
+
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    toc: true
+    code-fold: true
+    code-summary: "Code"
+    code-tools: false
+    fig-responsive: true

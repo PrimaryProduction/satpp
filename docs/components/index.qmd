@@ -1,0 +1,38 @@
+---
+title: "Components"
+---
+
+A primary production model can be taken apart into a few components. The pages in
+this section follow one component at a time through all the models in `pp_models`.
+
+| Page | The question it answers |
+|---|---|
+| [Light](light.ipynb) | What light reaches the cells, and what the models call irradiance |
+| [Optics](optics.ipynb) | How fast light is lost with depth, and how much of it phytoplankton absorb |
+| [Physiology](physiology.ipynb) | How light becomes carbon: P–E curves, quantum yields, photoacclimation |
+| [Biomass](biomass.ipynb) | What sits below the surface the satellite sees, and in which currency |
+| [Integration](integration.ipynb) | Time steps, day length and the depth the column is integrated to |
+| [Limitation](limitation.ipynb) | Temperature and nutrients |
+
+Three earlier notebooks go into more detail and cover every model in the catalogue:
+
+* [Light curves](../../model_notebooks/light_curves.ipynb): every model's light
+  response in the standard scenarios.
+* [Light attenuation](../../model_notebooks/light_attenuation.ipynb): $a_{ph}(z,\lambda)$,
+  $K_d(z,\lambda)$, $E_d(z,\lambda)$ and PAR(z) for every model.
+* [Production with depth](../../model_notebooks/pp_depth.ipynb): daily production
+  profiles for every model.
+
+## The standard scenarios
+
+All component pages use the same three scenarios as the model notebooks.
+
+| Scenario | Latitude | Day of year | Daily PAR (mol m⁻² d⁻¹) | Chl (mg m⁻³) | SST (°C) | MLD (m) |
+|---|---|---|---|---|---|---|
+| Gyre summer | 25°N | 180 | 45 | 0.07 | 26 | 30 |
+| Subpolar bloom | 50°N | 150 | 40 | 1.5 | 11 | 20 |
+| Subpolar winter | 50°N | 20 | 6 | 0.4 | 9 | 250 |
+
+IOPs for the satellite-based models ($a_{ph}(443)$, $a_{dg}(443)$, $b_{bp}(443)$) are
+derived from Chl with the Case-1 relations in `pp_models.optics.case1`, and $K_d(490)$
+from Chl with Morel & Maritorena (2001), so every model sees the same water.

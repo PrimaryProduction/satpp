@@ -1,0 +1,929 @@
+---
+title: "hybrid"
+---
+
+## `pp_models.hybrid`
+
+
+```text
+Hybrid PSM / CAFE / AbPM / WRM primary production framework.
+
+Production at depth z and time t is written in one form for PSM and CAFE:
+
+    S(z,t)    light-limited rate   (what production would be if nothing saturated)
+    Pmax(z)   light-saturated rate
+    P(z,t)  = Pmax * f(S / Pmax)
+
+with three interchangeable P-I shapes f:
+    'exp'    : 1 - exp(-x)            (Platt et al. 1980, PSM)
+    'jassby' : tanh(x)                (Jassby & Platt 1976)
+    'cafe'   : x * tanh(1/x)          (implied by CAFE's phi = phi_max * tanh(Ek/E))
+
+and interchangeable components (AbPM's physiology works on daily doses and returns P
+directly):
+
+    optics      'psm'  : shifted-Gaussian Chl(z) x Brewin size-class a*(l), CDOM tied
+                         to aphi(440), Chl-based particle backscatter
+                         (pp_models.light.underwater)
+                'cafe' : satellite IOPs (GIOP aph443 with Bricaud shape, adg443,
+                bbp443),
+                         uniform in the mixed layer, aphi raised below the MLD (Eq. 18)
+                'abpm' : QAA-style IOPs: aph(443) with the Lee et al. (1998) shape,
+                constant
+                         with depth, adg slope 0.015, bbp443
+    light       'psm'  : Bird clear-sky direct + diffuse spectra scaled to daily PAR,
+                         Fresnel reflection, real solar zenith at every time step,
+                         K = (a + bb)/mu_d, scalar irradiance = Ed/mu_d
+                'cafe' : sinusoidal day, ASTM spectrum, 0.95 surface loss, Lee et al.
+                (2005)
+                         Kd at noon zenith, scalar factor Eu from Q_PAR (Eq. 11)
+                'abpm' : sinusoidal day, ASTM spectrum, no surface loss, Lee et al.
+                (2005) Kd
+                         at the mean daylight zenith, downwelling irradiance (no scalar
+                         factor)
+                'wrm'  : sinusoidal day, ASTM spectrum, no surface loss, Kd(l) from
+                Kd(490) with
+                         Austin & Petzold (1986), constant with depth, scalar irradiance
+                         = Ed/0.8
+    physiology  'psm'  : alpha^B, P^B_m per unit Chl; spectral alpha^B(l) = alpha^B
+    a*(l)/abar*
+                'cafe' : phi_max(Ek), Ek from the Behrenfeld et al. (2016)
+                photoacclimation
+                         model, saturation tested against PUR = int(aphi E0)/abar_phi
+                'wrm'  : WRMe (Mili, Lohrenz et al. 2026): P^aph_max and phi_max from
+                Kd(490)
+                         (northern Gulf of Mexico fits), Pmax = aph(440) P^aph_max,
+                         exponential shape
+                'abpm' : phi(z) = phi_m K_phi/(K_phi + PARday(z)) exp(-nu PARday(z))
+                applied to the
+                         absorbed light (Kiefer & Mitchell 1983; Wu et al. 2024). Light
+                         saturation is a function of the DAILY light dose, so there is
+                         no P-I shape in time.
+
+Everything is computed as true instantaneous rates: irradiance in umol photons m-2 s-1,
+production in mg C m-3 h-1, integrated over the actual day length. CAFE's day-length
+quirk can be reproduced with osu_daylength=True and its constant with
+spectral_factor=1.3.
+
+Exact links between the two parameterisations (43.2 = 12 mg C/mmol * 3600 s/h / 1000):
+    phi   = alpha^B / (43.2 * abar*)          Ek    = P^B_m / alpha^B
+    alpha^B = 43.2 * phi * abar*              P^B_m = alpha^B * Ek
+```
+
+### `scenario`
+
+```python
+def scenario(date, lat, PAR, chl, mld, sst=15.0, sigma=24.0, rho=0.1, z_m=60.0, yellow_substance=0.3, alpha_b=0.03, pbm=4.0, iops=None, zno3=None, name='')
+```
+
+Bundle the inputs that all components need.
+
+**Parameters**
+
+
+`date` : *datetime-like*
+:   Date.
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`PAR` : *float*
+:   Daily PAR \[mol photons m-2 d-1\].
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`mld` : *float*
+:   Mixed-layer depth \[m\].
+
+`sst` : *float, optional*
+:   Temperature \[degrees C\]. Default 15.
+
+`sigma, rho, z_m` : *float, optional*
+:   Parameters of the PSM Chl profile (see `pp_models.chlorophyll.profiles.sinusodal_profile`). Defaults 24, 0.1, 60.
+
+`yellow_substance` : *float, optional*
+:   CDOM at 440 nm as a fraction of aph(440). Default 0.3.
+
+`alpha_b` : *float, optional*
+:   PSM alpha^B \[mg C (mg Chl)-1 h-1 (umol m-2 s-1)-1\]. Default 0.03.
+
+`pbm` : *float, optional*
+:   PSM P^B_m \[mg C (mg Chl)-1 h-1\]. Default 4.
+
+`iops` : *dict, optional*
+:   GIOP-style inputs; derived from `chl` with `case1_iops` when not given.
+
+`zno3` : *float, optional*
+:   Nitracline depth \[m\].
+
+`name` : *str, optional*
+:   Label.
+
+
+**Returns**
+
+
+`dict`
+:   The inputs, with the date as a Timestamp and the GIOP-style IOPs.
+
+
+### `case1_iops`
+
+```python
+def case1_iops(chl, yellow_substance=0.3)
+```
+
+GIOP-style inputs from Chl.
+
+Wrapper of `pp_models.optics.case1.giop_inputs`.
+
+**Parameters**
+
+
+`chl` : *float*
+:   Chl \[mg m-3\].
+
+`yellow_substance` : *float, optional*
+:   adg(440) as a fraction of aph(440). Default 0.3.
+
+
+**Returns**
+
+
+`dict`
+:   ``aph_443``, ``adg_443``, ``bbp_443`` and ``bbp_s``.
+
+
+### `daylength_days`
+
+```python
+def daylength_days(s)
+```
+
+Day length of a scenario.
+
+**Parameters**
+
+
+`s` : *dict*
+:   Scenario from `scenario`.
+
+
+**Returns**
+
+
+`float`
+:   Day length \[d\].
+
+
+### `time_grid`
+
+```python
+def time_grid(s, nt)
+```
+
+Time steps for a scenario.
+
+Mid-points of `nt` equal intervals between sunrise and sunset.
+
+**Parameters**
+
+
+`s` : *dict*
+:   Scenario from `scenario`.
+
+`nt` : *int*
+:   Number of time steps between sunrise and sunset.
+
+
+**Returns**
+
+
+`times` : *DatetimeIndex*
+:   Interval mid-points.
+
+`frac` : *ndarray*
+:   Fraction of the photoperiod at each mid-point.
+
+`dt_h` : *float*
+:   Interval length \[h\].
+
+
+### `wl_weights`
+
+```python
+def wl_weights(wl, rule='trapz')
+```
+
+Weights for integrating over wavelength.
+
+**Parameters**
+
+
+`wl` : *ndarray*
+:   Wavelengths \[nm\].
+
+`rule` : *{'trapz', 'psm'}, optional*
+:   Trapezoid rule (default), or band widths including the last band as in ``light_field.ipynb``.
+
+
+**Returns**
+
+
+`ndarray`
+:   Weights \[nm\].
+
+
+### `psm_to_cafe`
+
+```python
+def psm_to_cafe(alpha_b, pbm, abar_star)
+```
+
+Convert PSM P-I parameters to a quantum yield and Ek.
+
+``phi = alpha^B / (43.2 abar\*)``, ``Ek = P^B_m / alpha^B``.
+
+**Parameters**
+
+
+`alpha_b` : *float*
+:   alpha^B \[mg C (mg Chl)-1 h-1 (umol m-2 s-1)-1\].
+
+`pbm` : *float*
+:   P^B_m \[mg C (mg Chl)-1 h-1\].
+
+`abar_star` : *float*
+:   Mean Chl-specific absorption \[m2 (mg Chl)-1\].
+
+
+**Returns**
+
+
+`dict`
+:   ``phi`` \[mol C (mol photons)-1\] and ``Ek`` \[umol photons m-2 s-1\].
+
+
+### `cafe_to_psm`
+
+```python
+def cafe_to_psm(phi, Ek, abar_star)
+```
+
+Convert a quantum yield and Ek to PSM P-I parameters.
+
+``alpha^B = 43.2 phi abar\*``, ``P^B_m = alpha^B Ek``.
+
+**Parameters**
+
+
+`phi` : *float*
+:   Quantum yield \[mol C (mol photons)-1\].
+
+`Ek` : *float*
+:   Saturation irradiance \[umol photons m-2 s-1\].
+
+`abar_star` : *float*
+:   Mean Chl-specific absorption \[m2 (mg Chl)-1\].
+
+
+**Returns**
+
+
+`dict`
+:   ``alpha_b`` and ``pbm``.
+
+
+### `optics_psm`
+
+```python
+def optics_psm(s, wl, depths)
+```
+
+PSM optics: Gaussian Chl profile, size-class absorption and Chl backscatter.
+
+**Parameters**
+
+
+`s` : *dict*
+:   Scenario from `scenario`.
+
+`wl` : *ndarray*
+:   Wavelengths \[nm\].
+
+`depths` : *ndarray*
+:   Depths \[m\].
+
+
+**Returns**
+
+
+`dict`
+:   ``aphi``, ``a`` and ``bb`` \[m-1\], shape (nz, nl), and ``chl`` \[mg m-3\].
+
+
+### `optics_cafe`
+
+```python
+def optics_cafe(s, wl, depths, ek_umol=None, zeu=None)
+```
+
+CAFE optics: satellite IOPs, uniform in the mixed layer, aph raised below it.
+
+Below the MLD aph follows Eq. 18 with the CAFE Ek(z).
+
+**Parameters**
+
+
+`s` : *dict*
+:   Scenario from `scenario`.
+
+`wl` : *ndarray*
+:   Wavelengths \[nm\].
+
+`depths` : *ndarray*
+:   Depths \[m\].
+
+`ek_umol` : *ndarray, optional*
+:   Ek(z) \[umol photons m-2 s-1\]. Default: from `cafe_photoacclimation`.
+
+`zeu` : *float, optional*
+:   Euphotic depth \[m\]. Default: from `cafe_photoacclimation`.
+
+
+**Returns**
+
+
+`dict`
+:   ``aphi``, ``a`` and ``bb`` \[m-1\], ``chl`` and the factor ``aphi_fact``.
+
+
+### `optics_abpm`
+
+```python
+def optics_abpm(s, wl, depths)
+```
+
+AbPM optics: one aph spectrum (Lee et al. 1998 shape) at all depths.
+
+**Parameters**
+
+
+`s` : *dict*
+:   Scenario from `scenario`.
+
+`wl` : *ndarray*
+:   Wavelengths \[nm\].
+
+`depths` : *ndarray*
+:   Depths \[m\].
+
+
+**Returns**
+
+
+`dict`
+:   ``aphi``, ``a`` and ``bb`` \[m-1\], shape (nz, nl), and ``chl``.
+
+
+### `cafe_photoacclimation`
+
+```python
+def cafe_photoacclimation(s, optics, wl, depths)
+```
+
+CAFE Ek(z) and euphotic depth from the active optics.
+
+Kd(490) from Lee et al. (2005) at the noon zenith, K_PAR from Morel et al. (2007).
+
+**Parameters**
+
+
+`s` : *dict*
+:   Scenario from `scenario`.
+
+`optics` : *dict*
+:   Output of one of the ``optics_\*`` functions.
+
+`wl` : *ndarray*
+:   Wavelengths \[nm\].
+
+`depths` : *ndarray*
+:   Depths \[m\].
+
+
+**Returns**
+
+
+`ek` : *ndarray*
+:   Ek(z) \[umol photons m-2 s-1\].
+
+`zeu` : *float*
+:   Euphotic depth (0.1 mol m-2 d-1 isolume) \[m\].
+
+`kdpar` : *float*
+:   K_PAR \[m-1\].
+
+
+### `light_psm`
+
+```python
+def light_psm(s, optics, wl, depths, nt)
+```
+
+PSM light: clear-sky spectra scaled to daily PAR at the true zenith of each step.
+
+**Parameters**
+
+
+`s` : *dict*
+:   Scenario from `scenario`.
+
+`optics` : *dict*
+:   Output of one of the ``optics_\*`` functions.
+
+`wl` : *ndarray*
+:   Wavelengths \[nm\].
+
+`depths` : *ndarray*
+:   Depths \[m\].
+
+`nt` : *int*
+:   Number of time steps between sunrise and sunset.
+
+
+**Returns**
+
+
+`E0` : *ndarray, shape (nt, nz, nl)*
+:   Scalar irradiance \[umol photons m-2 s-1 nm-1\].
+
+`frac` : *ndarray, shape (nt,)*
+:   Fraction of the photoperiod at each time step.
+
+`dt_h` : *float*
+:   Time step \[h\].
+
+
+### `light_cafe`
+
+```python
+def light_cafe(s, optics, wl, depths, nt)
+```
+
+CAFE light: sine-shaped day, ASTM spectrum and Kd at the noon zenith.
+
+Includes the 0.95 surface loss and the scalar factor Eu from Q_PAR (Eq. 11).
+
+**Parameters**
+
+
+`s` : *dict*
+:   Scenario from `scenario`.
+
+`optics` : *dict*
+:   Output of one of the ``optics_\*`` functions.
+
+`wl` : *ndarray*
+:   Wavelengths \[nm\].
+
+`depths` : *ndarray*
+:   Depths \[m\].
+
+`nt` : *int*
+:   Number of time steps between sunrise and sunset.
+
+
+**Returns**
+
+
+`E0` : *ndarray, shape (nt, nz, nl)*
+:   Scalar irradiance \[umol photons m-2 s-1 nm-1\].
+
+`frac` : *ndarray, shape (nt,)*
+:   Fraction of the photoperiod at each time step.
+
+`dt_h` : *float*
+:   Time step \[h\].
+
+
+### `light_abpm`
+
+```python
+def light_abpm(s, optics, wl, depths, nt)
+```
+
+AbPM light: downwelling irradiance spread over a sine-shaped day.
+
+AbPM itself is daily and its physiology only uses daily totals.
+
+**Parameters**
+
+
+`s` : *dict*
+:   Scenario from `scenario`.
+
+`optics` : *dict*
+:   Output of one of the ``optics_\*`` functions.
+
+`wl` : *ndarray*
+:   Wavelengths \[nm\].
+
+`depths` : *ndarray*
+:   Depths \[m\].
+
+`nt` : *int*
+:   Number of time steps between sunrise and sunset.
+
+
+**Returns**
+
+
+`E0` : *ndarray, shape (nt, nz, nl)*
+:   Scalar irradiance \[umol photons m-2 s-1 nm-1\].
+
+`frac` : *ndarray, shape (nt,)*
+:   Fraction of the photoperiod at each time step.
+
+`dt_h` : *float*
+:   Time step \[h\].
+
+
+### `kd490_surface`
+
+```python
+def kd490_surface(s, optics, wl)
+```
+
+Kd(490) from the surface IOPs of the active optics.
+
+Lee et al. (2005) at the mean daylight zenith.
+
+**Parameters**
+
+
+`s` : *dict*
+:   Scenario from `scenario`.
+
+`optics` : *dict*
+:   Output of one of the ``optics_\*`` functions.
+
+`wl` : *ndarray*
+:   Wavelengths \[nm\].
+
+
+**Returns**
+
+
+`float`
+:   Kd(490) \[m-1\].
+
+
+### `light_wrm`
+
+```python
+def light_wrm(s, optics, wl, depths, nt)
+```
+
+WRM light: Kd(l) from Kd(490), constant with depth, scalar irradiance Ed / 0.8.
+
+**Parameters**
+
+
+`s` : *dict*
+:   Scenario from `scenario`.
+
+`optics` : *dict*
+:   Output of one of the ``optics_\*`` functions.
+
+`wl` : *ndarray*
+:   Wavelengths \[nm\].
+
+`depths` : *ndarray*
+:   Depths \[m\].
+
+`nt` : *int*
+:   Number of time steps between sunrise and sunset.
+
+
+**Returns**
+
+
+`E0` : *ndarray, shape (nt, nz, nl)*
+:   Scalar irradiance \[umol photons m-2 s-1 nm-1\].
+
+`frac` : *ndarray, shape (nt,)*
+:   Fraction of the photoperiod at each time step.
+
+`dt_h` : *float*
+:   Time step \[h\].
+
+
+### `physiology_psm`
+
+```python
+def physiology_psm(s, optics, E0, w, alpha_units='umol')
+```
+
+PSM physiology: spectral alpha^B(l) and P^B_m per unit Chl.
+
+**Parameters**
+
+
+`s` : *dict*
+:   Scenario from `scenario`.
+
+`optics` : *dict*
+:   Output of one of the ``optics_\*`` functions.
+
+`E0` : *ndarray, shape (nt, nz, nl)*
+:   Scalar irradiance \[umol photons m-2 s-1 nm-1\].
+
+`w` : *ndarray, shape (nl,)*
+:   Wavelength integration weights \[nm\].
+
+`alpha_units` : *{'umol', 'W'}, optional*
+:   Units of alpha^B. Default 'umol'.
+
+
+**Returns**
+
+
+`S` : *ndarray, shape (nt, nz)*
+:   Light-limited rate \[mg C m-3 h-1\].
+
+`Pmax` : *ndarray, shape (nt, nz)*
+:   Light-saturated rate \[mg C m-3 h-1\].
+
+
+### `physiology_cafe`
+
+```python
+def physiology_cafe(s, optics, E0, w, ek_umol, spectral_factor=1.0, osu_daylength=False)
+```
+
+CAFE physiology: phi_max(Ek) and saturation against PUR.
+
+**Parameters**
+
+
+`s` : *dict*
+:   Scenario from `scenario`.
+
+`optics` : *dict*
+:   Output of one of the ``optics_\*`` functions.
+
+`E0` : *ndarray, shape (nt, nz, nl)*
+:   Scalar irradiance \[umol photons m-2 s-1 nm-1\].
+
+`w` : *ndarray, shape (nl,)*
+:   Wavelength integration weights \[nm\].
+
+`ek_umol` : *ndarray*
+:   Ek(z) \[umol photons m-2 s-1\].
+
+`spectral_factor` : *float, optional*
+:   Constant in the spectral correction (1.3 in the C code). Default 1.
+
+`osu_daylength` : *bool, optional*
+:   Reproduce the C code's day-length units. Default False.
+
+
+**Returns**
+
+
+`S` : *ndarray, shape (nt, nz)*
+:   Light-limited rate \[mg C m-3 h-1\].
+
+`Pmax` : *ndarray, shape (nt, nz)*
+:   Light-saturated rate \[mg C m-3 h-1\].
+
+
+### `physiology_wrm`
+
+```python
+def physiology_wrm(s, optics, E0, w, wl, pmax_aph=None, phi_max=None)
+```
+
+WRMe physiology from Kd(490).
+
+``S = 43.2 phi_max int(aph E0)``, ``Pmax = 12000 aph(440) P^aph_max``.
+
+**Parameters**
+
+
+`s` : *dict*
+:   Scenario from `scenario`.
+
+`optics` : *dict*
+:   Output of one of the ``optics_\*`` functions.
+
+`E0` : *ndarray, shape (nt, nz, nl)*
+:   Scalar irradiance \[umol photons m-2 s-1 nm-1\].
+
+`w` : *ndarray, shape (nl,)*
+:   Wavelength integration weights \[nm\].
+
+`wl` : *ndarray*
+:   Wavelengths \[nm\].
+
+`pmax_aph` : *float, optional*
+:   P^aph_max \[mol C m-2 h-1\]. Default: from Kd(490) (Eq. 13).
+
+`phi_max` : *float, optional*
+:   Maximum quantum yield. Default: from P^aph_max (Eq. 14).
+
+
+**Returns**
+
+
+`S` : *ndarray, shape (nt, nz)*
+:   Light-limited rate \[mg C m-3 h-1\].
+
+`Pmax` : *ndarray, shape (nt, nz)*
+:   Light-saturated rate \[mg C m-3 h-1\].
+
+`phi_max` : *float*
+:   Quantum yield used.
+
+`pmax_aph` : *float*
+:   P^aph_max used.
+
+`kd490` : *float*
+:   Kd(490) \[m-1\].
+
+
+### `physiology_abpm`
+
+```python
+def physiology_abpm(s, optics, E0, w, dt_h, phi_m=0.06, K_phi=10.0, nu=0.01)
+```
+
+AbPM physiology: production from the daily light dose at each depth.
+
+**Parameters**
+
+
+`s` : *dict*
+:   Scenario from `scenario`.
+
+`optics` : *dict*
+:   Output of one of the ``optics_\*`` functions.
+
+`E0` : *ndarray, shape (nt, nz, nl)*
+:   Scalar irradiance \[umol photons m-2 s-1 nm-1\].
+
+`w` : *ndarray, shape (nl,)*
+:   Wavelength integration weights \[nm\].
+
+`dt_h` : *float*
+:   Time step \[h\].
+
+`phi_m` : *float, optional*
+:   Maximum quantum yield. Default 0.06.
+
+`K_phi` : *float, optional*
+:   Half-saturation daily PAR \[mol photons m-2 d-1\]. Default 10.
+
+`nu` : *float, optional*
+:   Photoinhibition coefficient. Default 0.01.
+
+
+**Returns**
+
+
+`P` : *ndarray, shape (nt, nz)*
+:   Production \[mg C m-3 h-1\].
+
+`phi` : *ndarray, shape (nz,)*
+:   Quantum yield.
+
+`par_day` : *ndarray, shape (nz,)*
+:   Daily PAR at depth \[mol photons m-2 d-1\].
+
+
+### `nutrient_factor`
+
+```python
+def nutrient_factor(s, depths, mode='cbpm')
+```
+
+Nutrient (and temperature) stress factor that multiplies production.
+
+**Parameters**
+
+
+`s` : *dict*
+:   Scenario from `scenario`.
+
+`depths` : *ndarray*
+:   Depths \[m\].
+
+`mode` : *{'cbpm', 'nitracline'}, optional*
+:   CbPM2's f(nut, T) from observed against light-acclimated Chl:C, constant with depth (default), or a factor that rises towards 1 below the nitracline.
+
+
+**Returns**
+
+
+`ndarray`
+:   Factor in \[0, 1\] at `depths`.
+
+
+### `run`
+
+```python
+def run(s, optics='psm', light='psm', physiology='psm', shape=None, nt=24, wavelengths=None, depths=None, zmax=None, spectral_factor=1.0, osu_daylength=False, alpha_units='umol', wl_rule='trapz', nutrient=None, nutrient_models=('cafe', 'abpm'))
+```
+
+Daily, depth-integrated production from a combination of components.
+
+**Parameters**
+
+
+`s` : *dict*
+:   Scenario from `scenario`.
+
+`optics` : *{'psm', 'cafe', 'abpm'}, optional*
+:   Optics component. Default 'psm'.
+
+`light` : *{'psm', 'cafe', 'abpm', 'wrm'}, optional*
+:   Light component. Default 'psm'.
+
+`physiology` : *{'psm', 'cafe', 'abpm', 'wrm'}, optional*
+:   Physiology component. Default 'psm'.
+
+`shape` : *{'exp', 'jassby', 'cafe'}, optional*
+:   P-I shape. Default: the physiology's own.
+
+`nt` : *int, optional*
+:   Time steps. Default 24.
+
+`wavelengths` : *ndarray, optional*
+:   Wavelengths \[nm\]. Default ``config.wavelengths``.
+
+`depths` : *ndarray, optional*
+:   Depths \[m\]. Default ``config.depths``.
+
+`zmax` : *None, 'zeu', 'zeu1' or float, optional*
+:   Integrate the full grid (default), to the CAFE euphotic depth, to 1 % of surface daily PAR, or to a given depth.
+
+`spectral_factor` : *float, optional*
+:   CAFE spectral constant. Default 1.
+
+`osu_daylength` : *bool, optional*
+:   Reproduce CAFE's day-length units. Default False.
+
+`alpha_units` : *{'umol', 'W'}, optional*
+:   Units of the PSM alpha^B. Default 'umol'.
+
+`wl_rule` : *{'trapz', 'psm'}, optional*
+:   Wavelength weights (see `wl_weights`). Default 'trapz'.
+
+`nutrient` : *{None, 'cbpm', 'nitracline'}, optional*
+:   Nutrient factor (see `nutrient_factor`). Default None.
+
+`nutrient_models` : *tuple of str, optional*
+:   Physiologies the nutrient factor applies to. Default ('cafe', 'abpm').
+
+
+**Returns**
+
+
+`dict`
+:   ``PP`` \[mg C m-2 d-1\], the profiles ``P_z``, ``P_tz``, ``S``, ``Pmax``, ``E_par``, ``E0``, the optics, ``ek_umol``, ``zeu``, ``kdpar``, ``f_nut``, ``depths``, ``wavelengths``, ``shape`` and the ``settings`` used.
+
+
+### `factorial`
+
+```python
+def factorial(s, models=('psm', 'cafe'), optics_models=None, light_models=None, physiology_models=None, **kw)
+```
+
+Run every combination of optics, light and physiology.
+
+Each combination uses the physiology's native P-I shape. `models` sets all three lists unless a component's own list is given; WRM has no optics of its own (its constant-aph assumption is AbPM's).
+
+**Parameters**
+
+
+`s` : *dict*
+:   Scenario from `scenario`.
+
+`models` : *tuple of str, optional*
+:   Components to combine. Default ('psm', 'cafe').
+
+`optics_models, light_models, physiology_models` : *list of str, optional*
+:   Override `models` for one component.
+
+`**kw`
+:   Passed to `run`.
+
+
+**Returns**
+
+
+`DataFrame`
+:   One row per combination with ``optics``, ``light``, ``physiology`` and ``PP``.
+

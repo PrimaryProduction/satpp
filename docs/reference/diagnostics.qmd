@@ -1,0 +1,563 @@
+---
+title: "diagnostics"
+---
+
+## `pp_models.diagnostics`
+
+
+```text
+Tools that run several models side by side.
+
+Modules
+-------
+light_fields
+    The noon underwater light field of each model.
+```
+
+## `pp_models.diagnostics.light_fields`
+
+
+```text
+Noon underwater light fields as each model in this package computes them.
+
+Every function returns a dict with
+    label   model name
+    optics  short description of how attenuation is computed
+    z       depth [m]
+    wl      wavelengths [nm], or None for broadband models
+    aph     phytoplankton absorption a_ph(z, l) [m-1] (None where the model has none)
+    kd      diffuse attenuation Kd(z, l) or K_PAR(z) [m-1]
+    Ed      Ed(z, l) / PAR(0-) [nm-1] (None for broadband models)
+    par     PAR(z) / PAR(0-)
+    zeu     the model's own euphotic depth [m] where it defines one (else 1 % of par)
+
+The surface light is normalised to PAR(0-) = 1 so that the fields of different models
+can be compared. "Noon" is the middle of the photoperiod; AbPM and Zoffoli use the mean
+daylight zenith angle, as the models do. Each function reproduces the attenuation code
+of its model module, so any change there should be made here too.
+
+Inputs follow the catalogue notebooks: surface Chl [mg m-3], SST, MLD, latitude,
+yearday, GIOP-style IOPs (aph_443, adg_443, bbp_443, bbp_s) and Kd(490).
+```
+
+### `psm`
+
+```python
+def psm(chl, lat, yd, **_)
+```
+
+PSM: layer-by-layer optics from the Chl profile, direct and diffuse light.
+
+**Parameters**
+
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`**_`
+:   Other scenario keywords, ignored.
+
+
+**Returns**
+
+
+`dict`
+:   Light field (see the module docstring).
+
+
+### `morel91`
+
+```python
+def morel91(chl, lat, yd, sst, dz=0.5, zmax=250.0, **_)
+```
+
+Morel (1991): Case-1 Kd from uniform Chl.
+
+**Parameters**
+
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`sst` : *float*
+:   Temperature \[degrees C\].
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 0.5.
+
+`zmax` : *float, optional*
+:   Deepest depth \[m\]. Default 250.
+
+`**_`
+:   Other scenario keywords, ignored.
+
+
+**Returns**
+
+
+`dict`
+:   Light field (see the module docstring).
+
+
+### `ondrusek01`
+
+```python
+def ondrusek01(chl, lat, yd, sst, dz=0.5, zmax=250.0, **_)
+```
+
+Ondrusek et al. (2001): Case-1 Kd from uniform Chl.
+
+**Parameters**
+
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`sst` : *float*
+:   Temperature \[degrees C\].
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 0.5.
+
+`zmax` : *float, optional*
+:   Deepest depth \[m\]. Default 250.
+
+`**_`
+:   Other scenario keywords, ignored.
+
+
+**Returns**
+
+
+`dict`
+:   Light field (see the module docstring).
+
+
+### `uitz10`
+
+```python
+def uitz10(chl, lat, yd, sst, mld, dz=0.5, **_)
+```
+
+Uitz et al. (2010): Case-1 Kd through the Uitz (2006) Chl profile.
+
+**Parameters**
+
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`sst` : *float*
+:   Temperature \[degrees C\].
+
+`mld` : *float*
+:   Mixed-layer depth \[m\].
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 0.5.
+
+`**_`
+:   Other scenario keywords, ignored.
+
+
+**Returns**
+
+
+`dict`
+:   Light field (see the module docstring).
+
+
+### `belanger13`
+
+```python
+def belanger13(chl, lat, yd, sst, dz=0.5, zmax=250.0, **_)
+```
+
+Bélanger et al. (2013): Case-1 IOPs with one Lee (2005) Kd for the column.
+
+**Parameters**
+
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`sst` : *float*
+:   Temperature \[degrees C\].
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 0.5.
+
+`zmax` : *float, optional*
+:   Deepest depth \[m\]. Default 250.
+
+`**_`
+:   Other scenario keywords, ignored.
+
+
+**Returns**
+
+
+`dict`
+:   Light field (see the module docstring).
+
+
+### `arrigo08`
+
+```python
+def arrigo08(chl, lat, yd, sst, mld, dz=1.0, zmax=250.0, **_)
+```
+
+Arrigo et al. (2008): its own Kd, with Chl decaying below the MLD.
+
+**Parameters**
+
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`sst` : *float*
+:   Temperature \[degrees C\].
+
+`mld` : *float*
+:   Mixed-layer depth \[m\].
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 1.
+
+`zmax` : *float, optional*
+:   Deepest depth \[m\]. Default 250.
+
+`**_`
+:   Other scenario keywords, ignored.
+
+
+**Returns**
+
+
+`dict`
+:   Light field (see the module docstring).
+
+
+### `wrm_`
+
+```python
+def wrm_(chl, aph_443, kd490, dz=0.5, zmax=250.0, **_)
+```
+
+WRMe: Austin & Petzold Kd(l) scaled from Kd(490).
+
+**Parameters**
+
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\] (unused).
+
+`aph_443` : *float*
+:   Phytoplankton absorption at 443 nm \[m-1\].
+
+`kd490` : *float*
+:   Kd(490) \[m-1\].
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 0.5.
+
+`zmax` : *float, optional*
+:   Deepest depth \[m\]. Default 250.
+
+`**_`
+:   Other scenario keywords, ignored.
+
+
+**Returns**
+
+
+`dict`
+:   Light field (see the module docstring).
+
+
+### `cafe_`
+
+```python
+def cafe_(chl, lat, yd, sst, mld, PAR, aph_443, adg_443, bbp_443, bbp_s, **_)
+```
+
+CAFE: Lee (2005) Kd at the noon zenith, aph raised below the MLD (Step 9).
+
+**Parameters**
+
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`sst` : *float*
+:   Temperature \[degrees C\].
+
+`mld` : *float*
+:   Mixed-layer depth \[m\].
+
+`PAR` : *float*
+:   Daily PAR \[mol photons m-2 d-1\].
+
+`aph_443, adg_443, bbp_443, bbp_s` : *float*
+:   GIOP-style IOPs.
+
+`**_`
+:   Other scenario keywords, ignored.
+
+
+**Returns**
+
+
+`dict`
+:   Light field (see the module docstring).
+
+
+### `abpm_`
+
+```python
+def abpm_(lat, yd, sst, aph_443, adg_443, bbp_443, bbp_s, dz=0.25, zmax=250.0, **_)
+```
+
+AbPM and Zoffoli (same optics): Lee (2005) Kd at the mean daylight zenith.
+
+**Parameters**
+
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`sst` : *float*
+:   Temperature \[degrees C\].
+
+`aph_443, adg_443, bbp_443, bbp_s` : *float*
+:   GIOP-style IOPs.
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 0.25.
+
+`zmax` : *float, optional*
+:   Deepest depth \[m\]. Default 250.
+
+`**_`
+:   Other scenario keywords, ignored.
+
+
+**Returns**
+
+
+`dict`
+:   Light field (see the module docstring).
+
+
+### `cbpm2`
+
+```python
+def cbpm2(chl, lat, yd, mld, kd490, bbp_443, PAR, **_)
+```
+
+CbPM2: nine bands, Austin & Petzold Kd in the mixed layer, Chl-dependent below.
+
+**Parameters**
+
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`mld` : *float*
+:   Mixed-layer depth \[m\].
+
+`kd490` : *float*
+:   Kd(490) \[m-1\].
+
+`bbp_443` : *float*
+:   Particulate backscatter at 443 nm \[m-1\].
+
+`PAR` : *float*
+:   Daily PAR \[mol photons m-2 d-1\].
+
+`**_`
+:   Other scenario keywords, ignored.
+
+
+**Returns**
+
+
+`dict`
+:   Light field (see the module docstring).
+
+
+### `kpar_morel`
+
+```python
+def kpar_morel(kd490, **_)
+```
+
+K_PAR from Kd(490) (Morel et al. 2007): Kiefer & Mitchell, Hirawake, DRPP.
+
+**Parameters**
+
+
+`kd490` : *float*
+:   Kd(490) \[m-1\].
+
+`**_`
+:   Other scenario keywords, ignored.
+
+
+**Returns**
+
+
+`dict`
+:   Light field (see the module docstring).
+
+
+### `marra`
+
+```python
+def marra(chl, sst, **_)
+```
+
+Marra et al. (2003): K_PAR = Kw + a\*(T) Chl(z) + Kx per 2 m layer.
+
+**Parameters**
+
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`sst` : *float*
+:   Temperature \[degrees C\].
+
+`**_`
+:   Other scenario keywords, ignored.
+
+
+**Returns**
+
+
+`dict`
+:   Light field (see the module docstring).
+
+
+### `vgpm_family`
+
+```python
+def vgpm_family(chl, **_)
+```
+
+VGPM family: only Zeu (Morel & Berthon 1989), with K = 4.6 / Zeu implied.
+
+**Parameters**
+
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`**_`
+:   Other scenario keywords, ignored.
+
+
+**Returns**
+
+
+`dict`
+:   Light field (see the module docstring).
+
+
+### `k490_only`
+
+```python
+def k490_only(kd490, **_)
+```
+
+CbPM 2005 and Arteaga: Kd(490) used as K_PAR for the mixed-layer light.
+
+**Parameters**
+
+
+`kd490` : *float*
+:   Kd(490) \[m-1\].
+
+`**_`
+:   Other scenario keywords, ignored.
+
+
+**Returns**
+
+
+`dict`
+:   Light field (see the module docstring).
+
+
+### `all_fields`
+
+```python
+def all_fields(**scenario)
+```
+
+Light fields of every model for one scenario.
+
+**Parameters**
+
+
+`**scenario`
+:   Keyword arguments as taken by the individual functions: ``chl``, ``lat``, ``yd``, ``sst``, ``mld``, ``PAR``, ``kd490``, ``aph_443``, ``adg_443``, ``bbp_443`` and ``bbp_s``.
+
+
+**Returns**
+
+
+`list of dict`
+:   Spectral models first, then broadband ones.
+

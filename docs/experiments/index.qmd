@@ -1,0 +1,28 @@
+---
+title: "Experiments"
+---
+
+`pp_models.hybrid` writes four models (PSM, CAFE, AbPM and WRM) as interchangeable
+optics, light and physiology modules. That makes it possible to give different
+models the same component and see how much of their disagreement it removes.
+
+| Page | What is held fixed | What still differs |
+|---|---|---|
+| [Hybrid framework](../../hybrid.ipynb) | the equation $P = P_{max} f(S/P_{max})$ | everything; validation against the parent models, P–I shapes, parameter translation, CbPM2 and nutrient terms |
+| [Experiment 1: the same light](same_light.ipynb) | the light module | optics and physiology |
+| [Experiment 2: the same light and optics](same_light_optics.ipynb) | light and optics | physiology only |
+
+## Main result
+
+Giving the models the same light, and then the same light and optics, does not bring
+them together. The median ratio between the highest and the lowest of the four
+models, over 192 combinations of location, Chl and PAR, is:
+
+| | native | same light | same light and optics |
+|---|---|---|---|
+| Highest / lowest model (median) | 3.7 | 3.9 to 4.4 | 5.0 |
+
+The physiology explains 94 to 97 % of the variance in log production across all
+48 combinations of modules. The native light and optics choices partly offset the
+differences in physiology: AbPM, with the highest quantum yield, uses the dimmest
+light, and CAFE, with the lowest, the brightest.

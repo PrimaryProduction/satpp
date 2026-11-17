@@ -1,0 +1,727 @@
+---
+title: "optics"
+---
+
+## `pp_models.optics`
+
+
+```text
+Optical properties of seawater and its constituents.
+
+Modules
+-------
+water
+    Pure (sea)water absorption and scattering.
+cdom
+    CDOM and detritus absorption.
+phytoplankton
+    Phytoplankton absorption (size classes, Bricaud 1998, Lee 1998).
+case1
+    Case-1 IOPs and GIOP-style inputs derived from Chl.
+attenuation
+    Diffuse attenuation coefficients (Lee, Morel, Austin & Petzold, Secchi).
+euphotic
+    Euphotic depth from Chl.
+```
+
+## `pp_models.optics.attenuation`
+
+
+```text
+Diffuse attenuation coefficients.
+
+Functions
+---------
+kd_lee2005, kd_lee2013
+    Kd(l) from IOPs and the solar zenith angle (Lee et al. 2005, 2013).
+kdpar_morel2007
+    K_PAR from Kd(490) (Morel et al. 2007).
+kd_morel_maritorena2001
+    Kd(l) = Kw + X Chl^e on nine bands (Morel & Maritorena 2001).
+kd490_morel_maritorena2001
+    Kd(490) from Chl.
+austin_petzold_1986
+    Kd(l) scaled from Kd(490) (Austin & Petzold 1986).
+kd_from_secchi
+    K_PAR = 1.44 / Secchi depth (Holmes 1970; Kirk 1994).
+```
+
+### `kd_lee2005`
+
+```python
+def kd_lee2005(a, bb, solzen_deg)
+```
+
+Diffuse attenuation from IOPs (Lee et al. 2005).
+
+``Kd = (1 + 0.005 theta) a + 4.18 (1 - 0.52 exp(-10.8 a)) bb``.
+
+**Parameters**
+
+
+`a` : *array_like*
+:   Total absorption \[m-1\].
+
+`bb` : *array_like*
+:   Total backscattering \[m-1\].
+
+`solzen_deg` : *float*
+:   Solar zenith angle \[degrees\].
+
+
+**Returns**
+
+
+`ndarray`
+:   Kd \[m-1\].
+
+
+### `kd_lee2013`
+
+```python
+def kd_lee2013(a, bb, bbw, solzen_deg)
+```
+
+Diffuse attenuation from IOPs (Lee et al. 2013).
+
+Separates water and particle backscattering.
+
+**Parameters**
+
+
+`a` : *array_like*
+:   Total absorption \[m-1\].
+
+`bb` : *array_like*
+:   Total backscattering \[m-1\].
+
+`bbw` : *array_like*
+:   Backscattering by water \[m-1\].
+
+`solzen_deg` : *float*
+:   Solar zenith angle \[degrees\].
+
+
+**Returns**
+
+
+`ndarray`
+:   Kd \[m-1\].
+
+
+### `kdpar_morel2007`
+
+```python
+def kdpar_morel2007(kd490)
+```
+
+K_PAR from Kd(490) (Morel et al. 2007, Eq. 9').
+
+**Parameters**
+
+
+`kd490` : *float or array_like*
+:   Kd(490) \[m-1\].
+
+
+**Returns**
+
+
+`float or ndarray`
+:   K_PAR \[m-1\].
+
+
+### `kd_morel_maritorena2001`
+
+```python
+def kd_morel_maritorena2001(chl)
+```
+
+Kd at nine bands from Chl (Morel & Maritorena 2001).
+
+**Parameters**
+
+
+`chl` : *float or array_like*
+:   Chl \[mg m-3\].
+
+
+**Returns**
+
+
+`ndarray`
+:   Kd \[m-1\] at ``MM01_WL``, shape ``chl.shape + (9,)``.
+
+
+### `kd490_morel_maritorena2001`
+
+```python
+def kd490_morel_maritorena2001(chl)
+```
+
+Kd(490) from Chl (Morel & Maritorena 2001).
+
+**Parameters**
+
+
+`chl` : *float or array_like*
+:   Chl \[mg m-3\].
+
+
+**Returns**
+
+
+`float or ndarray`
+:   Kd(490) \[m-1\].
+
+
+### `austin_petzold_1986`
+
+```python
+def austin_petzold_1986(lam, k490)
+```
+
+Spectral Kd scaled from Kd(490) (Austin & Petzold 1986).
+
+**Parameters**
+
+
+`lam` : *array_like*
+:   Wavelengths \[nm\], 350-700.
+
+`k490` : *float*
+:   Kd(490) \[m-1\].
+
+
+**Returns**
+
+
+`ndarray`
+:   Kd \[m-1\].
+
+
+### `kd_from_secchi`
+
+```python
+def kd_from_secchi(sd)
+```
+
+K_PAR from Secchi depth, ``1.44 / SD`` (Holmes 1970; Kirk 1994).
+
+**Parameters**
+
+
+`sd` : *float or array_like*
+:   Secchi depth \[m\].
+
+
+**Returns**
+
+
+`float or ndarray`
+:   K_PAR \[m-1\].
+
+
+## `pp_models.optics.case1`
+
+
+```text
+Case-1 water: inherent optical properties derived from Chl alone.
+
+Functions
+---------
+iops
+    Spectral absorption and backscatter from Chl.
+giop_inputs
+    aph(443), adg(443), bbp(443) and the bbp slope that GIOP-type models expect.
+kd
+    Spectral Kd from `iops` with Lee et al. (2005).
+```
+
+### `iops`
+
+```python
+def iops(chl, wavelengths=array([...]), yellow_substance=0.3, sst=20.0)
+```
+
+Case-1 inherent optical properties from Chl.
+
+Phytoplankton absorption follows Bricaud et al. (1998), CDOM and detritus are a fraction of aph(440) with slope 0.014 nm-1, particle backscatter follows Morel & Maritorena (2001), water absorption Pope & Fry (1997) and seawater scattering Zhang, Hu & He (2009).
+
+**Parameters**
+
+
+`chl` : *float or array_like*
+:   Chl \[mg m-3\].
+
+`wavelengths` : *array_like, optional*
+:   Wavelengths \[nm\]. Default 400-700 nm at 10 nm.
+
+`yellow_substance` : *float, optional*
+:   CDOM + detritus absorption at 440 nm as a fraction of aph(440). Default 0.3.
+
+`sst` : *float, optional*
+:   Temperature for seawater scattering \[degrees C\]. Default 20.
+
+
+**Returns**
+
+
+`dict`
+:   ``aw``, ``aph``, ``adg``, total ``a``, ``bbw``, ``bbp`` and total ``bb`` \[m-1\].
+
+
+### `giop_inputs`
+
+```python
+def giop_inputs(chl, yellow_substance=0.3)
+```
+
+GIOP-style inputs derived from Chl.
+
+aph(443) follows the CAFE/Bricaud normalisation and backscatter the PSM Case-1 relations, so that the PSM and the IOP-based models see the same water.
+
+**Parameters**
+
+
+`chl` : *float*
+:   Chl \[mg m-3\].
+
+`yellow_substance` : *float, optional*
+:   adg(440) as a fraction of aph(440). Default 0.3.
+
+
+**Returns**
+
+
+`dict`
+:   ``aph_443``, ``adg_443``, ``bbp_443`` \[m-1\] and the backscatter slope ``bbp_s``.
+
+
+### `kd`
+
+```python
+def kd(chl, cosz_w, wavelengths=array([...]), sst=20.0)
+```
+
+Spectral Kd of Case-1 water with Lee et al. (2005).
+
+**Parameters**
+
+
+`chl` : *float or array_like*
+:   Chl \[mg m-3\].
+
+`cosz_w` : *float*
+:   Cosine of the in-water solar zenith angle.
+
+`wavelengths` : *array_like, optional*
+:   Wavelengths \[nm\]. Default 400-700 nm at 10 nm.
+
+`sst` : *float, optional*
+:   Temperature for seawater scattering \[degrees C\]. Default 20.
+
+
+**Returns**
+
+
+`ndarray`
+:   Kd \[m-1\], shape ``chl.shape + (nl,)``.
+
+
+## `pp_models.optics.cdom`
+
+
+```text
+Absorption by CDOM and detritus.
+```
+
+### `calc_ay`
+
+```python
+def calc_ay(wavelengths=None)
+```
+
+Normalised CDOM absorption shape used by the PSM.
+
+**Parameters**
+
+
+`wavelengths` : *ndarray, optional*
+:   Wavelengths \[nm\]. Default ``config.wavelengths``.
+
+
+**Returns**
+
+
+`ndarray`
+:   ``exp(-0.014 (l - 440))``, equal to 1 at 440 nm.
+
+
+### `adg_spectrum`
+
+```python
+def adg_spectrum(adg_443, wavelengths, slope=0.015, ref=443.0)
+```
+
+Absorption by CDOM and detritus from its value at a reference wavelength.
+
+**Parameters**
+
+
+`adg_443` : *float*
+:   Absorption at `ref` \[m-1\].
+
+`wavelengths` : *array_like*
+:   Wavelengths \[nm\].
+
+`slope` : *float, optional*
+:   Exponential spectral slope \[nm-1\]. Default 0.015.
+
+`ref` : *float, optional*
+:   Reference wavelength \[nm\]. Default 443.
+
+
+**Returns**
+
+
+`ndarray`
+:   Absorption coefficient \[m-1\].
+
+
+## `pp_models.optics.euphotic`
+
+
+```text
+Euphotic depth (1 % of surface PAR) from Chl.
+
+Functions
+---------
+zeu_morel_berthon1989
+    From surface Chl via the Morel & Berthon (1989) relations (VGPM family).
+zeu_morel_maritorena2001
+    From the Chl content of the euphotic layer (Morel & Maritorena 2001).
+```
+
+### `zeu_morel_berthon1989`
+
+```python
+def zeu_morel_berthon1989(chl)
+```
+
+Euphotic depth from surface Chl (Morel & Berthon 1989, as in the VGPM).
+
+**Parameters**
+
+
+`chl` : *float or array_like*
+:   Surface Chl \[mg m-3\].
+
+
+**Returns**
+
+
+`ndarray`
+:   Euphotic depth \[m\].
+
+
+### `zeu_morel_maritorena2001`
+
+```python
+def zeu_morel_maritorena2001(ctot)
+```
+
+Euphotic depth from the Chl content of the euphotic layer.
+
+**Parameters**
+
+
+`ctot` : *float*
+:   Chl integrated over the euphotic layer \[mg m-2\].
+
+
+**Returns**
+
+
+`float`
+:   Euphotic depth \[m\] (Morel & Maritorena 2001).
+
+
+## `pp_models.optics.phytoplankton`
+
+
+```text
+Phytoplankton absorption.
+
+Three parameterisations are provided.
+
+* Size classes (PSM): Chl-specific absorption of pico-, nano- and
+  microphytoplankton (Brewin et al. 2011, 2015) weighted by the Brewin et al.
+  (2010) size fractions (`calc_ac`).
+* Bricaud et al. (1998): ``a*(l) = A(l) Chl^(E(l) - 1)`` on the 10 nm OSU/CAFE
+  grid (`bricaud_astar`).
+* Lee et al. (1998): ``aph(l) = [a0(l) + a1(l) ln aph(440)] aph(440)``
+  (`aph_spectrum_lee1998`).
+```
+
+### `calc_ac`
+
+```python
+def calc_ac(chl, wavelengths=None, size_class='all')
+```
+
+Phytoplankton absorption from Chl split into size classes.
+
+**Parameters**
+
+
+`chl` : *float or ndarray*
+:   Chl \[mg m-3\]; an array gives one spectrum per element.
+
+`wavelengths` : *ndarray, optional*
+:   Wavelengths \[nm\]; the 5 nm tables are interpolated when given.
+
+`size_class` : *{'all', 'pico', 'nano', 'micro'}, optional*
+:   For scalar `chl`, the class to return. Default 'all'.
+
+
+**Returns**
+
+
+`absorption` : *ndarray*
+:   Absorption coefficient \[m-1\], shape ``chl.shape + (nl,)``.
+
+`mean_absorption` : *ndarray or float*
+:   Spectral mean of `absorption`.
+
+
+### `bricaud_astar`
+
+```python
+def bricaud_astar(chl, wavelengths=array([...]))
+```
+
+Chl-specific phytoplankton absorption of Bricaud et al. (1998).
+
+**Parameters**
+
+
+`chl` : *float or array_like*
+:   Chl \[mg m-3\].
+
+`wavelengths` : *array_like, optional*
+:   Wavelengths \[nm\]. Default 400-700 nm at 10 nm.
+
+
+**Returns**
+
+
+`ndarray`
+:   a\*(l) \[m2 (mg Chl)-1\], shape ``chl.shape + (nl,)``.
+
+
+### `aph440_from_aph443`
+
+```python
+def aph440_from_aph443(aph443)
+```
+
+Phytoplankton absorption at 440 nm from its value at 443 nm.
+
+Solves ``aph443 = \[a0(443) + a1(443) ln P\] P`` for ``P = aph(440)`` by fixed-point iteration.
+
+**Parameters**
+
+
+`aph443` : *float*
+:   Absorption at 443 nm \[m-1\].
+
+
+**Returns**
+
+
+`float`
+:   Absorption at 440 nm \[m-1\].
+
+
+### `aph_spectrum_lee1998`
+
+```python
+def aph_spectrum_lee1998(aph443, wavelengths)
+```
+
+Phytoplankton absorption spectrum of Lee et al. (1998).
+
+**Parameters**
+
+
+`aph443` : *float*
+:   Absorption at 443 nm \[m-1\].
+
+`wavelengths` : *array_like*
+:   Wavelengths \[nm\].
+
+
+**Returns**
+
+
+`ndarray`
+:   Absorption coefficient \[m-1\], clipped at zero.
+
+
+## `pp_models.optics.water`
+
+
+```text
+Pure (sea)water optical properties.
+
+The PSM tables (61 bands, ``config.wavelengths``) give absorption (Pope & Fry
+1997), scattering and Raman scattering; `all` bundles them with the CDOM shape.
+The OSU/CAFE 10 nm Pope & Fry table and the Zhang, Hu & He (2009) seawater
+scattering are used by the satellite models.
+```
+
+### `all`
+
+```python
+def all(wavelengths=None)
+```
+
+Water and CDOM spectra used by the PSM bio-optics.
+
+**Parameters**
+
+
+`wavelengths` : *ndarray, optional*
+:   Wavelengths \[nm\]. Default ``config.wavelengths``.
+
+
+**Returns**
+
+
+`dict`
+:   ``ay`` CDOM shape, ``bbr`` Raman scattering, ``bw`` water scattering, ``aw`` water absorption \[m-1\] and ``d_lambda`` band widths \[nm\].
+
+
+### `calc_bw`
+
+```python
+def calc_bw(wavelengths=None)
+```
+
+Scattering by pure seawater, ``0.00288 (l / 500)^-4.3``.
+
+**Parameters**
+
+
+`wavelengths` : *ndarray, optional*
+:   Wavelengths \[nm\]. Default ``config.wavelengths``.
+
+
+**Returns**
+
+
+`ndarray`
+:   Scattering coefficient \[m-1\].
+
+
+### `calc_bbr`
+
+```python
+def calc_bbr(wavelengths=None)
+```
+
+Raman scattering in pure seawater.
+
+**Parameters**
+
+
+`wavelengths` : *ndarray, optional*
+:   Wavelengths \[nm\]. Default ``config.wavelengths``.
+
+
+**Returns**
+
+
+`ndarray`
+:   Raman backscattering coefficient \[m-1\], ``0.5 \* 0.00027 (l / 488)^-5.3``.
+
+
+### `calc_aw`
+
+```python
+def calc_aw(wavelengths=None)
+```
+
+Absorption by pure water (Pope & Fry 1997) on the PSM grid.
+
+**Parameters**
+
+
+`wavelengths` : *ndarray, optional*
+:   Wavelengths \[nm\]; the table is interpolated when given.
+
+
+**Returns**
+
+
+`ndarray`
+:   Absorption coefficient \[m-1\].
+
+
+**References**
+
+
+Pope, R. M. & Fry, E. S. (1997). Absorption spectrum (380-700 nm) of pure water. II. Integrating cavity measurements. Applied Optics, 36, 8710-8723.
+
+### `aw_10nm`
+
+```python
+def aw_10nm(wavelengths=array([...]))
+```
+
+Absorption by pure water from the 10 nm OSU/CAFE table.
+
+**Parameters**
+
+
+`wavelengths` : *array_like, optional*
+:   Wavelengths \[nm\]. Default 400-700 nm at 10 nm.
+
+
+**Returns**
+
+
+`ndarray`
+:   Absorption coefficient \[m-1\].
+
+
+### `betasw_ZHH2009`
+
+```python
+def betasw_ZHH2009(lam, S=32.5, Tc=20.0)
+```
+
+Total scattering by pure seawater (Zhang, Hu & He 2009).
+
+Backscattering is half of the returned value.
+
+**Parameters**
+
+
+`lam` : *array_like*
+:   Wavelengths \[nm\].
+
+`S` : *float, optional*
+:   Salinity. Default 32.5 (as in CAFE).
+
+`Tc` : *float, optional*
+:   Temperature \[degrees C\]. Default 20.
+
+
+**Returns**
+
+
+`ndarray`
+:   Total scattering coefficient \[m-1\].
+

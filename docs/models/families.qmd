@@ -1,0 +1,81 @@
+---
+title: "Families and lineage"
+---
+
+The 24 models descend from a handful of ideas. Most later models keep the structure
+of an earlier one and change one component: the light, the optics, the physiology
+or the biomass currency. The diagram shows the lineage as implemented in
+`pp_models`; solid arrows mean "builds on", dashed arrows "borrows a component from".
+
+```{mermaid}
+flowchart LR
+  subgraph PE["Chl × P–E curve"]
+    PS88["Platt & Sathyendranath 1988"] --> PSM["PSM (Kulk et al. 2020)"]
+    PS88 --> SON["Son 2005"]
+    VGPM["VGPM 1997"] --> KAM["Kameda–Ishizaka 2005"]
+    VGPM --> YS["YSVGPM / KOSC"]
+    VGPM --> ASA["Asaoka 2020"]
+    VGPM --> DRPP["DRPP 2023"]
+  end
+  subgraph SP["Chl × absorbed light"]
+    MOR["Morel 1991"] --> UITZ["Uitz 2010"]
+    BEL["Bélanger 2013"]
+  end
+  subgraph AY["Absorption × quantum yield"]
+    KM["Kiefer & Mitchell 1983"] --> ABPM["AbPM (Lee 1996, Wu 2024)"]
+    KM --> MAR["Marra 2003"]
+    ABPM --> ZOF["Zoffoli 2018"]
+    ABPM --> GOCI["GOCI AbPM 2022"]
+    OND["Ondrusek 2001"]
+    CAFE["CAFE 2016"]
+    WRM["WRMe 2026"]
+    HIRW["Hirawake 2011"]
+    HIRA["Hirata 2009"]
+  end
+  subgraph CG["Carbon × growth rate"]
+    ARR["Arrigo 1998 / 2008"]
+    CB05["CbPM 2005"] --> CB2["CbPM2 2008"]
+    CB05 --> ART["Arteaga 2016"]
+  end
+  VGPM -.->|column structure| HIRW
+  ARR -.->|acclimated Ek| BEL
+  CB2 -.->|Behrenfeld photoacclimation| CAFE
+  PS88 -.->|P–E form| WRM
+  MOR -.->|Case-1 optics, as implemented here| OND
+```
+
+## What each family lets vary
+
+The families differ less in their equations than in what they let change between
+places and seasons. From [Light curves](../../model_notebooks/light_curves.ipynb):
+
+* **Temperature varies the maximum rate** in the VGPM family ($P^B_{opt}$), in Morel
+  ($K_{PUR}$) and in Arrigo ($G_{max}$). Light is almost a constant in the VGPM
+  family: its factor $E_0/(E_0 + 4.1)$ is between 0.83 and 0.94 for most daily PAR.
+* **Light history varies the curve** in CAFE, Arrigo, Bélanger and the carbon
+  models, which acclimate $E_k$ or Chl:C to the light of the mixed layer.
+* **The optics of the cells vary the efficiency** in the absorption-based models,
+  through $\bar a^*$ (pigment packaging) or $a_{ph}$ directly.
+* **Region varies the parameters** in the PSM (province P–I parameters), Son
+  (province parameters), Zoffoli (station fits), WRMe ($K_d(490)$ fits for the
+  northern Gulf of Mexico) and the GOCI models (Korean waters).
+
+The three things a model can let vary (temperature, light history and the optics of
+the cells) map closely onto the three main families: Chl-based curves with a
+temperature-dependent $P^B$, absorption-based models with a yield and $a_{ph}$, and
+the carbon models, where light history is the whole signal.
+
+## Shared building blocks
+
+`pp_models` keeps the relationships that several models use in shared subpackages,
+so the models differ only where they really differ.
+
+| Subpackage | Contents | Used by |
+|---|---|---|
+| `astronomy` | declination, day length, solar zenith | all models |
+| `light` | surface spectra, clear-sky model, diurnal shapes, underwater propagation | PSM, CAFE, AbPM, WRM, Morel, Uitz, Ondrusek, Bélanger, Arrigo, GOCI AbPM |
+| `optics` | water, CDOM, phytoplankton absorption, Case-1 IOPs, $K_d$ relations, euphotic depth | all depth-resolved models |
+| `chlorophyll` | Chl profiles, size classes, Uitz 2006 profiles | PSM, Uitz, Marra, Son |
+| `physiology` | P–I curves, quantum yields, photoacclimation, temperature | PSM, Morel, Arrigo, Bélanger, AbPM, Marra, Kiefer–Mitchell, CAFE |
+
+The [reference](../reference/index.qmd) lists every function with its docstring.

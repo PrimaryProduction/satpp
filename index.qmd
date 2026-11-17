@@ -1,0 +1,78 @@
+---
+title: "pp_models"
+subtitle: "Satellite primary production models: implementations, components and comparisons"
+---
+
+`pp_models` is a Python package with 24 satellite primary production models, the
+shared light, optics, physiology and biomass relationships they are built from, and a
+hybrid framework that lets the PSM, CAFE, AbPM and WRM models swap components. This
+site documents the models and what was learned by comparing them.
+
+## Where to start
+
+* **[Interactive pages](docs/interactive/index.qmd).** Change Chl, PAR, the
+  mixed-layer depth and the P–I parameters, and see how PSM, CAFE and AbPM respond.
+* **[Models](docs/models/index.ipynb).** All 24 models, their particulars, how they
+  compare in three standard scenarios, and a notebook for each.
+* **[Components](docs/components/index.qmd).** Light, optics, physiology, biomass,
+  integration and limitation, one component at a time across all models.
+* **[Experiments](docs/experiments/index.qmd).** The models run with the same light,
+  and then the same light and optics.
+* **[Reference](docs/reference/index.qmd).** Every module and function.
+
+## Main findings
+
+**The models disagree by a factor of 2 to 10.** Run with their own defaults in the
+three standard scenarios, the open-ocean models span a factor of 6.5 in a
+subtropical gyre and 10 in a subpolar bloom. The middle half agree within a factor
+of about two. Each family (Chl-based, spectral, absorption-based and carbon-based)
+has members near the top and near the bottom.
+
+**Physiology, not light or optics, drives the spread.** With the same light and
+optics, the four hybrid models still differ by a factor of four to five, and the
+physiology explains 94 to 97 % of the variance across all combinations of modules.
+The largest single difference is the baseline quantum yield: 0.06 in AbPM,
+0.018 to 0.030 in CAFE, 0.019 to 0.048 implied by the PSM's $\alpha^B$, and 0.008 to
+0.08 in WRMe.
+
+**The native light choices partly hide the differences.** The model with the highest
+yield (AbPM) uses the dimmest light (downwelling irradiance), and the one with the
+lowest yield (CAFE) the brightest (scalar irradiance with a factor of 1.3 to 1.6).
+Making the light common widens the spread rather than narrowing it.
+
+**What models call "light" differs by up to 60 %.** With the same water and the same
+daily PAR, the light that the physiology sees at the surface ranges from 1.0 to 1.56
+times the input PAR, depending on surface loss and on scalar versus downwelling
+irradiance. Across the catalogue, the 1 % light depth for the same water ranges from
+95 to 146 m in the gyre, and the models use ten different definitions of the
+euphotic depth they integrate to.
+
+**The models respond differently to biomass and to light.** Ten times more Chl
+raises the PSM and WRM about fourfold but CAFE and AbPM less than twofold, because the
+absorption-based models are limited by the light the column can absorb. Six times
+more PAR raises AbPM 3.3-fold but CAFE only 2.4-fold, because CAFE's photoacclimation
+lowers its efficiency in bright light.
+
+**Structural assumptions dominate in some regimes.** In a deep winter mixed layer,
+the carbon models (CbPM 2005, CbPM2, Arteaga), which use the mean light of the mixed
+layer, give almost no production, while all the light-at-depth models give 100 to
+400 mg C m⁻² d⁻¹. A deep Chl maximum, invisible to the satellite, doubles the PSM's
+production in the gyre. A nutrient factor taken from Chl:C reads deep winter mixing
+as nutrient stress.
+
+**Several published implementations needed choices.** The model notebooks record
+where papers and code disagree and what was done: CAFE's day-length units and
+undocumented factor of 1.3 (together a factor of 1.7 to 2.1), sign errors in printed
+equations, parameters read from figures, and regressions used outside their range.
+
+## Installing and running
+
+```sh
+uv sync                                  # create the environment
+uv run pytest                            # regression tests
+uv run python docs/scripts/make_interactive_data.py   # data for the interactive pages
+quarto render                            # this site, into _site/
+```
+
+The notebooks are rendered with their stored outputs. To re-execute them during the
+render, use `quarto render --execute`.

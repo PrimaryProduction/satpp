@@ -44,6 +44,16 @@ The code follows NumPy's guidelines (PEP 8 and numpydoc), enforced with ruff
 - Use `# noqa: <code>` only when a name comes from a paper and changing it would
   change the public API (e.g. `I` in `asaoka20`).
 
+## Documentation
+
+- The Quarto site is configured in `_quarto.yml` and lives in `index.qmd` and `docs/`.
+- Component and experiment pages in `docs/` are notebooks rendered with their stored
+  outputs. Re-execute them after changing a model, and check that the numbers quoted
+  in their text still hold.
+- After changing a model, regenerate the interactive data
+  (`uv run python docs/scripts/make_interactive_data.py`) and the API reference
+  (`uv run python docs/scripts/make_reference.py`).
+
 ## Before committing
 
 ```sh

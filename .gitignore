@@ -174,3 +174,7 @@ notebooks/.jupyter/
 
 # uv
 .venv/
+
+# Quarto
+_site/
+.quarto/

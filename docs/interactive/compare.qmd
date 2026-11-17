@@ -1,0 +1,167 @@
+---
+title: "PSM, CAFE, AbPM and WRM side by side"
+---
+
+The same water, the same day and the same daily PAR, run through the four models
+of `pp_models.hybrid` with their native components. The PSM uses
+$\alpha^B$ = 0.03 and $P^B_m$ = 4 here; the mixed-layer depth affects only CAFE.
+
+```{ojs}
+//| echo: false
+grid = FileAttachment("data/grid.json").json()
+psmData = FileAttachment("data/psm.json").json()
+cafeData = FileAttachment("data/cafe.json").json()
+abpmData = FileAttachment("data/abpm.json").json()
+wrmData = FileAttachment("data/wrm.json").json()
+data = ({PSM: psmData, CAFE: cafeData, AbPM: abpmData, WRM: wrmData})
+models = ["PSM", "CAFE", "AbPM", "WRM"]
+colors = ["steelblue", "darkorange", "firebrick", "seagreen"]
+```
+
+```{ojs}
+//| echo: false
+//| panel: input
+viewof loc = Inputs.select(grid.locations, {label: "Location", format: d => d.name})
+viewof chl = Inputs.select(grid.chl, {label: "Surface Chl (mg m⁻³)", value: 0.3})
+viewof par = Inputs.select(grid.par, {label: "Daily PAR (mol m⁻² d⁻¹)", value: 45})
+viewof mld = Inputs.select(grid.mld, {label: "Mixed-layer depth (m), CAFE only", value: 20})
+viewof norm = Inputs.toggle({label: "Scale each profile to its maximum", value: false})
+```
+
+```{ojs}
+//| echo: false
+get = (m, c, p) => {
+  let k = `${loc.key}|${c}|${p}`
+  if (m === "PSM") k += "|0.03|4"
+  if (m === "CAFE") k += `|${mld}`
+  return data[m][k]
+}
+runs = models.map(m => ({model: m, ...get(m, chl, par)}))
+profiles = runs.flatMap(r => {
+  const mx = d3.max(r.pz)
+  return grid.depths.map((z, i) => ({model: r.model, z, P: r.pz[i] === null ? null : (norm ? r.pz[i] / mx : r.pz[i]), par: r.par[i]}))
+})
+```
+
+::: {.grid}
+
+::: {.g-col-12 .g-col-md-7}
+```{ojs}
+//| echo: false
+Plot.plot({
+  title: norm ? "Production, each scaled to its maximum" : "Production",
+  height: 420,
+  x: {label: norm ? "P / Pmax(z)" : "P (mg C m⁻³ d⁻¹)", grid: true},
+  y: {label: "Depth (m)", reverse: true, domain: [0, 200]},
+  color: {domain: models, range: colors, legend: true},
+  marks: [Plot.line(profiles.filter(d => d.P !== null), {x: "P", y: "z", stroke: "model", z: "model", strokeWidth: 2})]
+})
+```
+:::
+
+::: {.g-col-12 .g-col-md-5}
+```{ojs}
+//| echo: false
+Plot.plot({
+  title: "Column production",
+  height: 420,
+  marginLeft: 50,
+  x: {domain: models, label: null},
+  y: {label: "PP (mg C m⁻² d⁻¹)", grid: true},
+  color: {domain: models, range: colors},
+  marks: [
+    Plot.barY(runs, {x: "model", y: "pp", fill: "model"}),
+    Plot.text(runs, {x: "model", y: "pp", text: d => d.pp.toFixed(0), dy: -8}),
+    Plot.ruleY([0])
+  ]
+})
+```
+:::
+
+:::
+
+```{ojs}
+//| echo: false
+Inputs.table(runs.map(r => ({Model: r.model, "PP (mg C m⁻² d⁻¹)": r.pp, "z₅₀ (m)": r.z50,
+  "Surface P (mg C m⁻³ d⁻¹)": r.pz[0], "PAR at 20 m (mol m⁻² d⁻¹)": r.par[5]})), {rows: 5})
+```
+
+## Light at depth
+
+The four light modules differ in what they call irradiance (scalar or downwelling),
+in the surface loss and in $K_d$. The models' own optics also differ, so the same
+surface PAR gives different light at depth.
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  height: 360,
+  x: {label: "Daily PAR at depth (mol m⁻² d⁻¹)", type: "log", grid: true},
+  y: {label: "Depth (m)", reverse: true, domain: [0, 200]},
+  color: {domain: models, range: colors, legend: true},
+  marks: [Plot.line(profiles.filter(d => d.par > 1e-3), {x: "par", y: "z", stroke: "model", z: "model", strokeWidth: 2})]
+})
+```
+
+## Response to Chl and to light
+
+::: {.grid}
+
+::: {.g-col-12 .g-col-md-6}
+```{ojs}
+//| echo: false
+byChl = models.flatMap(m => grid.chl.map(c => ({model: m, chl: c, pp: get(m, c, par).pp})))
+Plot.plot({
+  title: `PP against surface Chl at PAR ${par}`,
+  height: 340,
+  x: {label: "Surface Chl (mg m⁻³)", type: "log", grid: true},
+  y: {label: "PP (mg C m⁻² d⁻¹)", type: "log", grid: true},
+  color: {domain: models, range: colors, legend: true},
+  marks: [Plot.line(byChl, {x: "chl", y: "pp", stroke: "model", strokeWidth: 2}),
+          Plot.dot(byChl.filter(d => d.chl === chl), {x: "chl", y: "pp", fill: "model", r: 4})]
+})
+```
+:::
+
+::: {.g-col-12 .g-col-md-6}
+```{ojs}
+//| echo: false
+byPar = models.flatMap(m => grid.par.map(p => ({model: m, par: p, pp: get(m, chl, p).pp})))
+Plot.plot({
+  title: `PP against daily PAR at Chl ${chl}`,
+  height: 340,
+  x: {label: "Daily PAR (mol m⁻² d⁻¹)", grid: true},
+  y: {label: "PP (mg C m⁻² d⁻¹)", grid: true},
+  color: {domain: models, range: colors, legend: true},
+  marks: [Plot.line(byPar, {x: "par", y: "pp", stroke: "model", strokeWidth: 2}),
+          Plot.dot(byPar.filter(d => d.par === par), {x: "par", y: "pp", fill: "model", r: 4})]
+})
+```
+:::
+
+:::
+
+## What the comparison shows
+
+Across the 192 combinations of location, Chl and PAR (CAFE with a 20 m mixed layer),
+the highest of the four models is a median 3.7 times the lowest (range 2.1 to 6.5).
+
+* **AbPM is the highest in most cases.** Its fixed $\phi_m$ of 0.06 is twice CAFE's
+  ceiling, and it has no light saturation in time. It is highest in 151 of the 192
+  combinations.
+* **The models disagree about Chl more than about light.** Ten times more Chl
+  (0.07 to 0.7, gyre, PAR 30) raises the PSM by a factor of 4.0 and WRM by 3.7, but
+  CAFE by only 1.6 and AbPM by 1.8. The PSM and WRM scale their maximum rate with
+  biomass (Chl or $a_{ph}(440)$, and WRM's parameters rise with $K_d(490)$). CAFE and
+  AbPM see biomass only through absorption, which rises less than Chl does, and
+  the extra absorption also shades the water below. Both end up limited by the
+  light the column can absorb rather than by a maximum rate per unit Chl.
+* **Light response.** Six times more daily PAR (10 to 60) raises AbPM by 3.3, WRM by
+  2.9, the PSM by 2.7 and CAFE by 2.4. CAFE's photoacclimation lowers its efficiency
+  as light rises.
+* **Where production happens agrees better than how much.** The depth above which
+  half the column is made ($z_{50}$) differs between the four models by a median of
+  8 m, a factor of 1.6, while the totals differ by a factor of 3.7.
+
+The [experiments](../experiments/index.qmd) take these differences apart by giving
+the models the same light, and then the same light and optics.

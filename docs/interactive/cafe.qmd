@@ -1,0 +1,185 @@
+---
+title: "CAFE: the Carbon, Absorption and Fluorescence Euphotic-resolving model"
+---
+
+CAFE (Silsbe et al. 2016) works with absorbed light and a quantum yield instead of
+Chl and a P–I curve:
+
+$$
+P(z,t) = 43.2\,\phi(z,t)\int a_\phi(z,\lambda)\,E_0(z,t,\lambda)\,d\lambda ,
+\qquad
+\phi = \phi_{max}(z)\,\tanh\!\left(\frac{E_k(z)}{E(z,t)}\right),
+$$
+
+so production is the absorbed light times a yield that falls once light rises past
+$E_k$. Written in the form shared with the PSM, $P = P_{max} f(S/P_{max})$ with
+$f(x) = x\tanh(1/x)$, $x = E/E_k$, and $P_{max} = 43.2\,\phi_{max}\,\bar a_\phi\,E_k$.
+
+What makes CAFE different is that $E_k$ and $\phi_{max}$ are not parameters. They
+come from **photoacclimation** (Behrenfeld et al. 2016):
+
+* In the mixed layer, $E_k$ follows the daylight-mean surface light,
+  $E_k = 19\exp(0.038\,PAR_h^{0.45}/K_{PAR})$ (at least 10 µmol m⁻² s⁻¹), adjusted
+  when the mixed layer is shallower than the euphotic zone.
+* Below the mixed layer, $E_k$ falls linearly with the daily light to
+  10 µmol m⁻² s⁻¹ at the 0.1 mol m⁻² d⁻¹ isolume, which CAFE uses as its euphotic
+  depth.
+* $\phi_{max}$ is linear in $E_k$, from 0.030 mol C (mol photons)⁻¹ at
+  $E_k$ = 10 to 0.018 at 150. Low-light cells are more efficient.
+* Below the mixed layer the cells also make more pigment. CAFE raises the absorption
+  as $a_\phi(z) = a_\phi(MLD)\,[1 + 0.15\,E_k(MLD)/E_k(z)]$ (Eq. 18), which gives a
+  15 % step at the MLD and roughly doubles $a_\phi$ where $E_k$ has fallen to its
+  floor.
+
+The light is a sine-shaped day with the ASTM solar spectrum, 5 % surface loss,
+$K_d(\lambda)$ from Lee et al. (2005) at the noon sun angle, and a scalar-irradiance
+factor from the PAR attenuation (Eq. 11). The absorption $a_\phi(\lambda)$ is the
+satellite (GIOP) value at 443 nm with the Bricaud et al. (1998) spectral shape.
+
+```{ojs}
+//| echo: false
+grid = FileAttachment("data/grid.json").json()
+cafe = FileAttachment("data/cafe.json").json()
+```
+
+```{ojs}
+//| echo: false
+//| panel: input
+viewof loc = Inputs.select(grid.locations, {label: "Location", format: d => d.name})
+viewof chl = Inputs.select(grid.chl, {label: "Surface Chl (mg m⁻³)", value: 0.3})
+viewof par = Inputs.select(grid.par, {label: "Daily PAR (mol m⁻² d⁻¹)", value: 45})
+viewof mld = Inputs.select(grid.mld, {label: "Mixed-layer depth (m)", value: 20})
+```
+
+```{ojs}
+//| echo: false
+key = (c, p, m) => `${loc.key}|${c}|${p}|${m}`
+run = cafe[key(chl, par, mld)]
+phimax = ek => Math.min(0.030, Math.max(0.018, 0.030 + (ek - 10) * (0.018 - 0.030) / (150 - 10)))
+prof = grid.depths.map((z, i) => ({z, P: run.pz[i], par: run.par[i], ek: run.ek[i], fact: run.fact[i],
+                                   phi: run.ek[i] === null ? null : phimax(run.ek[i])}))
+md`**Column production: ${run.pp.toFixed(0)} mg C m⁻² d⁻¹.** Half of it is made above
+${run.z50.toFixed(0)} m. In the mixed layer Eₖ = ${run.ek[0].toFixed(0)} µmol m⁻² s⁻¹
+and φmax = ${phimax(run.ek[0]).toFixed(3)}.`
+```
+
+::: {.grid}
+
+::: {.g-col-12 .g-col-md-4}
+```{ojs}
+//| echo: false
+Plot.plot({
+  title: "Photoacclimation: Eₖ",
+  height: 380, width: 260,
+  x: {label: "Eₖ (µmol m⁻² s⁻¹)", grid: true},
+  y: {label: "Depth (m)", reverse: true, domain: [0, 200]},
+  marks: [
+    Plot.line(prof.filter(d => d.ek !== null), {x: "ek", y: "z", stroke: "darkorange", strokeWidth: 2}),
+    Plot.ruleY([mld], {stroke: "gray", strokeDasharray: "4,3"}),
+    Plot.text([mld], {y: d => d, frameAnchor: "right", text: d => "MLD ", dy: -6, fill: "gray"})
+  ]
+})
+```
+:::
+
+::: {.g-col-12 .g-col-md-4}
+```{ojs}
+//| echo: false
+Plot.plot({
+  title: "φmax and the aφ factor",
+  height: 380, width: 260,
+  x: {label: "φmax / 0.030  and  aφ(z)/aφ(0)", grid: true},
+  y: {label: "Depth (m)", reverse: true, domain: [0, 200]},
+  marks: [
+    Plot.line(prof.filter(d => d.phi !== null), {x: d => d.phi / 0.030, y: "z", stroke: "teal", strokeWidth: 2}),
+    Plot.line(prof.filter(d => d.fact !== null), {x: "fact", y: "z", stroke: "seagreen", strokeWidth: 2, strokeDasharray: "5,3"}),
+    Plot.ruleY([mld], {stroke: "gray", strokeDasharray: "4,3"}),
+    Plot.text(["solid: φmax, dashed: aφ"], {frameAnchor: "bottom-right", text: d => d, dy: -4, dx: -4, fill: "gray"})
+  ]
+})
+```
+:::
+
+::: {.g-col-12 .g-col-md-4}
+```{ojs}
+//| echo: false
+Plot.plot({
+  title: "Production",
+  height: 380, width: 260,
+  x: {label: "P (mg C m⁻³ d⁻¹)", grid: true},
+  y: {label: "Depth (m)", reverse: true, domain: [0, 200]},
+  marks: [
+    Plot.areaX(prof.filter(d => d.P !== null), {x: "P", y: "z", fill: "darkorange", fillOpacity: 0.2}),
+    Plot.line(prof.filter(d => d.P !== null), {x: "P", y: "z", stroke: "darkorange", strokeWidth: 2}),
+    Plot.ruleY([mld], {stroke: "gray", strokeDasharray: "4,3"})
+  ]
+})
+```
+:::
+
+:::
+
+## The yield curve
+
+At a given $E_k$, the yield is $\phi = \phi_{max}\tanh(E_k/E)$, so production per
+absorbed photon falls as light rises. The curves are drawn for the mixed-layer
+$E_k$ of the current settings and for the low-light limit (10 µmol m⁻² s⁻¹). A cell
+acclimated to low light has a higher $\phi_{max}$ but saturates sooner.
+
+```{ojs}
+//| echo: false
+eks = [run.ek[0], 10]
+yc = d3.range(1, 1501, 10).flatMap(E => eks.map((k, j) => ({E, phi: phimax(k) * Math.tanh(k / E),
+      lab: j === 0 ? `mixed layer, Eₖ = ${k.toFixed(0)}` : "low-light limit, Eₖ = 10"})))
+Plot.plot({
+  height: 300,
+  x: {label: "E (µmol m⁻² s⁻¹)", type: "log", grid: true},
+  y: {label: "φ (mol C mol photons⁻¹)", grid: true},
+  color: {legend: true},
+  marks: [Plot.line(yc, {x: "E", y: "phi", stroke: "lab", strokeWidth: 2})]
+})
+```
+
+## The mixed-layer depth
+
+The mixed-layer depth enters CAFE in three places: the light the mixed layer
+acclimates to, the depth where $E_k$ starts to fall, and the step in $a_\phi$. Each
+line is the column production against MLD for one daily PAR, at the chosen location
+and Chl.
+
+```{ojs}
+//| echo: false
+ms = grid.par.flatMap(p => grid.mld.map(m => ({mld: m, pp: cafe[key(chl, p, m)].pp, par: `PAR ${p}`, current: p === par})))
+Plot.plot({
+  height: 340,
+  x: {label: "Mixed-layer depth (m)", type: "log", grid: true},
+  y: {label: "PP (mg C m⁻² d⁻¹)", grid: true},
+  color: {legend: true},
+  marks: [
+    Plot.line(ms.filter(d => d.pp !== null), {x: "mld", y: "pp", stroke: "par", strokeWidth: 1}),
+    Plot.line(ms.filter(d => d.pp !== null && d.current), {x: "mld", y: "pp", stroke: "par", strokeWidth: 3}),
+    Plot.dot(ms.filter(d => d.current && d.mld === mld), {x: "mld", y: "pp", r: 5, fill: "black"})
+  ]
+})
+```
+
+What to look for:
+
+* **Bright water lowers efficiency.** High PAR raises the mixed-layer $E_k$, which
+  lowers $\phi_{max}$ towards 0.018. Going from 10 to 45 mol m⁻² d⁻¹ raises CAFE's
+  column by a factor of 1.7 to 2.1, against 2.1 to 2.5 for the PSM with fixed P–I
+  parameters.
+* **Production peaks at an intermediate mixed-layer depth.** When the mixed layer is
+  shallower than the euphotic zone, CAFE adjusts the mixed-layer $E_k$ with the light
+  at mid mixed layer. A very shallow layer is bright, so its cells get a high $E_k$
+  and a low $\phi_{max}$. Deepening it to 20 to 80 m darkens the layer, lowers $E_k$
+  and raises production by 10 to 30 % at 45 mol m⁻² d⁻¹, but only a few percent at
+  10 mol m⁻² d⁻¹. Once the MLD passes the euphotic depth the
+  adjustment is switched off and the column no longer changes.
+* **Cells below the mixed layer are efficient.** Below the MLD, $E_k$ falls towards
+  10 µmol m⁻² s⁻¹, $\phi_{max}$ rises towards 0.030 and $a_\phi$ grows. The kink in
+  the production profile at the MLD comes from this.
+
+The native `pp_models.models.cafe` stops at its euphotic depth (the
+0.1 mol m⁻² d⁻¹ isolume). Here, as for the other models on these pages, the column
+is integrated over the full 0 to 250 m grid, which adds a few percent.

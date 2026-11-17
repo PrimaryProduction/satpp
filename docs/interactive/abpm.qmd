@@ -1,0 +1,153 @@
+---
+title: "AbPM: the absorption-based production model"
+---
+
+AbPM (Lee et al. 1996, 2011; as described by Wu et al. 2024) has no P–I curve in
+time. It multiplies the light absorbed by phytoplankton over the whole day by a
+quantum yield that depends on the day's light dose at that depth:
+
+$$
+NPP = 12000\int_0^{Z_{eu}} \phi(z)\,E_{abs}(z)\,dz, \qquad
+E_{abs}(z) = \int_{400}^{700} a_{ph}(\lambda)\,E_{day}(z,\lambda)\,d\lambda ,
+$$
+
+$$
+\phi(z) = \phi_m\,\frac{K_\phi}{K_\phi + PAR_{day}(z)}\,e^{-\nu\,PAR_{day}(z)} ,
+$$
+
+with $\phi_m$ = 0.06 mol C (mol photons)⁻¹, $K_\phi$ = 10 mol m⁻² d⁻¹ and
+$\nu$ = 0.01 (mol m⁻² d⁻¹)⁻¹. The yield is the Kiefer & Mitchell (1983) form plus a
+photoinhibition term.
+
+The optics are as simple as the physiology. One absorption spectrum, $a_{ph}(443)$
+with the Lee et al. (1998) spectral shape, applies at all depths, so the water is
+uniform. $K_d(\lambda)$ comes from the IOPs with Lee et al. (2005) at the mean
+daylight sun angle. The light is downwelling irradiance, with no scalar-irradiance
+factor and no surface loss.
+
+```{ojs}
+//| echo: false
+grid = FileAttachment("data/grid.json").json()
+abpm = FileAttachment("data/abpm.json").json()
+```
+
+```{ojs}
+//| echo: false
+//| panel: input
+viewof loc = Inputs.select(grid.locations, {label: "Location", format: d => d.name})
+viewof chl = Inputs.select(grid.chl, {label: "Surface Chl (mg m⁻³)", value: 0.3})
+viewof par = Inputs.select(grid.par, {label: "Daily PAR (mol m⁻² d⁻¹)", value: 45})
+```
+
+```{ojs}
+//| echo: false
+key = (c, p) => `${loc.key}|${c}|${p}`
+run = abpm[key(chl, par)]
+prof = grid.depths.map((z, i) => ({z, P: run.pz[i], par: run.par[i], phi: run.phi[i]}))
+zmax = prof[d3.maxIndex(prof, d => d.P)].z
+md`**Column production: ${run.pp.toFixed(0)} mg C m⁻² d⁻¹.** Half of it is made above
+${run.z50.toFixed(0)} m, and production peaks at ${zmax.toFixed(0)} m.`
+```
+
+::: {.grid}
+
+::: {.g-col-12 .g-col-md-4}
+```{ojs}
+//| echo: false
+Plot.plot({
+  title: "Daily PAR at depth",
+  height: 380, width: 260,
+  x: {label: "PAR (mol m⁻² d⁻¹)", type: "log", grid: true},
+  y: {label: "Depth (m)", reverse: true, domain: [0, 200]},
+  marks: [Plot.line(prof.filter(d => d.par > 1e-3), {x: "par", y: "z", stroke: "goldenrod", strokeWidth: 2})]
+})
+```
+:::
+
+::: {.g-col-12 .g-col-md-4}
+```{ojs}
+//| echo: false
+Plot.plot({
+  title: "Quantum yield φ",
+  height: 380, width: 260,
+  x: {label: "φ (mol C mol photons⁻¹)", domain: [0, 0.06], grid: true},
+  y: {label: "Depth (m)", reverse: true, domain: [0, 200]},
+  marks: [Plot.line(prof, {x: "phi", y: "z", stroke: "teal", strokeWidth: 2})]
+})
+```
+:::
+
+::: {.g-col-12 .g-col-md-4}
+```{ojs}
+//| echo: false
+Plot.plot({
+  title: "Production",
+  height: 380, width: 260,
+  x: {label: "P (mg C m⁻³ d⁻¹)", grid: true},
+  y: {label: "Depth (m)", reverse: true, domain: [0, 200]},
+  marks: [
+    Plot.areaX(prof, {x: "P", y: "z", fill: "firebrick", fillOpacity: 0.2}),
+    Plot.line(prof, {x: "P", y: "z", stroke: "firebrick", strokeWidth: 2}),
+    Plot.ruleY([zmax], {stroke: "gray", strokeDasharray: "4,3"})
+  ]
+})
+```
+:::
+
+:::
+
+## The yield against the daily light dose
+
+The yield falls as the daily dose rises. The product $\phi \cdot PAR_{day}$, which is
+proportional to production per unit absorption, rises at first, peaks where the
+photoinhibition term takes over (about 27 mol m⁻² d⁻¹) and falls above it. The dots
+mark the depths of the current run, every 4 m.
+
+```{ojs}
+//| echo: false
+phi = E => 0.06 * 10 / (10 + E) * Math.exp(-0.01 * E)
+yc = d3.range(0.1, 80.01, 0.2).map(E => ({E, phi: phi(E), prod: phi(E) * E}))
+Plot.plot({
+  height: 320,
+  x: {label: "Daily PAR at depth (mol m⁻² d⁻¹)", grid: true},
+  y: {label: "φ · PAR_day (mol C m⁻² d⁻¹ per unit absorption)", grid: true},
+  marks: [
+    Plot.line(yc, {x: "E", y: "prod", stroke: "teal", strokeWidth: 2}),
+    Plot.dot(prof.filter(d => d.par > 0.05), {x: "par", y: d => phi(d.par) * d.par, r: 3, fill: "firebrick"})
+  ]
+})
+```
+
+## How the column responds to light and Chl
+
+```{ojs}
+//| echo: false
+sw = grid.chl.flatMap(c => grid.par.map(p => ({chl: `Chl ${c}`, par: p, pp: abpm[key(c, p)].pp, current: c === chl})))
+Plot.plot({
+  height: 340,
+  x: {label: "Daily PAR (mol m⁻² d⁻¹)", grid: true},
+  y: {label: "PP (mg C m⁻² d⁻¹)", type: "log", grid: true},
+  color: {legend: true},
+  marks: [
+    Plot.line(sw, {x: "par", y: "pp", stroke: "chl", strokeWidth: 1}),
+    Plot.line(sw.filter(d => d.current), {x: "par", y: "pp", stroke: "chl", strokeWidth: 3}),
+    Plot.dot(sw.filter(d => d.current && d.par === par), {x: "par", y: "pp", r: 5, fill: "black"})
+  ]
+})
+```
+
+What to look for:
+
+* **A subsurface maximum without a P–I curve.** In bright water production peaks
+  below the surface. Near the surface the daily dose is far above $K_\phi$, so the
+  yield is low and photoinhibition cuts it further. Deeper down the yield recovers
+  faster than the absorbed light falls.
+* **The column keeps rising with light, but slowly.** Six times more daily PAR
+  (10 to 60 mol m⁻² d⁻¹) gives about 3.3 times more production. The bright surface
+  layer gains little because it is already past the peak of $\phi \cdot PAR_{day}$,
+  and the gain comes from deeper water moving towards the peak.
+* **Absorption, not Chl, is the biomass.** AbPM sees phytoplankton only through
+  $a_{ph}(443)$. Chl enters here only because the IOPs were derived from it.
+* **The fixed $\phi_m$ is high.** At 0.06 it is twice CAFE's upper limit. That is
+  why AbPM is usually the highest of the three models (see the
+  [comparison](compare.qmd)).

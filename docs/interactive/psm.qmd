@@ -1,0 +1,184 @@
+---
+title: "PSM: the Platt–Sathyendranath model"
+---
+
+The PSM (Platt & Sathyendranath 1988; Kulk et al. 2020) computes production at
+every depth and time step from three things:
+
+1. **Biomass.** A Chl profile built from the surface Chl, a shifted Gaussian on a
+   background ($B_0$, peak height, width $\sigma$ and depth $z_m$). Here
+   $\sigma$ = 24 m, $z_m$ = 60 m and $\rho$ = 0.1, a weak deep maximum.
+2. **Light.** Clear-sky direct and diffuse spectra (Bird 1984) scaled to the daily
+   PAR, reflected at the surface (Fresnel) and attenuated layer by layer with
+   $K = (a + b_b)/\bar\mu_d$. The absorption follows the Chl profile, split into
+   pico-, nano- and microphytoplankton (Brewin et al. 2010), each with its own
+   specific absorption $a^*(\lambda)$.
+3. **Physiology.** The P–I curve without photoinhibition,
+
+$$
+P(z,t) = B(z)\,P^B_m\left[1 - \exp\left(-\frac{\alpha^B E^*(z,t)}{P^B_m}\right)\right],
+\qquad
+E^* = \int \frac{a^*(z,\lambda)}{\bar a^*(z)}\,E_0(z,t,\lambda)\,d\lambda ,
+$$
+
+where $E_0$ is the scalar irradiance. The spectral weighting makes blue-green light
+count more than red light. Daily production is the sum over the day.
+
+```{ojs}
+//| echo: false
+grid = FileAttachment("data/grid.json").json()
+psm = FileAttachment("data/psm.json").json()
+```
+
+```{ojs}
+//| echo: false
+//| panel: input
+viewof loc = Inputs.select(grid.locations, {label: "Location", format: d => d.name})
+viewof chl = Inputs.select(grid.chl, {label: "Surface Chl (mg m⁻³)", value: 0.3})
+viewof par = Inputs.select(grid.par, {label: "Daily PAR (mol m⁻² d⁻¹)", value: 45})
+viewof alpha = Inputs.radio(grid.alpha, {label: "αᴮ", value: 0.03})
+viewof pbm = Inputs.radio(grid.pbm, {label: "Pᴮₘ (mg C mg Chl⁻¹ h⁻¹)", value: 4})
+```
+
+```{ojs}
+//| echo: false
+key = (c, p, a, b) => `${loc.key}|${c}|${p}|${a}|${b}`
+run = psm[key(chl, par, alpha, pbm)]
+prof = grid.depths.map((z, i) => ({z, P: run.pz[i], par: run.par[i], chl: run.chl[i], sat: run.sat[i]}))
+ek = pbm / alpha
+md`**Column production: ${run.pp.toFixed(0)} mg C m⁻² d⁻¹.** Half of it is made above
+${run.z50.toFixed(0)} m. The saturation irradiance is Eₖ = Pᴮₘ/αᴮ =
+${ek.toFixed(0)} µmol m⁻² s⁻¹.`
+```
+
+::: {.grid}
+
+::: {.g-col-12 .g-col-md-4}
+```{ojs}
+//| echo: false
+Plot.plot({
+  title: "Chl profile",
+  height: 380, width: 260,
+  x: {label: "Chl (mg m⁻³)", grid: true},
+  y: {label: "Depth (m)", reverse: true},
+  marks: [Plot.line(prof, {x: "chl", y: "z", stroke: "seagreen", strokeWidth: 2})]
+})
+```
+:::
+
+::: {.g-col-12 .g-col-md-4}
+```{ojs}
+//| echo: false
+Plot.plot({
+  title: "Daily PAR at depth",
+  height: 380, width: 260,
+  x: {label: "PAR (mol m⁻² d⁻¹)", type: "log", grid: true},
+  y: {label: "Depth (m)", reverse: true},
+  marks: [Plot.line(prof.filter(d => d.par > 1e-3), {x: "par", y: "z", stroke: "goldenrod", strokeWidth: 2})]
+})
+```
+:::
+
+::: {.g-col-12 .g-col-md-4}
+```{ojs}
+//| echo: false
+Plot.plot({
+  title: "Production",
+  height: 380, width: 260,
+  x: {label: "P (mg C m⁻³ d⁻¹)", grid: true},
+  y: {label: "Depth (m)", reverse: true},
+  marks: [
+    Plot.areaX(prof, {x: "P", y: "z", fill: "steelblue", fillOpacity: 0.2}),
+    Plot.line(prof, {x: "P", y: "z", stroke: "steelblue", strokeWidth: 2}),
+    Plot.ruleY([run.z50], {stroke: "gray", strokeDasharray: "4,3"}),
+    Plot.text([run.z50], {y: d => d, x: 0, text: d => " z₅₀", textAnchor: "start", dy: -6, fill: "gray"})
+  ]
+})
+```
+:::
+
+:::
+
+## Where the cells are light-saturated
+
+The P–I curve is drawn below for the chosen $\alpha^B$ and $P^B_m$. The right panel
+shows how far up the curve the cells are at noon, $P/P_{max}$ at each depth. Near
+the surface the cells are saturated and production follows $P^B_m$ and the biomass.
+Deeper down they are light-limited and production follows $\alpha^B$ and the light.
+
+::: {.grid}
+
+::: {.g-col-12 .g-col-md-6}
+```{ojs}
+//| echo: false
+pi = d3.range(0, 1501, 10).flatMap(E => grid.alpha.map(a => ({E, a: `αᴮ = ${a}`, P: pbm * (1 - Math.exp(-a * E / pbm))})))
+Plot.plot({
+  title: `P–I curves for Pᴮₘ = ${pbm}`,
+  height: 320,
+  x: {label: "E (µmol m⁻² s⁻¹)", grid: true},
+  y: {label: "Pᴮ (mg C mg Chl⁻¹ h⁻¹)", grid: true},
+  color: {legend: true, domain: grid.alpha.map(a => `αᴮ = ${a}`)},
+  marks: [
+    Plot.line(pi, {x: "E", y: "P", stroke: "a", strokeWidth: 1}),
+    Plot.line(pi.filter(d => d.a === `αᴮ = ${alpha}`), {x: "E", y: "P", stroke: "a", strokeWidth: 3}),
+    Plot.ruleX([ek], {stroke: "gray", strokeDasharray: "4,3"}),
+    Plot.text([ek], {x: d => d, y: 0, text: d => " Eₖ", textAnchor: "start", dy: -8, fill: "gray"})
+  ]
+})
+```
+:::
+
+::: {.g-col-12 .g-col-md-6}
+```{ojs}
+//| echo: false
+Plot.plot({
+  title: "Noon saturation P/Pmax",
+  height: 320,
+  x: {label: "P / Pmax", domain: [0, 1], grid: true},
+  y: {label: "Depth (m)", reverse: true},
+  marks: [Plot.line(prof.filter(d => d.sat !== null), {x: "sat", y: "z", stroke: "purple", strokeWidth: 2})]
+})
+```
+:::
+
+:::
+
+## How the column responds to Chl and to the P–I parameters
+
+Each line is the column production against surface Chl for one pair of P–I
+parameters, at the chosen location and PAR. The thick line is the current choice.
+
+```{ojs}
+//| echo: false
+sweep = grid.alpha.flatMap(a => grid.pbm.flatMap(b => grid.chl.map(c => ({
+  chl: c, pp: psm[key(c, par, a, b)].pp, pair: `αᴮ ${a}, Pᴮₘ ${b}`, current: a === alpha && b === pbm
+}))))
+Plot.plot({
+  height: 360,
+  x: {label: "Surface Chl (mg m⁻³)", type: "log", grid: true},
+  y: {label: "PP (mg C m⁻² d⁻¹)", type: "log", grid: true},
+  color: {legend: true},
+  marks: [
+    Plot.line(sweep, {x: "chl", y: "pp", stroke: "pair", strokeWidth: 1, strokeOpacity: 0.5}),
+    Plot.line(sweep.filter(d => d.current), {x: "chl", y: "pp", stroke: "pair", strokeWidth: 3}),
+    Plot.dot(sweep.filter(d => d.current && d.chl === chl), {x: "chl", y: "pp", r: 5, fill: "black"})
+  ]
+})
+```
+
+Three things stand out when you move the controls.
+
+* **Production rises less than linearly with Chl.** Ten times more Chl gives about
+  four times more production (3.6 to 4.1 across the grid). The extra Chl shades the
+  water below it, and the cells' specific absorption falls as larger cells take over
+  (pigment packaging in the size-class model).
+* **$P^B_m$ matters in bright water and $\alpha^B$ in dim water.** At Chl 0.3 and
+  45 mol m⁻² d⁻¹, doubling $P^B_m$ raises the column by about 40 % and doubling
+  $\alpha^B$ by about 30 %. At 10 mol m⁻² d⁻¹ the order flips: $\alpha^B$ adds
+  about 60 % and $P^B_m$ only 15 %. The PSM therefore needs both parameters for each
+  province and season.
+* **The same daily PAR gives less production on a short day.** With Chl 0.3 and
+  45 mol m⁻² d⁻¹, the winter case makes 520 mg C m⁻² d⁻¹ against 710 to 800 at the
+  other locations. The light is packed into about 8.5 hours instead of 13 to 15, so
+  the cells spend more of the day saturated, and the low sun loses more light at
+  the surface.

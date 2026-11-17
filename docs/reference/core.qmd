@@ -1,0 +1,76 @@
+---
+title: "Package, configuration and units"
+---
+
+## `pp_models`
+
+
+```text
+Satellite primary production models.
+
+Subpackages
+-----------
+astronomy
+    Solar geometry and day length.
+light
+    Surface irradiance, its daily course and propagation with depth.
+optics
+    Water, CDOM and phytoplankton optics, Case-1 IOPs, attenuation, euphotic depth.
+chlorophyll
+    Vertical Chl profiles and phytoplankton size classes.
+physiology
+    P-I curves, quantum yield, photoacclimation and temperature dependence.
+models
+    One module per primary production model.
+diagnostics
+    Tools that run several models side by side.
+
+Modules
+-------
+hybrid
+    Mix-and-match of optics, light and physiology from PSM, CAFE, AbPM and WRM.
+config
+    Default wavelength and depth grids of the PSM.
+units
+    Unit conversions.
+```
+
+## `pp_models.config`
+
+
+```text
+Default grids of the PSM.
+
+Attributes
+----------
+phyto_wl : ndarray
+    Wavelengths of the phytoplankton absorption tables, 400-700 nm at 5 nm.
+wavelengths : ndarray
+    Default model wavelengths [nm] (same as `phyto_wl`).
+depths : ndarray
+    Default depths [m], 0-249.5 m at 0.5 m.
+yellow_substance : float
+    CDOM absorption at 440 nm as a fraction of aph(440).
+```
+
+## `pp_models.units`
+
+
+```text
+Unit conversion factors used across the package.
+
+Attributes
+----------
+UMOL_S_TO_MOL_D : float
+    umol m-2 s-1 sustained for a day to mol m-2 d-1.
+UMOL_S_TO_MOL_H : float
+    umol m-2 s-1 to mol m-2 h-1.
+EINST_H_TO_UMOL_S : float
+    Einst m-2 h-1 to umol m-2 s-1.
+MGC_H_PER_UMOLC_S : float
+    umol C m-3 s-1 to mg C m-3 h-1.
+MG_C_PER_MOL_C : float
+    mg of carbon per mol.
+W_TO_EINST_H : float
+    W m-2 of PAR to Einst m-2 h-1 (legacy PSM factor).
+```
