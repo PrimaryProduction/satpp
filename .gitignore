@@ -171,3 +171,6 @@ notebooks/.jupyter/
 # pixi environments
 .pixi
 *.egg-info
+
+# uv
+.venv/

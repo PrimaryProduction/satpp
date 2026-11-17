@@ -1,0 +1,41 @@
+"""
+Vertically Generalized Production Model (Behrenfeld & Falkowski 1997, L&O 42, 1-20), as in
+the OSU Ocean Productivity code. Depth-integrated; included because it is the parent of DRPP
+(drpp.py), Kameda & Ishizaka (2005) and many regional variants, and because its P^B_opt(SST)
+polynomial is the M1 option of DRPP.
+
+    NPP     = 0.66125 P^B_opt(SST) [E0 / (E0 + 4.1)] Zeu Chl DL
+    P^B_opt = 1.2956 + 2.749e-1 T + 6.17e-2 T^2 - 2.05e-2 T^3 + 2.462e-3 T^4
+              - 1.348e-4 T^5 + 3.4132e-6 T^6 - 3.27e-8 T^7   [mg C (mg Chl)-1 h-1]
+              (1.13 below -1 C, 4.00 above 28.5 C)
+    Zeu     : Morel & Berthon (1989) from the integrated Chl
+              Ctot = 38.0 Chl^0.425 (Chl < 1) or 40.2 Chl^0.507;  Zeu = 200 Ctot^-0.293,
+              or 568.2 Ctot^-0.746 when that first estimate is <= 102 m
+
+Behrenfeld & Falkowski (1997) also give a depth-resolved form in which P^B(z)/P^B_opt
+depends on relative light; DRPP (Sundararaman & Shanmugam 2023) is a refit of exactly that
+idea, so the depth-resolved version is provided there.
+Units: PAR (E0) mol photons m-2 d-1, Chl mg m-3, DL h. Returns mg C m-2 d-1.
+"""
+import numpy as np
+
+from ..astronomy.solar import daylength_hours
+from ..optics.euphotic import zeu_morel_berthon1989
+
+POLY = (1.2956, 2.749e-1, 6.17e-2, -2.05e-2, 2.462e-3, -1.348e-4, 3.4132e-6, -3.27e-8)
+
+
+def pbopt(sst):
+    t = np.asarray(sst, float)
+    p = sum(c * t ** k for k, c in enumerate(POLY))
+    return np.where(t < -1, 1.13, np.where(t > 28.5, 4.0, p))
+
+
+def vgpm(PAR, chl, sst, lat, yd, full_output=False):
+    DL = daylength_hours(lat, yd)
+    pb = float(pbopt(sst))
+    zeu = float(zeu_morel_berthon1989(chl))
+    npp = 0.66125 * pb * PAR / (PAR + 4.1) * zeu * chl * DL
+    if not full_output:
+        return float(npp)
+    return dict(NPP=float(npp), pbopt=pb, zeu=zeu, DL=DL, light_factor=0.66125 * PAR / (PAR + 4.1))

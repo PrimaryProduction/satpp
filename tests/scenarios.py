@@ -1,0 +1,55 @@
+"""Model runs used by the regression test: every model in the three standard scenarios."""
+import datetime as dt
+
+import numpy as np
+
+from pp_models.astronomy.solar import daylength_hours
+from pp_models.chlorophyll.profiles import sinusodal_profile
+from pp_models.models import (abpm, arrigo08, arteaga16, asaoka20, belanger13, cafe, cbpm, cbpm05,
+                              drpp, goci_abpm, hirata09, hirawake, kameda05, kiefer_mitchell,
+                              kosc_vgpm, marra03, morel91, ondrusek01, psm, son05, uitz10, vgpm,
+                              wrm, zoffoli18)
+from pp_models.optics.attenuation import kd490_morel_maritorena2001
+from pp_models.optics.case1 import giop_inputs
+
+# name, lat, yearday, daily PAR (mol m-2 d-1), Chl (mg m-3), SST (C), MLD (m), nitrate (uM)
+SCENARIOS = [("gyre_summer", 25, 180, 45.0, 0.07, 26.0, 30.0, 0.05),
+             ("subpolar_bloom", 50, 150, 40.0, 1.5, 11.0, 20.0, 8.0),
+             ("subpolar_winter", 50, 20, 6.0, 0.4, 9.0, 250.0, 12.0)]
+
+
+def run_all(lat, yd, par, chl, sst, mld, no3):
+    iop = giop_inputs(chl)
+    kd = float(kd490_morel_maritorena2001(chl))
+    DL = daylength_hours(lat, yd)
+    dtm = dt.datetime(2020, 1, 1, 12) + dt.timedelta(days=int(yd) - 1)
+    hours = goci_abpm.GOCI_HOURS
+    pt = goci_abpm.diurnal_par(par, lat, yd, hours)
+    out = {
+        "psm": psm.daily(sinusodal_profile(chl), dtm, lat, par, 0.03, 4.0, alpha_units="umol")["pp"],
+        "cafe": cafe.cafe(par, chl, mld, lat, yd, **iop, sst=sst),
+        "abpm": abpm.abpm(par, **iop, lat=lat, yd=yd, sst=sst),
+        "wrm": wrm.wrm(par, iop["aph_443"], kd, lat, yd),
+        "cbpm2": cbpm.cbpm2(chl, iop["bbp_443"], par, kd, mld, 0.0, DL),
+        "cbpm05": cbpm05.cbpm05(chl, iop["bbp_443"], par, kd, mld, lat, yd),
+        "morel91": morel91.morel91(par, chl, lat, yd, sst),
+        "arrigo08": arrigo08.arrigo08(par, chl, lat, yd, sst, mld),
+        "marra03": marra03.marra03(par, chl, sst),
+        "vgpm": vgpm.vgpm(par, chl, sst, lat, yd),
+        "drpp": drpp.drpp(par, chl, sst, lat, yd),
+        "kiefer_mitchell": kiefer_mitchell.kiefer_mitchell(par, chl, kd490=kd, full_output=True)["GPP"],
+        "uitz10": uitz10.uitz10(par, chl, lat, yd, mld, sst),
+        "belanger13": belanger13.belanger13(par, chl, lat, yd, sst=sst),
+        "hirawake": hirawake.hirawake(par, iop["aph_443"], lat, yd, kd490=kd),
+        "zoffoli18": zoffoli18.zoffoli18(par, **iop, lat=lat, yd=yd, sst=sst),
+        "arteaga16": arteaga16.arteaga16(par, chl, sst, no3, mld, kd, lat, yd),
+        "hirata09": hirata09.hirata09(iop["aph_443"]),
+        "kameda05": kameda05.kameda05(par, chl, sst, lat, yd),
+        "ondrusek01": ondrusek01.ondrusek01(par, chl, lat, yd, sst=sst),
+        "goci_abpm": goci_abpm.goci_abpm(pt, iop["aph_443"], iop["adg_443"], iop["bbp_443"], iop["bbp_s"],
+                                         lat, yd, sst=sst),
+        "son05": son05.son05(par, chl, "MYS", 5, lat, yd, sd=6.0),
+        "asaoka20": asaoka20.asaoka20(par, chl, 0.24),
+        "ysvgpm": kosc_vgpm.kosc_vgpm(par, chl, sst, lat, yd, sd=6.0),
+    }
+    return {k: float(np.asarray(v)) for k, v in out.items()}
