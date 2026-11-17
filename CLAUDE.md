@@ -1,0 +1,56 @@
+# pp_models: guidelines for code changes
+
+## Package layout
+
+- `src/pp_models/` is a uv-managed src-layout package.
+- Relationships that are shared between models, or that are general rather than
+  developed for one model, live in the subpackages `astronomy`, `light`, `optics`,
+  `chlorophyll` and `physiology`.
+- Each primary production model is one module in `pp_models/models/`, and it imports
+  the shared relationships rather than copying them.
+- `pp_models/hybrid.py` combines the PSM, CAFE, AbPM and WRM components.
+- `pp_models/diagnostics/` holds analysis helpers.
+- Notebooks import from `pp_models`. They never manipulate `sys.path`.
+
+## Docstrings
+
+Every package (`__init__.py`), module, class and function, including private
+helpers, must have a docstring that follows the
+[numpydoc convention](https://numpydoc.readthedocs.io/en/latest/format.html):
+
+- A one-line summary ending with a period, followed by a blank line and an extended
+  description when one is needed.
+- `Parameters`, `Returns` (or `Yields`), and where relevant `Raises`, `See Also`,
+  `Notes` and `References` sections.
+- Give units in brackets after the description, e.g. `Daily PAR [mol photons m-2 d-1].`
+- Cite the paper and the equation or table numbers that a function implements.
+- Module docstrings of models state the model equations, the source papers, and any
+  departure from the published description.
+
+## Code style
+
+The code follows NumPy's guidelines (PEP 8 and numpydoc), enforced with ruff
+(see `[tool.ruff]` in `pyproject.toml`):
+
+- Line length is 88 characters.
+- The selected rules are pycodestyle (`E`, `W`), pyflakes (`F`), isort (`I`) and
+  pydocstyle with the numpy convention (`D`).
+- pep8-naming is not enforced. Physical symbols from the literature (`PAR`, `Ek`,
+  `Kd`, `DL`) keep their names.
+- Break long lines inside brackets with visual (aligned) indentation, and break
+  before binary operators.
+- Long numeric tables are wrapped at 88 columns. Do not reformat whole files with
+  `ruff format`, because it puts each table entry on its own line.
+- Use `# noqa: <code>` only when a name comes from a paper and changing it would
+  change the public API (e.g. `I` in `asaoka20`).
+
+## Before committing
+
+```sh
+uv run ruff check src tests
+uv run pytest
+```
+
+The regression test compares every model against `tests/reference_npp.json`. Only
+regenerate the reference (`tests/make_reference.py`) when a change in the numbers is
+intended, and say so in the commit message.

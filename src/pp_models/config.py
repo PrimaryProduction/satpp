@@ -1,15 +1,27 @@
+"""Default grids of the PSM.
+
+Attributes
+----------
+phyto_wl : ndarray
+    Wavelengths of the phytoplankton absorption tables, 400-700 nm at 5 nm.
+wavelengths : ndarray
+    Default model wavelengths [nm] (same as `phyto_wl`).
+depths : ndarray
+    Default depths [m], 0-249.5 m at 0.5 m.
+yellow_substance : float
+    CDOM absorption at 440 nm as a fraction of aph(440).
+"""
 
 
 import numpy as np
-import pandas as pd
 
 #from scatter import calc_aw, calc_ay, calc_bbr, calc_bw
 
-phyto_wl = np.array([400, 405, 410, 415, 420, 425, 430, 435, 440, 445, 450, 455, 
+phyto_wl = np.array([400, 405, 410, 415, 420, 425, 430, 435, 440, 445, 450, 455,
                      460, 465, 470, 475, 480, 485, 490, 495, 500, 505, 510, 515,
                      520, 525, 530, 535, 540, 545, 550, 555, 560, 565, 570, 575,
-                     580, 585, 590, 595, 600, 605, 610, 615, 620, 625, 630, 635, 
-                     640, 645, 650, 655, 660, 665, 670, 675, 680, 685, 690, 695, 
+                     580, 585, 590, 595, 600, 605, 610, 615, 620, 625, 630, 635,
+                     640, 645, 650, 655, 660, 665, 670, 675, 680, 685, 690, 695,
                      700])
 depths = np.arange(0,250,0.5)
 yellow_substance = 0.3

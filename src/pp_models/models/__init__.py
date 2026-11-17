@@ -1,15 +1,42 @@
 """Primary production models, one module per model.
 
-Chl x P-I curve:         psm (Platt & Sathyendranath 1988; Kulk et al. 2020), vgpm, kameda05,
-                         drpp, son05, kosc_vgpm (YSVGPM), asaoka20
-Chl x absorbed light:    morel91, uitz10, belanger13
-Absorption x yield:      kiefer_mitchell, marra03, ondrusek01, abpm, zoffoli18, cafe, wrm,
-                         hirawake, hirata09, goci_abpm
-Carbon x growth:         arrigo08, cbpm05, cbpm (CbPM2), arteaga16
+Chl x P-I curve
+    psm (Platt & Sathyendranath 1988; Kulk et al. 2020), vgpm, kameda05, drpp,
+    son05, kosc_vgpm (YSVGPM), asaoka20.
+Chl x absorbed light
+    morel91, uitz10, belanger13.
+Absorption x quantum yield
+    kiefer_mitchell, marra03, ondrusek01, abpm, zoffoli18, cafe, wrm, hirawake,
+    hirata09, goci_abpm.
+Carbon x growth rate
+    arrigo08, cbpm05, cbpm (CbPM2), arteaga16.
 
-Geostationary (GOCI): goci_abpm, asaoka20, son05, kosc_vgpm.
-Relationships shared between models live in the other subpackages of pp_models.
+The geostationary (GOCI) models are goci_abpm, asaoka20, son05 and kosc_vgpm.
+Relationships shared between models live in the other subpackages.
 """
-from . import (abpm, arrigo08, arteaga16, asaoka20, belanger13, cafe, cbpm, cbpm05,  # noqa: F401
-               drpp, goci_abpm, hirata09, hirawake, kameda05, kiefer_mitchell, kosc_vgpm,
-               marra03, morel91, ondrusek01, psm, son05, uitz10, vgpm, wrm, zoffoli18)
+from . import (  # noqa: F401
+               abpm,
+               arrigo08,
+               arteaga16,
+               asaoka20,
+               belanger13,
+               cafe,
+               cbpm,
+               cbpm05,
+               drpp,
+               goci_abpm,
+               hirata09,
+               hirawake,
+               kameda05,
+               kiefer_mitchell,
+               kosc_vgpm,
+               marra03,
+               morel91,
+               ondrusek01,
+               psm,
+               son05,
+               uitz10,
+               vgpm,
+               wrm,
+               zoffoli18,
+)

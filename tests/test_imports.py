@@ -1,9 +1,10 @@
-"""All subpackages import, and models use the shared relationships rather than copies."""
+"""All subpackages import, and models use the shared relationships, not copies."""
 import importlib
 
 import numpy as np
 
-SUBPACKAGES = ["astronomy", "light", "optics", "chlorophyll", "physiology", "models", "diagnostics", "hybrid"]
+SUBPACKAGES = ["astronomy", "light", "optics", "chlorophyll", "physiology", "models",
+               "diagnostics", "hybrid"]
 
 
 def test_subpackages_import():
@@ -12,8 +13,8 @@ def test_subpackages_import():
 
 
 def test_shared_relationships_are_shared():
-    from pp_models.models import abpm, arrigo08, belanger13, cafe, cbpm, goci_abpm
     from pp_models.astronomy import solar
+    from pp_models.models import abpm, arrigo08, belanger13, cafe, cbpm, goci_abpm
     from pp_models.optics import attenuation
     from pp_models.physiology import photoacclimation
     assert cafe.kd_lee2005 is attenuation.kd_lee2005

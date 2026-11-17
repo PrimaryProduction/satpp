@@ -1,5 +1,8 @@
-"""Clear-sky spectral direct and diffuse irradiance at the sea surface (Bird 1984 / Gregg &
-Carder 1990 model, as in the PSM code)."""
+"""Clear-sky spectral direct and diffuse irradiance at the sea surface.
+
+The Bird (1984) model with the Gregg & Carder (1990) adaptation, as in the PSM
+code. Coefficients are tabulated on 24 bands and interpolated to the model grid.
+"""
 
 import numpy as np
 from scipy.interpolate import interp1d
@@ -7,7 +10,20 @@ from scipy.spatial import KDTree
 
 from .. import config
 
+
 def interpolate_lut(wavelengths):
+    """Diffuse-light correction factors interpolated to the model wavelengths.
+
+    Parameters
+    ----------
+    wavelengths : array_like
+        Wavelengths [nm] within 400-710 nm.
+
+    Returns
+    -------
+    ndarray, shape (nl, 7)
+        Correction factors for the zenith angles in ``Irradiance.cd``.
+    """
     c = np.asarray(
         [
             [1.11, 1.13, 1.18, 1.24, 1.46, 1.70, 2.61],
@@ -22,6 +38,20 @@ def interpolate_lut(wavelengths):
     return intr(wavelengths)
 
 def coefficients(wavelengths=None):
+    """Atmospheric coefficients on the model wavelengths.
+
+    Parameters
+    ----------
+    wavelengths : array_like, optional
+        Wavelengths [nm]. Default ``config.wavelengths``.
+
+    Returns
+    -------
+    dict
+        Ozone (``ao``) and water vapour (``av``) absorption coefficients, band weights,
+        the extraterrestrial irradiance ``extspir`` [W m-2 um-1], the ``wavelengths``
+        and the diffuse correction table ``correction_lut``.
+    """
     wavelengths = config.wavelengths if wavelengths is None else wavelengths
     # wavelengths at which to calculate transmittance)
     wls = np.asarray(
@@ -61,6 +91,26 @@ cfdict = coefficients()
 
 
 class Irradiance:
+    """Clear-sky surface irradiance for given solar zenith angles.
+
+    Parameters
+    ----------
+    zenith_deg : float or ndarray
+        Solar zenith angle [degrees].
+    wavelengths : ndarray, optional
+        Wavelengths [nm]. Default ``config.wavelengths``.
+
+    Attributes
+    ----------
+    airmass : float or ndarray
+        Relative air mass; computed from the zenith angle unless set.
+    air_albedo : ndarray
+        Spherical albedo of the sky, computed once at air mass 1.9.
+    direct_irradiance, diffuse_irradiance : ndarray
+        Spectra at the surface [W m-2 um-1].
+    irradiance : dict
+        Both spectra, keyed ``direct`` and ``diffuse``.
+    """
 
     alpha1 = 1.0274
     beta1  = 0.1324
@@ -69,8 +119,17 @@ class Irradiance:
     cd = np.asarray([0., 37., 48.19, 60., 70., 75., 80.])
     _airmass = None
     _air_albedo = None
-    
+
     def __init__(self, zenith_deg, wavelengths=None):
+        """Set the geometry and coefficients and fix the sky albedo.
+
+        Parameters
+        ----------
+        zenith_deg : float or ndarray
+            Solar zenith angle [degrees].
+        wavelengths : ndarray, optional
+            Wavelengths [nm]. Default ``config.wavelengths``.
+        """
         self.zenith_deg = zenith_deg #np.minimum(zenith_deg, 79.5)
         self.zenith_rad = np.deg2rad(self.zenith_deg)
         if wavelengths is None:
@@ -87,22 +146,25 @@ class Irradiance:
 
     @property
     def airmass(self):
+        """Relative air mass (Kasten 1966), at least 1."""
         if self._airmass is not None :
             return self._airmass
-        airmass = 1.0 / (np.cos(self.zenith_rad) + 
+        airmass = 1.0 / (np.cos(self.zenith_rad) +
                               0.15 * (93.885 - self.zenith_deg) ** (-1.253))
         if hasattr(airmass, "ndim"):
             airmass = np.maximum(airmass, 1)
         else:
-            if airmass < 1: airmass = 1
+            if airmass < 1:
+                airmass = 1
         return airmass
     @airmass.setter
     def airmass(self, value):
         self._airmass = value
-    
+
 
     @property
     def rayleigh_transmittance(self):
+        """Transmittance after Rayleigh scattering."""
         if hasattr(self.airmass, "ndim"):
             airmass = self.airmass[...,None]
         else:
@@ -110,21 +172,20 @@ class Irradiance:
         return np.exp(-airmass / (self.wld**4 * (115.6406 - 1.335 / self.wld**2)))
     @property
     def tr(self):
+        """Alias of `rayleigh_transmittance`."""
         return self.rayleigh_transmittance
 
     @property
     def aerosol_transmittance(self):
+        """Transmittance after aerosol scattering and absorption."""
         wld = self.wld
-        if hasattr(self.tr, "ndim"):
-            tr = self.tr[...,None]
-        else:
-            tr = self.tr
         if hasattr(self.airmass, "ndim"):
             airmass = self.airmass[...,None]
         else:
             airmass = self.airmass
         # AEROSOL SCATTERING AND ABSORBTION
-        # Bird (1984): alpha1/beta1 below 0.5 um, alpha2/beta2 from 0.5 um. The split used to be
+        # Bird (1984): alpha1/beta1 below 0.5 um, alpha2/beta2 from 0.5 um. The split
+        # used to be
         # at array index 10, which is 500 nm only on the 24-band coefficient grid.
         lo = wld < 0.5
         ta = np.zeros_like(self.tr)
@@ -133,11 +194,13 @@ class Irradiance:
         return ta
     @property
     def ta(self):
+        """Alias of `aerosol_transmittance`."""
         return self.aerosol_transmittance
 
     @property
     def water_vapour_transmittance(self):
         # WATER VAPOUR ABSORPTION
+        """Transmittance after water vapour absorption."""
         w = 2.
         # av = water vapour absorption coefficient
         av = self.cfdict["av"]
@@ -145,15 +208,16 @@ class Irradiance:
             airmass = self.airmass[...,None]
         else:
             airmass = self.airmass
-        return np.exp(-0.3285 * av * (w + (1.42 - w) * 0.5) * 
+        return np.exp(-0.3285 * av * (w + (1.42 - w) * 0.5) *
                          airmass / (1. + 20.07 * av * airmass) ** 0.45)
     @property
     def tw(self):
+        """Alias of `water_vapour_transmittance`."""
         return self.water_vapour_transmittance
 
     @property
     def ozone_transmittance(self):
-        airmass = self.airmass
+        """Transmittance after ozone absorption."""
         ao  = self.cfdict["ao"]
         em0 = 35. / ((1224. * (np.cos(self.zenith_rad)) ** 2. + 1.) ** 0.5)
         if hasattr(em0, "ndim"):
@@ -161,25 +225,32 @@ class Irradiance:
         # old model values
         # self.to = exp(-ao * 0.344 * em0)
         # self.tu = exp(-1.41 * 0.15 * airmass / (1. + 118.3 * 0.15 * airmass) ** 0.45)
-        # to be corrected to these values once I have tested equivalency with current codebase
+        # to be corrected to these values once I have tested equivalency with current
+        # codebase
         return np.exp(-ao * 0.344 * em0)
     @property
     def to(self):
+        """Alias of `ozone_transmittance`."""
         return self.ozone_transmittance
     @property
     def tu(self):
-        return np.exp(-1.41 * 0.3 * self.airmass / (1. + 118.3 * 0.3 * self.airmass) ** 0.45)
+        """Transmittance after absorption by uniformly mixed gases."""
+        return np.exp(-1.41 * 0.3 * self.airmass
+                      / (1. + 118.3 * 0.3 * self.airmass) ** 0.45)
 
     @property
     def air_albedo(self):
+        """Spherical albedo of the sky."""
         if self._air_albedo is not None :
             return self._air_albedo
-        ro_S = self.to * self.tw * (self.ta * (1. - self.tr) * 0.5 + self.tr * (1 - self.ta) * 0.22 * 0.928)
-        ro_S = (ro_S * (1-self.cfdict["ozone_weights"]) + 
+        ro_S = self.to * self.tw * (self.ta * (1. - self.tr) * 0.5
+                                    + self.tr * (1 - self.ta) * 0.22 * 0.928)
+        ro_S = (ro_S * (1-self.cfdict["ozone_weights"]) +
                 ro_S * self.tu * self.cfdict["ozone_weights"])
         return ro_S
     @property
     def ro_S(self):
+        """Alias of `air_albedo`."""
         return self.air_albedo
     @air_albedo.setter
     def air_albedo(self, value):
@@ -188,16 +259,19 @@ class Irradiance:
 
     @property
     def direct_irradiance(self):
+        """Direct spectral irradiance at the surface [W m-2 um-1]."""
         dir_Ir = self.cfdict["extspir"] * self.tr * self.ta * self.tw * self.to
-        dir_Ir = (dir_Ir * (1-self.cfdict["ozone_weights"]) + 
+        dir_Ir = (dir_Ir * (1-self.cfdict["ozone_weights"]) +
                   dir_Ir * self.tu[...,None] * self.cfdict["ozone_weights"])
         return dir_Ir
     @property
     def dir_Ir(self):
+        """Alias of `direct_irradiance`."""
         return self.direct_irradiance
 
     @property
     def diffuse_irradiance(self):
+        """Diffuse spectral irradiance at the surface [W m-2 um-1]."""
         tree = KDTree(self.cd[:,None])
         zenith_deg = np.atleast_1d(self.zenith_deg)
         dist,ij = tree.query(zenith_deg.flatten()[:,None],2)
@@ -205,7 +279,9 @@ class Irradiance:
         #ij = ij.reshape(zenith_deg.shape)
         corr1 = self.cfdict["correction_lut"][:,ij[:,0].reshape(zenith_deg.shape)]
         corr2 = self.cfdict["correction_lut"][:,ij[:,1].reshape(zenith_deg.shape)]
-        c2 = corr1*frac[:,0].reshape(zenith_deg.shape) + corr2*frac[:,1].reshape(zenith_deg.shape)
+        c2 = corr1*frac[:,
+                        0].reshape(zenith_deg.shape) + corr2*frac[:,
+                                                                  1].reshape(zenith_deg.shape)
         c2=c2.T
 
         extspir = self.cfdict["extspir"]
@@ -213,23 +289,40 @@ class Irradiance:
         xx = extspir * zenith_cos * self.to * self.tw
         r = xx * self.ta * (1. - self.tr) * 0.5
         a = xx * self.tr * (1. - self.ta) * 0.928 * 0.82
-        r = (r * (1-self.cfdict["dif_weights"]) + 
+        r = (r * (1-self.cfdict["dif_weights"]) +
              r * self.tu[...,None] * self.cfdict["dif_weights"])
-        a = (a * (1-self.cfdict["dif_weights"]) + 
+        a = (a * (1-self.cfdict["dif_weights"]) +
              a * self.tu[...,None] * self.cfdict["dif_weights"])
-        g = (self.dir_Ir*zenith_cos + (r + a) * c2) * self.ro_S*0.05 / (1. - 0.05*self.ro_S)
+        g = ((self.dir_Ir*zenith_cos + (r + a) * c2) * self.ro_S*0.05
+             / (1. - 0.05*self.ro_S))
         return np.squeeze((r + a) * c2 + g)
     @property
     def dif_Ir(self):
+        """Alias of `diffuse_irradiance`."""
         return self.diffuse_irradiance
 
     @property
     def irradiance(self):
+        """Direct and diffuse spectra, keyed ``direct`` and ``diffuse``."""
         return {'direct':  self.direct_irradiance,
 
                 'diffuse': self.diffuse_irradiance}
 
 def all(zenith_deg, wavelengths=None):
+    """Clear-sky direct and diffuse irradiance for a zenith angle.
+
+    Parameters
+    ----------
+    zenith_deg : float or ndarray
+        Solar zenith angle [degrees].
+    wavelengths : ndarray, optional
+        Wavelengths [nm]. Default ``config.wavelengths``.
+
+    Returns
+    -------
+    dict
+        ``direct`` and ``diffuse`` spectra [W m-2 um-1].
+    """
     ir = Irradiance(zenith_deg, wavelengths=wavelengths)
     return ir.irradiance
 

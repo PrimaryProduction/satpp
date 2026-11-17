@@ -1,12 +1,17 @@
-"""
-Phytoplankton size-class Chl profiles of Uitz, Claustre, Morel & Hooker (2006, JGR 111, C08005).
+"""Size-class Chl profiles of Uitz et al. (2006).
 
-Stratified water: trophic class S1-S9 from surface Chl, then for each class (micro, nano,
-pico) a dimensionless profile on zeta = z/Zeu,
-    c_i(zeta) = Cb - s zeta + Cmax exp(-((zeta - zeta_max)/dzeta)^2)            (Eq. 7)
-scaled by <Chl>_Zeu / Zeu, with <Chl>_Zeu = 36.1 Chl^0.357 (Chl <= 1) or 37.7 Chl^0.615
-[mg m-2] (Table 4). Mixed water (Zeu < MLD): each class keeps its surface share (Table 6),
-uniform with depth. Zeu from <Chl>_Zeu with Morel & Maritorena (2001).
+In stratified water the trophic class S1-S9 is set by surface Chl, and each size
+class (micro, nano, pico) has a dimensionless profile on ``zeta = z / Zeu``,
+``c(zeta) = Cb - s zeta + Cmax exp(-((zeta - zeta_max) / dzeta)^2)`` (Eq. 7),
+scaled by the euphotic-layer Chl content ``<Chl>_Zeu / Zeu``. In mixed water
+(Zeu < MLD) each class keeps its surface share (Table 6), uniform with depth. Zeu
+follows Morel & Maritorena (2001).
+
+References
+----------
+Uitz, J., Claustre, H., Morel, A. & Hooker, S. B. (2006). Vertical distribution
+of phytoplankton communities in open ocean: An assessment based on surface
+chlorophyll. Journal of Geophysical Research, 111, C08005.
 """
 import numpy as np
 
@@ -41,11 +46,42 @@ M_FRACTIONS = [(18.0, 50.7, 31.2), (24.1, 49.8, 26.2), (28.1, 57.2, 14.7),
 
 
 def chl_zeu_stratified(chl):
+    """Chl content of the euphotic layer in stratified water (Uitz et al. 2006).
+
+    Parameters
+    ----------
+    chl : float
+        Surface Chl [mg m-3].
+
+    Returns
+    -------
+    float
+        ``<Chl>_Zeu`` [mg m-2].
+    """
     return 36.1 * chl ** 0.357 if chl <= 1 else 37.7 * chl ** 0.615
 
 
 def class_profiles(chl, mld, z):
-    """Chl(z) per class [mg m-3] and the regime ('stratified'/'mixed') and Zeu [m]."""
+    """Chl profiles of the three size classes.
+
+    Parameters
+    ----------
+    chl : float
+        Surface Chl [mg m-3].
+    mld : float
+        Mixed-layer depth [m].
+    z : ndarray
+        Depths [m].
+
+    Returns
+    -------
+    profiles : dict
+        Chl [mg m-3] at `z` keyed by class ('micro', 'nano', 'pico').
+    regime : {'stratified', 'mixed'}
+        Water type.
+    zeu : float
+        Euphotic depth [m].
+    """
     ctot = chl_zeu_stratified(chl)
     zeu = zeu_morel_maritorena2001(ctot)
     if zeu < mld:                                                   # mixed water
@@ -60,5 +96,6 @@ def class_profiles(chl, mld, z):
     prof = {}
     for c in CLASSES:
         cb, s, cmax, zm, dz = PROFILE[c][k]
-        prof[c] = np.maximum(cb - s * zeta + cmax * np.exp(-((zeta - zm) / dz) ** 2), 0) * scale
+        prof[c] = np.maximum(cb - s * zeta + cmax * np.exp(-((zeta - zm) / dz) ** 2),
+                             0) * scale
     return prof, "stratified", zeu

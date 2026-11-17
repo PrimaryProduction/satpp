@@ -47,5 +47,17 @@ testpaths = ["tests"]
 pythonpath = ["tests"]
 
 [tool.ruff]
-line-length = 110
+line-length = 88
 src = ["src", "tests"]
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, isort and numpydoc docstrings (NumPy's own conventions).
+# pep8-naming is not enforced: physical symbols such as PAR, Ek and Kd keep their
+# names from the literature.
+select = ["E", "W", "F", "I", "D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]

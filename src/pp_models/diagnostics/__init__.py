@@ -1,5 +1,8 @@
-"""Tools that run several models side by side (used by the comparison notebooks).
+"""Tools that run several models side by side.
 
-light_fields  the noon underwater light field of each model
+Modules
+-------
+light_fields
+    The noon underwater light field of each model.
 """
 from . import light_fields  # noqa: F401

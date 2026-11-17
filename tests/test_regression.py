@@ -1,7 +1,7 @@
-"""Every model reproduces the reference values (mg C m-2 d-1) stored in reference_npp.json.
+"""Every model reproduces the reference NPP (mg C m-2 d-1) in reference_npp.json.
 
-The reference was computed before the reorganisation into subpackages; regenerate it with
-`python tests/make_reference.py` only after a deliberate change to a model.
+The reference was computed before the reorganisation into subpackages; regenerate it
+with `python tests/make_reference.py` only after a deliberate change to a model.
 """
 import json
 from pathlib import Path
@@ -21,4 +21,5 @@ def test_models_match_reference(scenario):
     ref = REFERENCE[name]
     assert set(got) == set(ref)
     for model, value in got.items():
-        np.testing.assert_allclose(value, ref[model], rtol=1e-10, equal_nan=True, err_msg=model)
+        np.testing.assert_allclose(value, ref[model], rtol=1e-10, equal_nan=True,
+                                   err_msg=model)

@@ -1,4 +1,5 @@
-"""
+"""CbPM2 carbon-based production model (Westberry et al. 2008).
+
 CbPM2: spectrally and depth-resolved Carbon-based Productivity Model
 (Westberry, Behrenfeld, Siegel & Boss 2008, GBC 22, GB2024, doi:10.1029/2007GB003078).
 
@@ -25,11 +26,17 @@ Differences from the C code (all only where the C code misbehaves):
 """
 import numpy as np
 
-from ..optics.attenuation import (MM01_E, MM01_KW, MM01_X, austin_petzold_1986,  # noqa: F401
-                                  kd490_morel_maritorena2001)
+from ..optics.attenuation import (  # noqa: F401
+    MM01_E,
+    MM01_KW,
+    MM01_X,
+    austin_petzold_1986,
+    kd490_morel_maritorena2001,
+)
 
 LAMBDA = np.array([400, 412, 443, 490, 510, 555, 625, 670, 700], dtype=float)
-PAR_FRACTION = np.array([0.0029, 0.0032, 0.0035, 0.0037, 0.0037, 0.0036, 0.0032, 0.0030, 0.0024])
+PAR_FRACTION = np.array([0.0029, 0.0032, 0.0035, 0.0037, 0.0037, 0.0036, 0.0032, 0.0030,
+                         0.0024])
 # Morel & Maritorena (2001) Kd = Kw + X Chl^e coefficients at the nine bands
 X, E, KW = MM01_X, MM01_E, MM01_KW
 
@@ -42,19 +49,52 @@ PURE_WATER_ZEU_INDEX = 186
 
 
 def _trapz_lambda(E):
+    """Trapezoidal integral over the nine CbPM bands.
+
+    Parameters
+    ----------
+    E : ndarray
+        Values at ``LAMBDA`` along the first axis.
+
+    Returns
+    -------
+    float or ndarray
+        Integral over wavelength.
+    """
     return np.sum(np.diff(LAMBDA) * (E[1:] + E[:-1]) / 2, axis=0)
 
 
 def cbpm2(chl, bbp, irr, k490, mld, zno3, daylength, full_output=False, sentinel=False):
-    """Daily NPP [mg C m-2 d-1].
+    """Daily NPP from the carbon-based model CbPM2 (Westberry et al. 2008).
 
-    chl        surface Chl [mg m-3]
-    bbp        particulate backscatter [m-1] (443 nm in the OSU products)
-    irr        daily PAR [mol photons m-2 d-1]
-    k490       Kd(490) [m-1]
-    mld        mixed layer depth [m]
-    zno3       nitracline depth [m]
-    daylength  day length [h]
+    Parameters
+    ----------
+    chl : float
+        Surface Chl [mg m-3].
+    bbp : float
+        Particulate backscatter [m-1] (443 nm in the OSU products).
+    irr : float
+        Daily PAR [mol photons m-2 d-1].
+    k490 : float
+        Kd(490) [m-1].
+    mld : float
+        Mixed-layer depth [m].
+    zno3 : float
+        Nitracline depth [m].
+    daylength : float
+        Day length [h].
+    full_output : bool, optional
+        Return a dict of intermediate fields instead of NPP.
+    sentinel : bool, optional
+        Return -9999 instead of NaN when the euphotic zone is deeper than in pure
+        water, as the C code does.
+
+    Returns
+    -------
+    float or dict
+        Daily NPP [mg C m-2 d-1]. With `full_output`, a dict with ``npp`` and the
+        profiles ``ppz``, ``mu``, ``carbon``, ``chl``, ``chl_C``, ``parz`` on ``z``,
+        ``z_eu``, ``par_mld`` and the light and nutrient terms.
     """
     if irr <= 0.0:
         return dict(npp=0.0) if full_output else 0.0
@@ -62,7 +102,8 @@ def cbpm2(chl, bbp, irr, k490, mld, zno3, daylength, full_output=False, sentinel
     z = np.arange(1, NZ + 1, dtype=float)
     Klambda = austin_petzold_1986(LAMBDA, k490)
     Eo = irr * PAR_FRACTION
-    par_mld = _trapz_lambda(Eo * SURFACE_TRANSMISSION * np.exp(-Klambda * mld / 2.0)) / daylength
+    par_mld = (_trapz_lambda(Eo * SURFACE_TRANSMISSION * np.exp(-Klambda * mld / 2.0))
+               / daylength)
     IgFunc = 1 - np.exp(-5.0 * par_mld)
 
     bbp = 0.00036 if bbp < 0.00035 else bbp
@@ -71,10 +112,15 @@ def cbpm2(chl, bbp, irr, k490, mld, zno3, daylength, full_output=False, sentinel
     chlC_max = 0.022 + (0.045 - 0.022) * np.exp(-3.0 * par_mld)
     delChlC = chlC_max - chlC_sat
     nutTempFunc = (chlC_sat - Y0) / (chlC_max - Y0)
-    Kdif = Klambda - (KW + X * chl ** E)          # non-algal attenuation, kept with depth
+    # non-algal attenuation, kept with depth
+    Kdif = Klambda - (KW + X * chl ** E)
 
-    chl_C = np.empty(NZ); chlz = np.empty(NZ); mu = np.empty(NZ); Cz = np.empty(NZ)
-    Ez = np.empty((9, NZ)); parz = np.empty(NZ)
+    chl_C = np.empty(NZ)
+    chlz = np.empty(NZ)
+    mu = np.empty(NZ)
+    Cz = np.empty(NZ)
+    Ez = np.empty((9, NZ))
+    parz = np.empty(NZ)
     mu_ml = min(MU_MAX * nutTempFunc * IgFunc, MU_MAX)
     for m in range(NZ):
         if z[m] < mld:
@@ -84,7 +130,8 @@ def cbpm2(chl, bbp, irr, k490, mld, zno3, daylength, full_output=False, sentinel
             Ez[:, m] = Eo * SURFACE_TRANSMISSION * np.exp(-Klambda * z[m])
             Cz[m] = carbon
         else:
-            if m == 0:   # MLD <= 1 m: start from the surface (C code reads index -1 here)
+            # MLD <= 1 m: start from the surface (C code reads index -1 here)
+            if m == 0:
                 chl_prev, E_prev, mu_prev = chl, Eo * SURFACE_TRANSMISSION, mu_ml
             else:
                 chl_prev, E_prev, mu_prev = chlz[m - 1], Ez[:, m - 1], mu[m - 1]
@@ -92,7 +139,8 @@ def cbpm2(chl, bbp, irr, k490, mld, zno3, daylength, full_output=False, sentinel
             Ez[:, m] = E_prev * np.exp(-Kd * 1.0)
             par_h = _trapz_lambda(Ez[:, m]) / daylength
             deltaZ = max(zno3 - z[m], 0.0)
-            chl_C[m] = 0.022 + (0.045 - 0.022) * np.exp(-3.0 * par_h) - delChlC * (1 - np.exp(-0.075 * deltaZ))
+            chl_C[m] = (0.022 + (0.045 - 0.022) * np.exp(-3.0 * par_h)
+                        - delChlC * (1 - np.exp(-0.075 * deltaZ)))
             mu[m] = min(MU_MAX * nutTempFunc * (1 - np.exp(-5.0 * par_h)), MU_MAX)
             Cz[m] = carbon if mu_prev >= MU_CARBON else carbon * mu_prev / MU_CARBON
             chlz[m] = chl_C[m] * Cz[m]
@@ -112,10 +160,13 @@ def cbpm2(chl, bbp, irr, k490, mld, zno3, daylength, full_output=False, sentinel
         npp = -9999.0 if sentinel else np.nan
     if not full_output:
         return npp
-    return dict(npp=npp, z=z, ppz=ppz, mu=mu, carbon=Cz, chl=chlz, chl_C=chl_C, parz=parz,
+    return dict(npp=npp, z=z, ppz=ppz, mu=mu, carbon=Cz, chl=chlz, chl_C=chl_C,
+                parz=parz,
                 z_eu=z_eu, par_mld=par_mld, nutTempFunc=nutTempFunc, IgFunc=IgFunc,
                 chlC_sat=chlC_sat, chlC_max=chlC_max, Klambda=Klambda)
 
 
 if __name__ == "__main__":
-    print(f"{cbpm2(chl=0.3, bbp=0.002, irr=40.0, k490=0.06, mld=30.0, zno3=80.0, daylength=13.0):.2f} mg C m-2 d-1")
+    npp = cbpm2(chl=0.3, bbp=0.002, irr=40.0, k490=0.06, mld=30.0, zno3=80.0,
+                daylength=13.0)
+    print(f"{npp:.2f} mg C m-2 d-1")
