@@ -334,7 +334,7 @@ def cafe(PAR, chl, mld, lat, yd, aph_443, adg_443, bbp_443, bbp_s, sst,
     if not full_output:
         return NPP
     return dict(NPP=NPP, NPP_z=NPP_z, NPP_tz=NPP_tz, zseq=zseq, tseq=tseq, DL=DL,
-                solzen=solzen,
-                kd=kd, kdpar=kdpar, zeu=zeu, Eu=Eu, Q_PAR=Q_PAR, Ek_umol=Ek_umol,
-                KPUR=KPUR, spectral_corr=corr, phimax=phimax, aphi_fact=fact, E_tz=E_tz,
-                AP_tz=AP_tz2, E_tzw=E_tzw, wavelengths=wl, **o)
+                solzen=solzen, kd=kd, kdpar=kdpar, zeu=zeu, Eu=Eu, Q_PAR=Q_PAR,
+                Ek_umol=Ek_umol, KPUR=KPUR, spectral_corr=corr, phimax=phimax,
+                aphi_fact=fact, E_tz=E_tz, AP_tz=AP_tz2, E_tzw=E_tzw, wavelengths=wl,
+                **o)

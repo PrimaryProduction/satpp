@@ -161,9 +161,8 @@ def hourly_ipp(PAR_t, aph_443, adg_443, bbp_443, bbp_s, zenith_deg, biome=5,
 
 
 def goci_abpm(PAR_t, aph_443, adg_443, bbp_443, bbp_s, lat, yd, hours=GOCI_HOURS,
-              biome=5,
-              phi_m=None, K_phi=None, sst=20.0, time_int="pchip", phi_light="depth",
-              full_output=False, **kw):
+              biome=5, phi_m=None, K_phi=None, sst=20.0, time_int="pchip",
+              phi_light="depth", full_output=False, **kw):
     """Daily NPP from hourly geostationary observations (Wu et al. 2022).
 
     The inputs may be scalars or arrays with one value per slot in `hours`; a scalar

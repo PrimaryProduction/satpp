@@ -161,9 +161,8 @@ def cbpm2(chl, bbp, irr, k490, mld, zno3, daylength, full_output=False, sentinel
     if not full_output:
         return npp
     return dict(npp=npp, z=z, ppz=ppz, mu=mu, carbon=Cz, chl=chlz, chl_C=chl_C,
-                parz=parz,
-                z_eu=z_eu, par_mld=par_mld, nutTempFunc=nutTempFunc, IgFunc=IgFunc,
-                chlC_sat=chlC_sat, chlC_max=chlC_max, Klambda=Klambda)
+                parz=parz, z_eu=z_eu, par_mld=par_mld, nutTempFunc=nutTempFunc,
+                IgFunc=IgFunc, chlC_sat=chlC_sat, chlC_max=chlC_max, Klambda=Klambda)
 
 
 if __name__ == "__main__":

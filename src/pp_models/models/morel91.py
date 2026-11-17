@@ -66,9 +66,8 @@ def kpur(sst, kpur20=KPUR20_UMOL):
 
 
 def morel91(PAR, chl, lat, yd, sst, chl_profile=None, phi_mu_max=PHI_MU_MAX,
-            kpur20=KPUR20_UMOL,
-            mu=0.8, astar="fixed", nt=24, dz=0.5, zmax=None, wavelengths=WAVELENGTHS,
-            full_output=False):
+            kpur20=KPUR20_UMOL, mu=0.8, astar="fixed", nt=24, dz=0.5, zmax=None,
+            wavelengths=WAVELENGTHS, full_output=False):
     """Daily NPP of the spectral model of Morel (1991).
 
     Integration stops at the depth of 0.1 % noon PAR unless `zmax` is given.

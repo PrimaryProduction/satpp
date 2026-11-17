@@ -923,12 +923,11 @@ def run(s, optics="psm", light="psm", physiology="psm", shape=None, nt=24,
     mask = depths <= zmax
     zz = np.append(depths[mask], zmax)
     PP = np.trapezoid(np.append(P_z[mask], np.interp(zmax, depths, P_z)), zz)
+    settings = dict(optics=optics, light=light, physiology=physiology, shape=shape)
     return dict(PP=PP, P_z=P_z, P_tz=P_tz, S=S, Pmax=Pmax, E_par=E_par, E0=E0,
-                frac=frac,
-                dt_h=dt_h, optics=opt, ek_umol=ek, zeu=zeu, kdpar=kdpar, depths=depths,
-                f_nut=f_nut,
-                wavelengths=wl, shape=shape, settings=dict(optics=optics, light=light,
-                physiology=physiology, shape=shape))
+                frac=frac, dt_h=dt_h, optics=opt, ek_umol=ek, zeu=zeu, kdpar=kdpar,
+                depths=depths, f_nut=f_nut, wavelengths=wl, shape=shape,
+                settings=settings)
 
 
 def factorial(s, models=("psm", "cafe"), optics_models=None, light_models=None,

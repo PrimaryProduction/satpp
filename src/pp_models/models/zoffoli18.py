@@ -96,8 +96,8 @@ def zoffoli18(PAR, aph_443, adg_443, bbp_443, bbp_s, lat, yd, sst, region="bats"
     """
     phi_m, k_phi = parameters(region, PAR, sst)
     out = abpm.abpm(PAR, aph_443, adg_443, bbp_443, bbp_s, lat, yd, sst=sst,
-                    phi_m=phi_m,
-                    K_phi=k_phi, nu=0.0, zeu_frac=zeu_frac, full_output=full_output)
+                    phi_m=phi_m, K_phi=k_phi, nu=0.0, zeu_frac=zeu_frac,
+                    full_output=full_output)
     if not full_output:
         return out
     out.update(phi_m=phi_m, K_phi=k_phi, region=region, pp_z=out.get("npp_z"))

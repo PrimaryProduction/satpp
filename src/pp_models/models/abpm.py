@@ -197,5 +197,5 @@ def abpm(PAR, aph_443, adg_443, bbp_443, bbp_s, lat, yd, sst=20.0,
     if not full_output:
         return float(NPP)
     return dict(NPP=float(NPP), z=z, npp_z=npp_z, phi=phi, eabs=eabs, par_z=par_z,
-                zeu=zeu,
-                Kd=Kd, aph=aph, a=a, bb=bb, adg=adg, aw=aw, zenith=zen, wavelengths=wl)
+                zeu=zeu, Kd=Kd, aph=aph, a=a, bb=bb, adg=adg, aw=aw, zenith=zen,
+                wavelengths=wl)
