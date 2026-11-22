@@ -2,7 +2,7 @@
 title: "Families and lineage"
 ---
 
-The 26 models descend from a handful of ideas. Most later models keep the structure
+The 29 models descend from a handful of ideas. Most later models keep the structure
 of an earlier one and change one component: the light, the optics, the physiology
 or the biomass currency. The diagram shows the lineage as implemented in
 `pp_models`; solid arrows mean "builds on", dashed arrows "borrows a component from".
@@ -17,9 +17,12 @@ flowchart LR
     VGPM --> ASA["Asaoka 2020"]
     VGPM --> DRPP["DRPP 2023"]
     VGPM --> DIER["Dierssen 2000"]
+    HY["Howard–Yoder 1997"] --> CARR["Carr 2002"]
+    BAL["Balch 1992"]
   end
   subgraph CO["Chl only"]
     EPP["Eppley 1985 / Berger 1989"]
+    HILL["ArcPP (Hill 2010, 2013)"]
   end
   subgraph SP["Chl × absorbed light"]
     MOR["Morel 1991"] --> UITZ["Uitz 2010"]
@@ -46,6 +49,8 @@ flowchart LR
   CB2 -.->|Behrenfeld photoacclimation| CAFE
   PS88 -.->|P–E form| WRM
   EPP -.->|baseline| VGPM
+  EPP -.->|Pm / K form| BAL
+  CARR -.->|VGPM euphotic depth| VGPM
   MOR -.->|Case-1 optics, as implemented here| OND
 ```
 
@@ -55,9 +60,11 @@ The families differ less in their equations than in what they let change between
 places and seasons. From [Light curves](../../model_notebooks/light_curves.ipynb):
 
 * **Nothing but Chl varies** in Eppley 1985, the baseline that the other models
-  improve on (see its [page](../../model_notebooks/eppley85.ipynb)).
-* **Temperature varies the maximum rate** in the VGPM family ($P^B_{opt}$), in Morel
-  ($K_{PUR}$) and in Arrigo ($G_{max}$). Light is almost a constant in the VGPM
+  improve on (see its [page](../../model_notebooks/eppley85.ipynb)), and in the Arctic
+  ArcPP apart from its integration depth.
+* **Temperature varies the maximum rate** in the VGPM family ($P^B_{opt}$), in
+  Howard–Yoder ($P_{max}$), in Morel ($K_{PUR}$) and in Arrigo ($G_{max}$). In Balch
+  1992 it varies the other way: $P^B_m$ falls with temperature. Light is almost a constant in the VGPM
   family: its factor $E_0/(E_0 + 4.1)$ is between 0.83 and 0.94 for most daily PAR.
 * **Light history varies the curve** in CAFE, Arrigo, Bélanger and the carbon
   models, which acclimate $E_k$ or Chl:C to the light of the mixed layer.
@@ -80,7 +87,7 @@ so the models differ only where they really differ.
 
 | Subpackage | Contents | Used by |
 |---|---|---|
-| `astronomy` | declination, day length, solar zenith | all models except Eppley 1985 |
+| `astronomy` | declination, day length, solar zenith | all models except Eppley, ArcPP, Howard–Yoder and Balch |
 | `light` | surface spectra, clear-sky model, diurnal shapes, underwater propagation | PSM, CAFE, AbPM, WRM, Morel, Uitz, Ondrusek, Bélanger, Arrigo, GOCI AbPM |
 | `optics` | water, CDOM, phytoplankton absorption, Case-1 IOPs, $K_d$ relations, euphotic depth | all depth-resolved models |
 | `chlorophyll` | Chl profiles, size classes, Uitz 2006 profiles | PSM, Uitz, Marra, Son |

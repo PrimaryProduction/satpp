@@ -13,6 +13,7 @@ from pp_models.models import (
     arrigo08,
     arteaga16,
     asaoka20,
+    balch92,
     belanger13,
     cafe,
     cbpm,
@@ -21,8 +22,10 @@ from pp_models.models import (
     drpp,
     eppley85,
     goci_abpm,
+    hill13,
     hirata09,
     hirawake,
+    howard_yoder,
     kameda05,
     kiefer_mitchell,
     kosc_vgpm,
@@ -85,5 +88,9 @@ def run_all(lat, yd, par, chl, sst, mld, no3):
         "eppley85": eppley85.eppley85(chl),
         "berger89": eppley85.eppley85(chl, version="berger89"),
         "dierssen00": dierssen00.dierssen00(par, chl, lat, yd),
+        "howard_yoder": howard_yoder.howard_yoder(par, chl, sst, mld),
+        "carr02": howard_yoder.howard_yoder(par, chl, sst, mld, depth="zeu"),
+        "balch92": balch92.balch92(chl, sst),
+        "hill13": hill13.hill13(chl, kd, mld),
     }
     return {k: float(np.asarray(v)) for k, v in out.items()}

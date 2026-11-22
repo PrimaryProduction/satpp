@@ -31,7 +31,7 @@ from ..chlorophyll import profiles, uitz2006
 from ..light import surface, underwater
 from ..light.spectra import PAR_SPECTRUM, par_spectrum
 from ..light.underwater import propagate, refracted_mu
-from ..models import abpm, cafe, cbpm, dierssen00, marra03, wrm
+from ..models import abpm, balch92, cafe, cbpm, dierssen00, howard_yoder, marra03, wrm
 from ..models import arrigo08 as _arrigo
 from ..optics import case1, water
 from ..optics.attenuation import austin_petzold_1986, kd_lee2005, kdpar_morel2007
@@ -654,6 +654,64 @@ def dierssen(chl, **_):
     return _broad("Dierssen 2000 (implied)",
                   "only Zeu = 48.8 Chl^-0.36 (Dierssen 2000); K = 4.6/Zeu implied",
                   4.6 / zeu, zeu=zeu)
+
+
+def nelson_smith(chl, **_):
+    """Howard & Yoder: K_PAR = 0.04 + 0.0088 Chl + 0.054 Chl^0.66 (Nelson & Smith 1991).
+
+    Parameters
+    ----------
+    chl : float
+        Surface Chl [mg m-3].
+    **_
+        Other scenario keywords, ignored.
+
+    Returns
+    -------
+    dict
+        Light field (see the module docstring).
+    """
+    return _broad("Howard & Yoder (Nelson & Smith K_PAR)",
+                  "K_PAR = 0.04 + 0.0088 Chl + 0.054 Chl^0.66 (Nelson & Smith 1991)",
+                  float(howard_yoder.kpar_nelson_smith(chl)))
+
+
+def balch(chl, **_):
+    """Balch et al. (1992): K = 10^(0.39 log10 Csat - 0.80), with Chl as Csat.
+
+    Parameters
+    ----------
+    chl : float
+        Surface Chl, used as satellite pigment [mg m-3].
+    **_
+        Other scenario keywords, ignored.
+
+    Returns
+    -------
+    dict
+        Light field (see the module docstring).
+    """
+    return _broad("Balch 1992", "K = 10^(0.39 log10 Csat - 0.80) (Balch et al. 1992)",
+                  float(balch92.k_balch(chl)))
+
+
+def k490_zeu(kd490, **_):
+    """Hill et al. (2013): Kd(490) as K_PAR, with Zeu = 4.6 / Kd(490).
+
+    Parameters
+    ----------
+    kd490 : float
+        Kd(490) [m-1].
+    **_
+        Other scenario keywords, ignored.
+
+    Returns
+    -------
+    dict
+        Light field (see the module docstring).
+    """
+    return _broad("Hill 2013 (ArcPP)", "only Zeu = 4.6 / Kd(490); K = Kd(490) implied",
+                  kd490, zeu=4.6 / kd490)
 
 
 def k490_only(kd490, **_):

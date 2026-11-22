@@ -10,9 +10,10 @@ Primary production models, one module per model.
 
 Chl x P-I curve
     psm (Platt & Sathyendranath 1988; Kulk et al. 2020), vgpm, kameda05, drpp,
-    son05, kosc_vgpm (YSVGPM), asaoka20, dierssen00.
+    son05, kosc_vgpm (YSVGPM), asaoka20, dierssen00, howard_yoder (and the Carr 2002
+    variant), balch92.
 Chl only
-    eppley85 (Eppley et al. 1985; Berger 1989).
+    eppley85 (Eppley et al. 1985; Berger 1989), hill13 (ArcPP).
 Chl x absorbed light
     morel91, uitz10, belanger13.
 Absorption x quantum yield
@@ -760,6 +761,144 @@ Daily NPP of the Hiroshima Bay model of Asaoka et al. (2020).
 
 `float or dict`
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP``, ``pb``, ``chl_daily``, ``chl_used``, ``zeu``, ``I`` and ``light_factor``.
+
+
+## `pp_models.models.balch92`
+
+
+```text
+Satellite P^B_m / K model of Balch et al. (1992).
+
+Balch et al. (1992) compiled about 5000 14C stations and tested the classic
+depth-integrated models against them. For satellite use they chose the P^B_m / K form
+of Bannister (1974), Smith & Baker (1978) and Eppley et al. (1985) and gave it
+satellite parameterisations:
+
+    P   = 2.3 Ck P^B_m / K                               mg C m-2 d-1   (Eq. 4)
+    K   = 1 / 10^(-0.39 log10(Csat) + 0.80)              m-1            (Eq. 11)
+    p   = 0.706 + 8.87e-2 log10(Csat) - 7.48e-3 log10(Csat^2)           (Eq. 12)
+    Ck  = p Csat                                         mg Chl m-3
+    P^B_m = 10^(2.21 - 0.054 SST)                        mg C (mg Chl)-1 d-1  (Eq. 13)
+
+Csat is the satellite pigment (Chl a plus phaeopigment, as from CZCS) and p the
+fraction of it that is Chl a. The factor 2.3 is the optical depth of the production
+maximum. Depth enters only through K, so the model has no depth coordinate.
+
+P^B_m falls with temperature: Balch et al. read it as nutrient limitation in warm
+water outweighing the Eppley (1972) temperature effect.
+
+Eq. 12 is printed with 8.87x10^-1, which gives p < 0 below Csat = 0.16 and p > 1
+above 2.2 mg m-3, while the paper reports a mean p of 0.76. The module uses 8.87e-2,
+which keeps p between 0.6 and 0.8 for 0.03 to 30 mg m-3; pass ``p_slope=0.887`` for
+the printed value.
+
+Balch, W., Evans, R., Brown, J., Feldman, G., McClain, C. & Esaias, W. (1992). The
+remote sensing of ocean primary productivity: use of a new data compilation to test
+satellite algorithms. J. Geophys. Res. 97, 2279-2293.
+
+Units: pigment mg m-3, SST degrees C. Returns mg C m-2 d-1.
+```
+
+### `k_balch`
+
+```python
+def k_balch(csat)
+```
+
+Diffuse attenuation from satellite pigment (Eq. 11).
+
+**Parameters**
+
+
+`csat` : *float or array_like*
+:   Satellite pigment \[mg m-3\].
+
+
+**Returns**
+
+
+`ndarray`
+:   K \[m-1\].
+
+
+### `chl_fraction`
+
+```python
+def chl_fraction(csat, p_slope=0.0887)
+```
+
+Fraction of the satellite pigment that is Chl a (Eq. 12).
+
+**Parameters**
+
+
+`csat` : *float or array_like*
+:   Satellite pigment \[mg m-3\].
+
+`p_slope` : *float, optional*
+:   Coefficient of log10(Csat). Default 8.87e-2 (see the module docstring; the paper prints 8.87e-1).
+
+
+**Returns**
+
+
+`ndarray`
+:   p, the Chl a fraction.
+
+
+### `pbm`
+
+```python
+def pbm(sst)
+```
+
+Water-column P^B_m from temperature (Eq. 13).
+
+**Parameters**
+
+
+`sst` : *float or array_like*
+:   Temperature \[degrees C\].
+
+
+**Returns**
+
+
+`ndarray`
+:   P^B_m \[mg C (mg Chl)-1 d-1\].
+
+
+### `balch92`
+
+```python
+def balch92(csat, sst, p_slope=0.0887, full_output=False)
+```
+
+Daily NPP of the Balch et al. (1992) P^B_m / K model.
+
+``P = 2.3 p Csat P^B_m(SST) / K(Csat)``.
+
+**Parameters**
+
+
+`csat` : *float*
+:   Satellite pigment \[mg m-3\]. Modern satellite Chl can be passed here; the model then treats it as pigment and takes the fraction p of it as Chl a.
+
+`sst` : *float*
+:   Sea surface temperature \[degrees C\].
+
+`p_slope` : *float, optional*
+:   Coefficient of log10(Csat) in Eq. 12. Default 8.87e-2.
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP``, ``K``, ``p``, ``Ck``, ``pbm`` and ``zeu`` (4.6 / K) \[m\].
 
 
 ## `pp_models.models.belanger13`
@@ -1870,6 +2009,100 @@ The inputs may be scalars or arrays with one value per slot in `hours`; a scalar
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``hours``, ``IPP_t``, ``zeu_t``, ``zenith``, ``sunrise``, ``sunset``, ``phi_m`` and ``K_phi``.
 
 
+## `pp_models.models.hill13`
+
+
+```text
+Arctic biomass model ArcPP (Hill & Zimmerman 2010; Hill et al. 2013).
+
+ArcPP was developed for the Chukchi Sea by Hill & Zimmerman (2010) and applied to the
+whole Arctic Ocean by Hill et al. (2013). A volumetric production rate from surface
+Chl is multiplied by an integration depth; there is no light or temperature:
+
+    PP   = 10^(1.04 + 0.86 log10 Chl)          mg C m-3 d-1
+    IPP  = PP z                                mg C m-2 d-1
+    z    = min(MLD, Zeu),  Zeu = 4.6 / K(490)  (Hill et al. 2013, AO-wide estimates)
+
+Hill et al. (2013) print the first line as IPP = (1.04 + 0.86 [log10 Chl]) z, without
+the power of ten. Taken literally that gives 1 mg C m-3 d-1 at 1 mg Chl m-3 and
+negative production below 0.06 mg m-3; their in situ fit for the same quantity,
+log10 PP = 1.42 log10 Chl + 1.006, gives 10 at 1 mg m-3. The module reads the printed
+equation as a log-log fit, consistent with the in situ data.
+
+The paper integrates to four depths: Zeu, 1.2 optical depths (1.2 / K(490)), the MLD
+and the shallower of MLD and Zeu. It used the last for its pan-Arctic estimates,
+because the first two were uncorrelated with in situ data and the MLD can exceed
+1000 m in the Nordic Seas. Lee et al. (2015) ran the model as Arctic model 29, cited
+as Matrai et al. (2013).
+
+Hill, V. J. & Zimmerman, R. C. (2010). Estimates of primary production by remote
+sensing in the Arctic Ocean: assessment of accuracy with passive optical sensors.
+Deep-Sea Res. I 57, 1243-1254.
+Hill, V. J., Matrai, P. A., Olson, E., Suttles, S., Steele, M., Codispoti, L. A. &
+Zimmerman, R. C. (2013). Synthesis of integrated primary production in the Arctic
+Ocean: II. In situ and remotely sensed estimates. Prog. Oceanogr. 110, 107-125.
+
+Units: Chl mg m-3, K(490) m-1, MLD m. Returns mg C m-2 d-1.
+```
+
+### `pp_volumetric`
+
+```python
+def pp_volumetric(chl)
+```
+
+Volumetric production from Chl, uniform with depth.
+
+**Parameters**
+
+
+`chl` : *float or array_like*
+:   Surface Chl \[mg m-3\].
+
+
+**Returns**
+
+
+`ndarray`
+:   PP \[mg C m-3 d-1\].
+
+
+### `hill13`
+
+```python
+def hill13(chl, kd490, mld, depth='min', full_output=False)
+```
+
+Daily column NPP of ArcPP.
+
+``IPP = 10^(1.04 + 0.86 log10 Chl) z``.
+
+**Parameters**
+
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`kd490` : *float*
+:   K(490) \[m-1\].
+
+`mld` : *float*
+:   Mixed-layer depth \[m\].
+
+`depth` : *{'min', 'zeu', '1.2od', 'mld'}, optional*
+:   Integration depth: the shallower of MLD and Zeu = 4.6 / K(490) (default, as in the pan-Arctic estimates), Zeu, 1.2 / K(490) or the MLD.
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP``, ``PP`` \[mg C m-3 d-1\], ``z`` \[m\] and ``zeu`` \[m\].
+
+
 ## `pp_models.models.hirata09`
 
 
@@ -2035,6 +2268,160 @@ Daily NPP of the absorption-based VGPM of Hirawake et al. (2011).
 
 `float or dict`
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``abar_ph``, ``ARA``, ``popt_c``, ``zeu`` and ``DL``.
+
+
+## `pp_models.models.howard_yoder`
+
+
+```text
+Mixed-layer production model of Howard & Yoder (1997), and the Carr (2002) variant.
+
+The Howard-Yoder-Ryan (HYR) model was the short-term MODIS productivity algorithm
+(MOD27). Chl and temperature are taken as uniform in the mixed layer; production is a
+saturating function of the mean light of the layer, times the layer depth. The
+equations are those of Table 3 of the MODIS ATBD (Esaias 1996, ATBD-MOD-24), which
+gives Howard (1995) "with minor corrections":
+
+    alpha = 2.64                       mg C (mg Chl)-1 (W m-2)-1 d-1 (Platt et al. 1991)
+    Pmax  = 24 exp(0.09 SST)           mg C (mg Chl)-1 d-1            (Eq. 1)
+    Kpar  = 0.04 + 0.0088 Chl + 0.054 Chl^0.66   m-1   (Nelson & Smith 1991; Eq. 2)
+    Ebar  = E0 (1 - exp(-Kpar h)) / (Kpar h)     W m-2                (Eq. 3)
+    Ps    = Pmax Ebar / (Pmax / alpha + Ebar) Chl    mg C m-3 d-1     (Eq. 4)
+    PP    = Ps h                                     mg C m-2 d-1     (Eq. 5)
+
+with h the integration depth. Table 3 writes alpha as "1.1*24=2.64"; the text of the
+ATBD also gives 2.64, an hourly 0.11 times 24, so 2.64 is used. The ATBD writes depth
+as negative (z = -MLD); the signs
+here are for a positive h. The C:Chl ratio of 60 that the ATBD lists is not used in
+any of the equations. E0 is the 24-h mean PAR in W m-2, as for the daily insolation of
+Bishop & Rossow (1991) that Howard used; it is converted here from mol photons m-2 d-1
+with 4.6 umol J-1 (`pp_models.units.W_TO_EINST_H`). Because alpha and Pmax are hourly
+rates times 24, the 24-h mean light is the consistent choice.
+
+`depth="mld"` integrates over the mixed layer, as in the original model (PPARR3 model
+#11; Saba et al. 2011 model 2). `depth="zeu"` integrates over the euphotic depth of
+Behrenfeld & Falkowski (1997), i.e. Morel & Berthon (1989) as in the VGPM, which is the
+variant of Carr (2002) (PPARR3 model #13; Saba et al. 2011 model 3). The Carr variant
+is implemented from the round-robin descriptions, not from Carr (2002) itself.
+
+References
+----------
+Howard, K. L. & Yoder, J. A. (1997). Contribution of the subtropical oceans to global
+primary production. In COSPAR Colloquium on Space Remote Sensing of Subtropical
+Oceans, Pergamon, 157-168.
+Esaias, W. E. (1996). Algorithm Theoretical Basis Document for MODIS product MOD-27,
+ocean primary productivity (ATBD-MOD-24). NASA GSFC.
+Carr, M.-E. (2002). Estimation of potential productivity in Eastern Boundary
+Currents using remote sensing. Deep-Sea Res. II 49, 59-80.
+Nelson, D. M. & Smith, W. O. (1991). Sverdrup revisited. Limnol. Oceanogr. 36,
+1650-1661.
+
+Units: PAR mol photons m-2 d-1, Chl mg m-3, SST degrees C, MLD m. Returns mg C m-2 d-1.
+```
+
+### `pmax`
+
+```python
+def pmax(sst)
+```
+
+Light-saturated rate of the HYR model (ATBD Eq. 1).
+
+**Parameters**
+
+
+`sst` : *float or array_like*
+:   Temperature \[degrees C\].
+
+
+**Returns**
+
+
+`ndarray`
+:   Pmax \[mg C (mg Chl)-1 d-1\].
+
+
+### `kpar_nelson_smith`
+
+```python
+def kpar_nelson_smith(chl)
+```
+
+Diffuse attenuation of PAR from Chl (Nelson & Smith 1991; ATBD Eq. 2).
+
+**Parameters**
+
+
+`chl` : *float or array_like*
+:   Chl \[mg m-3\].
+
+
+**Returns**
+
+
+`ndarray`
+:   K_PAR \[m-1\].
+
+
+### `par_to_watts`
+
+```python
+def par_to_watts(PAR)
+```
+
+24-h mean PAR in W m-2 from daily PAR in mol photons m-2 d-1.
+
+**Parameters**
+
+
+`PAR` : *float or array_like*
+:   Daily PAR \[mol photons m-2 d-1\].
+
+
+**Returns**
+
+
+`ndarray`
+:   24-h mean PAR \[W m-2\], with 4.6 umol photons per J.
+
+
+### `howard_yoder`
+
+```python
+def howard_yoder(PAR, chl, sst, mld, depth='mld', full_output=False)
+```
+
+Daily NPP of the Howard & Yoder (1997) mixed-layer model.
+
+``PP = h Chl Pmax Ebar / (Pmax / alpha + Ebar)``, with ``Ebar`` the mean light over the integration depth ``h``.
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR just above the surface \[mol photons m-2 d-1\].
+
+`chl` : *float*
+:   Surface Chl, taken as uniform over the integration depth \[mg m-3\].
+
+`sst` : *float*
+:   Sea surface temperature \[degrees C\].
+
+`mld` : *float*
+:   Mixed-layer depth \[m\].
+
+`depth` : *{'mld', 'zeu'}, optional*
+:   Integration depth: the mixed layer (Howard & Yoder 1997, default) or the Morel & Berthon (1989) euphotic depth (the Carr 2002 variant).
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP``, ``h``, ``kpar``, ``E0`` and ``Ebar`` \[W m-2\], ``pmax``, ``Ek`` \[W m-2\] and ``Ps`` \[mg C m-3 d-1\].
 
 
 ## `pp_models.models.kameda05`

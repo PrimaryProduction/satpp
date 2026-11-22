@@ -67,9 +67,12 @@ website:
               - model_notebooks/zoffoli18.ipynb
               - model_notebooks/hirata09.ipynb
               - model_notebooks/eppley85.ipynb
+              - model_notebooks/hill13.ipynb
               - model_notebooks/vgpm.ipynb
               - model_notebooks/kameda05.ipynb
               - model_notebooks/dierssen00.ipynb
+              - model_notebooks/howard_yoder.ipynb
+              - model_notebooks/balch92.ipynb
               - model_notebooks/hirawake.ipynb
               - model_notebooks/drpp.ipynb
               - model_notebooks/cbpm05.ipynb

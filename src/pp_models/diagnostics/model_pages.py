@@ -18,7 +18,10 @@ from Chl with Morel & Maritorena (2001). The light fields are those of
 The geostationary models are run in the same scenarios although their parameters are
 for Korean waters, and Dierssen 2000 although its parameters are for Antarctic waters.
 Eppley 1985 has no depth at all; its column total is drawn to the Morel & Berthon (1989)
-euphotic depth. CbPM2 is run without a nitracline (zno3 = 0).
+euphotic depth. Column models are drawn to their integration depth: the MLD for
+Howard–Yoder, the shallower of MLD and Zeu for Hill 2013, and 4.6 / K for Balch 1992,
+whose model has only K. Hill 2013 has parameters for the Arctic. CbPM2 is run
+without a nitracline (zno3 = 0).
 """
 import datetime as dt
 from functools import lru_cache
@@ -36,6 +39,7 @@ from ..models import (
     arrigo08,
     arteaga16,
     asaoka20,
+    balch92,
     belanger13,
     cafe,
     cbpm,
@@ -44,8 +48,10 @@ from ..models import (
     drpp,
     eppley85,
     goci_abpm,
+    hill13,
     hirata09,
     hirawake,
+    howard_yoder,
     kameda05,
     kiefer_mitchell,
     kosc_vgpm,
@@ -96,10 +102,14 @@ MODELS = {
     "kameda05": ("Kameda–Ishizaka", "vgpm_family", "none", "daily"),
     "kosc_vgpm": ("YSVGPM", "vgpm_family", "none", "daily"),
     "dierssen00": ("Dierssen 2000", "dierssen", "none", "daily"),
+    "howard_yoder": ("Howard–Yoder", "nelson_smith", "none", "daily"),
+    "carr02": ("Carr 2002", "nelson_smith", "none", "daily"),
+    "balch92": ("Balch 1992", "balch", "none", "daily"),
     "drpp": ("DRPP", "kpar_morel", "none", "daily"),
     "son05": ("Son 2005", "kpar_morel", "none", "sine"),
     "asaoka20": ("Asaoka 2020", "kpar_morel", "none", "daily"),
     "eppley85": ("Eppley 1985", None, "none", "daily"),
+    "hill13": ("Hill 2013 (ArcPP)", "k490_zeu", "none", "daily"),
     "cbpm05": ("CbPM 2005", "k490_only", "none", "daily"),
     "cbpm2": ("CbPM2", "cbpm2", "none", "daily"),
     "arteaga16": ("Arteaga 2016", "k490_only", "none", "daily"),
@@ -287,6 +297,17 @@ def production(key, k):
     if key == "eppley85":
         # no depth in the model: drawn to the Morel & Berthon (1989) Zeu for display
         return col(eppley85.eppley85(chl), zeu_morel_berthon1989(chl))
+    if key in ("howard_yoder", "carr02"):
+        o = howard_yoder.howard_yoder(par, chl, sst, mld,
+                                      depth="mld" if key == "howard_yoder" else "zeu",
+                                      full_output=True)
+        return col(o["NPP"], o["h"])
+    if key == "balch92":
+        o = balch92.balch92(chl, sst, full_output=True)
+        return col(o["NPP"], o["zeu"])
+    if key == "hill13":
+        o = hill13.hill13(chl, kd, mld, full_output=True)
+        return col(o["NPP"], o["z"])
     if key == "asaoka20":
         o = asaoka20.asaoka20(par, chl / asaoka20.CHL_FACTOR, x["kpar"],
                               full_output=True)

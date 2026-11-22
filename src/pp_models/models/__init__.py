@@ -2,9 +2,10 @@
 
 Chl x P-I curve
     psm (Platt & Sathyendranath 1988; Kulk et al. 2020), vgpm, kameda05, drpp,
-    son05, kosc_vgpm (YSVGPM), asaoka20, dierssen00.
+    son05, kosc_vgpm (YSVGPM), asaoka20, dierssen00, howard_yoder (and the Carr 2002
+    variant), balch92.
 Chl only
-    eppley85 (Eppley et al. 1985; Berger 1989).
+    eppley85 (Eppley et al. 1985; Berger 1989), hill13 (ArcPP).
 Chl x absorbed light
     morel91, uitz10, belanger13.
 Absorption x quantum yield
@@ -21,6 +22,7 @@ from . import (  # noqa: F401
                arrigo08,
                arteaga16,
                asaoka20,
+               balch92,
                belanger13,
                cafe,
                cbpm,
@@ -29,8 +31,10 @@ from . import (  # noqa: F401
                drpp,
                eppley85,
                goci_abpm,
+               hill13,
                hirata09,
                hirawake,
+               howard_yoder,
                kameda05,
                kiefer_mitchell,
                kosc_vgpm,
