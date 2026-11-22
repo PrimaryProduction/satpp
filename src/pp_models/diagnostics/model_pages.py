@@ -16,7 +16,7 @@ IOPs come from Chl with the Case-1 relations of `pp_models.optics.case1`, and Kd
 from Chl with Morel & Maritorena (2001). The light fields are those of
 `pp_models.diagnostics.light_fields`, normalised by PAR just below the surface.
 The geostationary models are run in the same scenarios although their parameters are
-for Korean waters.
+for Korean waters. CbPM2 is run without a nitracline (zno3 = 0).
 """
 import datetime as dt
 from functools import lru_cache
@@ -25,7 +25,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import LogNorm
 
-from ..astronomy.solar import solar_cosine, solar_zenith_deg, sun_times
+from ..astronomy.solar import daylength_hours, solar_cosine, solar_zenith_deg, sun_times
 from ..chlorophyll.profiles import sinusodal_profile
 from ..config import depths as PSM_DEPTHS
 from ..light import diurnal, spectra, surface
@@ -36,6 +36,7 @@ from ..models import (
     asaoka20,
     belanger13,
     cafe,
+    cbpm,
     cbpm05,
     drpp,
     goci_abpm,
@@ -93,6 +94,7 @@ MODELS = {
     "son05": ("Son 2005", "kpar_morel", "none", "sine"),
     "asaoka20": ("Asaoka 2020", "kpar_morel", "none", "daily"),
     "cbpm05": ("CbPM 2005", "k490_only", "none", "daily"),
+    "cbpm2": ("CbPM2", "cbpm2", "none", "daily"),
     "arteaga16": ("Arteaga 2016", "k490_only", "none", "daily"),
 }
 
@@ -279,6 +281,10 @@ def production(key, k):
     if key == "cbpm05":
         o = cbpm05.cbpm05(chl, iop["bbp_443"], par, kd, mld, lat, yd, full_output=True)
         return col(o["NPP"], o["zeu"])
+    if key == "cbpm2":
+        dl = daylength_hours(lat, yd)
+        o = cbpm.cbpm2(chl, iop["bbp_443"], par, kd, mld, 0.0, dl, full_output=True)
+        return prof(np.r_[0.0, o["z"]], np.r_[o["ppz"][0], o["ppz"]], o["npp"])
     if key == "arteaga16":
         o = arteaga16.arteaga16(par, chl, sst, x["no3"], mld, kd, lat, yd,
                                 full_output=True)

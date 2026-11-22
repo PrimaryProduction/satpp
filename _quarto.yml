@@ -46,6 +46,11 @@ website:
         href: docs/models/index.ipynb
         contents:
           - docs/models/families.qmd
+          - section: "All models"
+            contents:
+              - docs/models/all_absorption.ipynb
+              - docs/models/all_light.ipynb
+              - docs/models/all_production.ipynb
           - section: "Model notebooks"
             contents:
               - model_notebooks/light_field.ipynb
@@ -66,6 +71,7 @@ website:
               - model_notebooks/hirawake.ipynb
               - model_notebooks/drpp.ipynb
               - model_notebooks/cbpm05.ipynb
+              - model_notebooks/cbpm2.ipynb
               - model_notebooks/arteaga16.ipynb
           - section: "Geostationary (GOCI) models"
             contents:
