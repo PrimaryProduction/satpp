@@ -2,7 +2,7 @@
 title: "Families and lineage"
 ---
 
-The 29 models descend from a handful of ideas. Most later models keep the structure
+The 30 models descend from a handful of ideas. Most later models keep the structure
 of an earlier one and change one component: the light, the optics, the physiology
 or the biomass currency. The diagram shows the lineage as implemented in
 `pp_models`; solid arrows mean "builds on", dashed arrows "borrows a component from".
@@ -26,6 +26,7 @@ flowchart LR
   end
   subgraph SP["Chl × absorbed light"]
     MOR["Morel 1991"] --> UITZ["Uitz 2010"]
+    MOR --> GC["CMEMS GlobColour"]
     BEL["Bélanger 2013"]
   end
   subgraph AY["Absorption × quantum yield"]
@@ -52,6 +53,7 @@ flowchart LR
   EPP -.->|Pm / K form| BAL
   CARR -.->|VGPM euphotic depth| VGPM
   MOR -.->|Case-1 optics, as implemented here| OND
+  UITZ -.->|Uitz 2006 Chl profile| GC
 ```
 
 ## What each family lets vary
@@ -90,8 +92,8 @@ treats depth and where it was made to work:
   Eppley 1985, the VGPM, Kameda–Ishizaka, Howard–Yoder and its Carr 2002 variant,
   Balch 1992, Hirawake, Hirata (a surface rate only), CbPM 2005 and Arteaga.
 * **Global depth-resolved models.** Light and production are computed at each depth
-  and integrated: the PSM, Morel, Uitz, Kiefer–Mitchell, Marra, AbPM, CAFE, DRPP and
-  CbPM2.
+  and integrated: the PSM, Morel, the CMEMS GlobColour product, Uitz, Kiefer–Mitchell,
+  Marra, AbPM, CAFE, DRPP and CbPM2.
 * **Regional models.** Parameters fitted to one region, so outside it they are run
   for comparison only: Dierssen 2000 (Antarctic coastal waters), Arrigo 2008 (polar
   waters), Bélanger 2013 and ArcPP (Arctic), Ondrusek 2001 (North Pacific Subtropical
@@ -107,9 +109,9 @@ so the models differ only where they really differ.
 | Subpackage | Contents | Used by |
 |---|---|---|
 | `astronomy` | declination, day length, solar zenith | all models except Eppley, ArcPP, Howard–Yoder and Balch |
-| `light` | surface spectra, clear-sky model, diurnal shapes, underwater propagation | PSM, CAFE, AbPM, WRM, Morel, Uitz, Ondrusek, Bélanger, Arrigo, GOCI AbPM |
+| `light` | surface spectra, clear-sky model, diurnal shapes, underwater propagation | PSM, CAFE, AbPM, WRM, Morel, GlobColour, Uitz, Ondrusek, Bélanger, Arrigo, GOCI AbPM |
 | `optics` | water, CDOM, phytoplankton absorption, Case-1 IOPs, $K_d$ relations, euphotic depth | all depth-resolved models |
-| `chlorophyll` | Chl profiles, size classes, Uitz 2006 profiles | PSM, Uitz, Marra, Son |
+| `chlorophyll` | Chl profiles, size classes, Uitz 2006 profiles | PSM, Uitz, GlobColour, Marra, Son |
 | `physiology` | P–I curves, quantum yields, photoacclimation, temperature | PSM, Morel, Arrigo, Bélanger, AbPM, Marra, Kiefer–Mitchell, CAFE |
 
 The [reference](../reference/index.qmd) lists every function with its docstring.

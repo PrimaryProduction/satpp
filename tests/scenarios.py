@@ -21,6 +21,7 @@ from pp_models.models import (
     dierssen00,
     drpp,
     eppley85,
+    globcolour,
     goci_abpm,
     hill13,
     hirata09,
@@ -92,5 +93,6 @@ def run_all(lat, yd, par, chl, sst, mld, no3):
         "carr02": howard_yoder.howard_yoder(par, chl, sst, mld, depth="zeu"),
         "balch92": balch92.balch92(chl, sst),
         "hill13": hill13.hill13(chl, kd, mld),
+        "globcolour": globcolour.globcolour(par, chl, lat, yd, sst, mld),
     }
     return {k: float(np.asarray(v)) for k, v in out.items()}

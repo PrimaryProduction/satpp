@@ -31,7 +31,17 @@ from ..chlorophyll import profiles, uitz2006
 from ..light import surface, underwater
 from ..light.spectra import PAR_SPECTRUM, par_spectrum
 from ..light.underwater import propagate, refracted_mu
-from ..models import abpm, balch92, cafe, cbpm, dierssen00, howard_yoder, marra03, wrm
+from ..models import (
+    abpm,
+    balch92,
+    cafe,
+    cbpm,
+    dierssen00,
+    globcolour,
+    howard_yoder,
+    marra03,
+    wrm,
+)
 from ..models import arrigo08 as _arrigo
 from ..optics import case1, water
 from ..optics.attenuation import austin_petzold_1986, kd_lee2005, kdpar_morel2007
@@ -215,6 +225,40 @@ def morel91(chl, lat, yd, sst, dz=0.5, zmax=250.0, **_):
     cz = np.full(int(zmax / dz) + 1, float(chl))
     return _case1("Morel 1991", "Case-1 Lee 2005 Kd from Chl, uniform Chl", cz, lat, yd,
                   sst, dz)
+
+
+def globcolour_(chl, lat, yd, sst, mld, dz=0.5, zmax=250.0, **_):
+    """CMEMS / GlobColour: Case-1 Kd through the Uitz et al. (2006) Chl profile.
+
+    Parameters
+    ----------
+    chl : float
+        Surface Chl [mg m-3].
+    lat : float
+        Latitude [degrees north].
+    yd : float
+        Day of the year.
+    sst : float
+        Temperature [degrees C].
+    mld : float
+        Mixed-layer depth [m].
+    dz : float, optional
+        Depth step [m]. Default 0.5.
+    zmax : float, optional
+        Deepest depth [m]. Default 250.
+    **_
+        Other scenario keywords, ignored.
+
+    Returns
+    -------
+    dict
+        Light field (see the module docstring).
+    """
+    z = np.arange(int(zmax / dz) + 1) * dz
+    cz = globcolour.chl_profile(chl, mld, z)[0]
+    return _case1("CMEMS GlobColour",
+                  "Case-1 Lee 2005 Kd from the Uitz 2006 Chl profile",
+                  np.maximum(cz, globcolour.CHL_FLOOR), lat, yd, sst, dz)
 
 
 def ondrusek01(chl, lat, yd, sst, dz=0.5, zmax=250.0, **_):

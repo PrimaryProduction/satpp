@@ -47,6 +47,7 @@ from ..models import (
     dierssen00,
     drpp,
     eppley85,
+    globcolour,
     goci_abpm,
     hill13,
     hirata09,
@@ -86,6 +87,7 @@ MODELS = {
     "psm": ("PSM", "psm", "spectral", "psm"),
     "morel91": ("Morel 1991", "morel91", "spectral", "sine"),
     "uitz10": ("Uitz 2010", "uitz10", "spectral", "sine"),
+    "globcolour": ("CMEMS GlobColour", "globcolour_", "spectral", "sine"),
     "ondrusek01": ("Ondrusek 2001", "ondrusek01", "spectral", "sine"),
     "belanger13": ("Bélanger 2013", "belanger13", "spectral", "zenith"),
     "arrigo08": ("Arrigo 2008", "arrigo08", "spectral", "zenith"),
@@ -235,6 +237,9 @@ def production(key, k):
         return prof(PSM_DEPTHS, d["pp_z"], d["pp"])
     if key == "morel91":
         o = morel91.morel91(par, chl, lat, yd, sst, full_output=True)
+        return prof(o["z"], o["pp_z"])
+    if key == "globcolour":
+        o = globcolour.globcolour(par, chl, lat, yd, sst, mld, full_output=True)
         return prof(o["z"], o["pp_z"])
     if key == "uitz10":
         o = uitz10.uitz10(par, chl, lat, yd, mld, sst, full_output=True)

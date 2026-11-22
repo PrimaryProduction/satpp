@@ -3,7 +3,7 @@ title: "pp_models"
 subtitle: "Satellite primary production models: implementations, components and comparisons"
 ---
 
-`pp_models` is a Python package with 29 satellite primary production models, the
+`pp_models` is a Python package with 30 satellite primary production models, the
 shared light, optics, physiology and biomass relationships they are built from, and a
 hybrid framework that lets the PSM, CAFE, AbPM and WRM models swap components. This
 site documents the models and what was learned by comparing them.
@@ -12,7 +12,7 @@ site documents the models and what was learned by comparing them.
 
 * **[Interactive pages](docs/interactive/index.qmd).** Change Chl, PAR, the
   mixed-layer depth and the P–I parameters, and see how PSM, CAFE and AbPM respond.
-* **[Models](docs/models/index.ipynb).** All 29 models, their particulars, how they
+* **[Models](docs/models/index.ipynb).** All 30 models, their particulars, how they
   compare in three standard scenarios, and a notebook for each.
 * **[Components](docs/components/index.qmd).** Light, optics, physiology, biomass,
   integration and limitation, one component at a time across all models.
