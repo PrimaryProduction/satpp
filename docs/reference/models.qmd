@@ -2120,10 +2120,9 @@ PR in mol C m-3 d-1. A and D are the Equatorial Pacific regression of Marra et a
 
 This is a SURFACE model only (< 10 m). The paper says explicitly that p depends on depth
 and that the linear relation does not hold through the water column, so it is not
-depth-resolved, although the search file lists it among depth-resolved models. Size
-classes come from the absorption-based dominance classification of Hirata et al. (2008),
-not reproduced here; the rate itself does not depend on the class (p is kept constant
-across classes in the paper).
+depth-resolved. Size classes come from the absorption-based dominance classification
+of Hirata et al. (2008), not reproduced here; the rate itself does not depend on the
+class (p is kept constant across classes in the paper).
 Returns the surface rate in mg C m-3 d-1.
 ```
 

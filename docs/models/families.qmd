@@ -80,6 +80,25 @@ the cells) map closely onto the three main families: Chl-based curves with a
 temperature-dependent $P^B$, absorption-based models with a yield and $a_{ph}$, and
 the carbon models, where light history is the whole signal.
 
+## Four categories
+
+Across the families, the model pages are grouped in four categories by how a model
+treats depth and where it was made to work:
+
+* **Global depth-integrated models.** No depth coordinate anywhere in the equations;
+  depth enters at most as the thickness of a uniform layer (Zeu, the MLD or 2.3/K).
+  Eppley 1985, the VGPM, Kameda–Ishizaka, Howard–Yoder and its Carr 2002 variant,
+  Balch 1992, Hirawake, Hirata (a surface rate only), CbPM 2005 and Arteaga.
+* **Global depth-resolved models.** Light and production are computed at each depth
+  and integrated: the PSM, Morel, Uitz, Kiefer–Mitchell, Marra, AbPM, CAFE, DRPP and
+  CbPM2.
+* **Regional models.** Parameters fitted to one region, so outside it they are run
+  for comparison only: Dierssen 2000 (Antarctic coastal waters), Arrigo 2008 (polar
+  waters), Bélanger 2013 and ArcPP (Arctic), Ondrusek 2001 (North Pacific Subtropical
+  Gyre), Zoffoli 2018 (station fits) and WRMe (northern Gulf of Mexico).
+* **Geostationary models.** Made for the hourly GOCI images over Korean waters: Son
+  2005, GOCI AbPM, Asaoka 2020 and YSVGPM.
+
 ## Shared building blocks
 
 `pp_models` keeps the relationships that several models use in shared subpackages,

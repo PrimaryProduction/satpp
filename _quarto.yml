@@ -51,34 +51,38 @@ website:
               - docs/models/all_absorption.ipynb
               - docs/models/all_light.ipynb
               - docs/models/all_production.ipynb
-          - section: "Model notebooks"
+          - section: "Global depth-integrated models"
+            contents:
+              - model_notebooks/eppley85.ipynb
+              - model_notebooks/vgpm.ipynb
+              - model_notebooks/kameda05.ipynb
+              - model_notebooks/howard_yoder.ipynb
+              - model_notebooks/balch92.ipynb
+              - model_notebooks/hirawake.ipynb
+              - model_notebooks/hirata09.ipynb
+              - model_notebooks/cbpm05.ipynb
+              - model_notebooks/arteaga16.ipynb
+          - section: "Global depth-resolved models"
             contents:
               - model_notebooks/light_field.ipynb
               - model_notebooks/morel91.ipynb
               - model_notebooks/uitz10.ipynb
-              - model_notebooks/ondrusek01.ipynb
-              - model_notebooks/belanger13.ipynb
-              - model_notebooks/arrigo08.ipynb
-              - model_notebooks/wrm.ipynb
-              - model_notebooks/cafe.ipynb
               - model_notebooks/kiefer_mitchell.ipynb
               - model_notebooks/marra03.ipynb
               - model_notebooks/abpm.ipynb
-              - model_notebooks/zoffoli18.ipynb
-              - model_notebooks/hirata09.ipynb
-              - model_notebooks/eppley85.ipynb
-              - model_notebooks/hill13.ipynb
-              - model_notebooks/vgpm.ipynb
-              - model_notebooks/kameda05.ipynb
-              - model_notebooks/dierssen00.ipynb
-              - model_notebooks/howard_yoder.ipynb
-              - model_notebooks/balch92.ipynb
-              - model_notebooks/hirawake.ipynb
+              - model_notebooks/cafe.ipynb
               - model_notebooks/drpp.ipynb
-              - model_notebooks/cbpm05.ipynb
               - model_notebooks/cbpm2.ipynb
-              - model_notebooks/arteaga16.ipynb
-          - section: "Geostationary (GOCI) models"
+          - section: "Regional models"
+            contents:
+              - model_notebooks/dierssen00.ipynb
+              - model_notebooks/arrigo08.ipynb
+              - model_notebooks/belanger13.ipynb
+              - model_notebooks/hill13.ipynb
+              - model_notebooks/ondrusek01.ipynb
+              - model_notebooks/zoffoli18.ipynb
+              - model_notebooks/wrm.ipynb
+          - section: "Geostationary models"
             contents:
               - model_notebooks/geostationary/son05.ipynb
               - model_notebooks/geostationary/goci_abpm.ipynb
@@ -129,3 +133,5 @@ format:
     code-summary: "Code"
     code-tools: false
     fig-responsive: true
+    mermaid:
+      theme: neutral
