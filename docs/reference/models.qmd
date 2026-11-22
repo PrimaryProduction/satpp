@@ -11,17 +11,17 @@ Primary production models, one module per model.
 Chl x P-I curve
     psm (Platt & Sathyendranath 1988; Kulk et al. 2020), vgpm, kameda05, drpp,
     son05, kosc_vgpm (YSVGPM), asaoka20, dierssen00, howard_yoder (and the Carr 2002
-    variant), balch92.
+    variant), balch92, kahru09 (VGPM-CAL).
 Chl only
     eppley85 (Eppley et al. 1985; Berger 1989), hill13 (ArcPP).
 Chl x absorbed light
-    morel91, uitz10, belanger13, globcolour (CMEMS / Copernicus-GlobColour),
-    smyth05.
+    morel91, morel_berthon89, uitz10, belanger13, smyth05, globcolour (CMEMS /
+    Copernicus-GlobColour).
 Absorption x quantum yield
     kiefer_mitchell, marra03, ondrusek01, abpm, zoffoli18, cafe, wrm, hirawake,
     hirata09, goci_abpm.
 Carbon x growth rate
-    arrigo08, cbpm05, cbpm (CbPM2), arteaga16.
+    arrigo08 (with arrigo98), cbpm05, cbpm (CbPM2), arteaga16.
 
 The geostationary (GOCI) models are goci_abpm, asaoka20, son05 and kosc_vgpm.
 Relationships shared between models live in the other subpackages.
@@ -381,6 +381,69 @@ Growth ``G = Gmax(T) \[1 - exp(-PUR / Ek')\]`` with photoacclimated Ek', times c
 
 `float or dict`
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``z``, ``chl_z``, ``PAR_z``, ``PUR``, ``pur_star``, ``Ek``, ``pp_z``, ``gmax`` and ``DL``.
+
+
+### `arrigo98`
+
+```python
+def arrigo98(PAR, chl, lat, yd, sst, ice=0.0, ekmax=80.0, surface_loss=0.0, nlim=1.0, zmax=150.0, dz=1.0, nt=24, wavelengths=array([...]), full_output=False)
+```
+
+Daily NPP of the Southern Ocean model of Arrigo et al. (1998).
+
+The parent of `arrigo08`: the same growth-rate formulation (Eqs. 2-11 of Arrigo et al. 1998, JGR 103, 15587) with C:Chl = 75, Chl uniform with depth, PUR\* averaged over the photoperiod at each depth (no mixing of the light history through the mixed layer) and integration to the 1 % light depth. The resource term is the smaller of the light term and a Monod nutrient term built from climatological nitrate or silicic acid (Eqs. 5-6); its half-saturation constants are not reproduced here, so the nutrient term is an input (default 1, nutrient-replete, as for most of the Southern Ocean).
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR just above the surface \[mol photons m-2 d-1\].
+
+`chl` : *float*
+:   Surface Chl, uniform with depth \[mg m-3\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`sst` : *float*
+:   Temperature \[degrees C\].
+
+`ice` : *float, optional*
+:   Sea-ice fraction; above 0.1 the pixel is masked. Default 0.
+
+`ekmax` : *float, optional*
+:   Maximum Ek' \[umol photons m-2 s-1\]. Default 80.
+
+`surface_loss` : *float, optional*
+:   Fraction of PAR reflected at the surface. Default 0.
+
+`nlim` : *float, optional*
+:   Nutrient limitation term, 0-1 (Eq. 6). Default 1.
+
+`zmax` : *float, optional*
+:   Deepest depth \[m\]. Default 150.
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 1.
+
+`nt` : *int, optional*
+:   Time steps over the day. Default 24.
+
+`wavelengths` : *array_like, optional*
+:   Wavelengths \[nm\]. Default 400-700 nm at 10 nm.
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\]; as `arrigo08` with `full_output`.
 
 
 ## `pp_models.models.arteaga16`
@@ -2430,10 +2493,12 @@ with 4.6 umol J-1 (`pp_models.units.W_TO_EINST_H`). Because alpha and Pmax are h
 rates times 24, the 24-h mean light is the consistent choice.
 
 `depth="mld"` integrates over the mixed layer, as in the original model (PPARR3 model
-#11; Saba et al. 2011 model 2). `depth="zeu"` integrates over the euphotic depth of
-Behrenfeld & Falkowski (1997), i.e. Morel & Berthon (1989) as in the VGPM, which is the
-variant of Carr (2002) (PPARR3 model #13; Saba et al. 2011 model 3). The Carr variant
-is implemented from the round-robin descriptions, not from Carr (2002) itself.
+#11; Saba et al. 2011 model 2). `depth="zeu"` is the variant of Carr (2002, Eqs. 1-4;
+PPARR3 model #13; Saba et al. 2011 model 3): the same equations integrated to the 1 %
+light depth of the Nelson & Smith K_PAR, D = ln(100) / K_PAR, chosen because mixed-layer
+depths were not available for the coastal ocean. The round-robin descriptions call this
+the euphotic depth "as defined in Behrenfeld & Falkowski (1997)"; Carr (2002) itself
+uses ln(100) / K_PAR.
 
 References
 ----------
@@ -2542,7 +2607,7 @@ Daily NPP of the Howard & Yoder (1997) mixed-layer model.
 :   Mixed-layer depth \[m\].
 
 `depth` : *{'mld', 'zeu'}, optional*
-:   Integration depth: the mixed layer (Howard & Yoder 1997, default) or the Morel & Berthon (1989) euphotic depth (the Carr 2002 variant).
+:   Integration depth: the mixed layer (Howard & Yoder 1997, default) or the 1 % light depth ln(100) / K_PAR (the Carr 2002 variant).
 
 `full_output` : *bool, optional*
 :   Return a dict of intermediate fields instead of the column total.
@@ -2553,6 +2618,69 @@ Daily NPP of the Howard & Yoder (1997) mixed-layer model.
 
 `float or dict`
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP``, ``h``, ``kpar``, ``E0`` and ``Ebar`` \[W m-2\], ``pmax``, ``Ek`` \[W m-2\] and ``Ps`` \[mg C m-3 d-1\].
+
+
+## `pp_models.models.kahru09`
+
+
+```text
+VGPM calibrated to the California Current (Kahru et al. 2009).
+
+Kahru, Kudela, Manzano-Sarabia & Mitchell (2009, JGR 114, C02004) compared five
+satellite models with the CalCOFI 14C archive and adjusted the best of them, the VGPM,
+by removing its mean bias in log space ("VGPM-CAL"). The model is used for the
+California Current productivity products of the Scripps Photobiology Group:
+
+    VGPM-CAL = 10^(log10(VGPM) - 0.1924) = 0.642 VGPM
+
+The paper prints "10^(LOG10(VGPM)) - 0.1924", which taken literally subtracts 0.1924
+mg C m-2 d-1; the text ("the mean bias in log-log space is removed") shows that the
+offset belongs inside the power of ten. The paper also states that the adjusted
+regression has slope 1.0 against the in situ data, while the VGPM's slope is 0.662
+(their Table 1); a constant offset in log space cannot change the slope, so that
+statement cannot be reproduced from the published formula.
+
+The CalCOFI comparison scaled in situ half-day (dawn-to-noon) incubations by 1.8 to
+full-day net production.
+
+Units: as `pp_models.models.vgpm`. Returns mg C m-2 d-1.
+```
+
+### `kahru09`
+
+```python
+def kahru09(PAR, chl, sst, lat, yd, full_output=False)
+```
+
+Daily NPP of VGPM-CAL.
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR just above the surface \[mol photons m-2 d-1\].
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`sst` : *float*
+:   Sea surface temperature \[degrees C\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`full_output` : *bool, optional*
+:   Return the VGPM dict with ``NPP`` replaced and ``NPP_vgpm`` added.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\].
 
 
 ## `pp_models.models.kameda05`
@@ -3290,6 +3418,94 @@ Integration stops at the depth of 0.1 % noon PAR unless `zmax` is given.
 
 `float or dict`
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``z``, ``chl_z``, ``PAR_z``, ``PUR``, ``astar``, ``amax``, ``KPUR``, ``pbmax``, ``pp_z`` and ``DL``.
+
+
+## `pp_models.models.morel_berthon89`
+
+
+```text
+Light-utilisation (psi*) model of Morel & Berthon (1989).
+
+The simplest physical model in the Morel family, and the "global equation" with which
+Antoine et al. (1996, GBC 10, 57) open their global estimate. The energy stored by
+photosynthesis is a fixed fraction of the light incident on the euphotic layer, set by
+the Chl content of that layer and a cross section per unit of Chl:
+
+    PSR = PAR(0+) <Chl>_tot psi*                                       (Eq. 7)
+    P   = PSR / J_C,  J_C = 39 J (mg C)-1                              (Eq. 8)
+    psi* = 0.07 m2 (g Chl)-1   (the mean of Morel 1978)
+    <Chl>_tot = 38.0 Chl^0.425 (Chl < 1) or 40.2 Chl^0.507  (mg m-2, Eqs. 2b-c)
+
+with PAR(0+) the daily PAR in J m-2. There is no temperature, no depth coordinate and
+no light saturation; light enters linearly. Antoine & Morel (1996) and Antoine et al.
+(1996) keep Eq. 8 but take psi* from look-up tables of the full Morel (1991) model,
+where it falls with increasing light and rises with temperature; with that psi* the
+model is `pp_models.models.morel91`. This module keeps the constant psi* of Morel &
+Berthon (1989).
+
+PAR is converted from photons to energy with 4.6 umol J-1
+(`pp_models.units.W_TO_EINST_H`).
+
+Morel, A. & Berthon, J.-F. (1989). Surface pigments, algal biomass profiles, and
+potential production of the euphotic layer: relationships reinvestigated in view of
+remote-sensing applications. Limnol. Oceanogr. 34, 1545-1562.
+
+Units: PAR mol photons m-2 d-1, Chl mg m-3. Returns mg C m-2 d-1.
+```
+
+### `chl_tot`
+
+```python
+def chl_tot(chl)
+```
+
+Chl content of the euphotic layer from surface Chl (Morel & Berthon 1989).
+
+**Parameters**
+
+
+`chl` : *float or array_like*
+:   Surface Chl \[mg m-3\].
+
+
+**Returns**
+
+
+`ndarray`
+:   <Chl>_tot \[mg m-2\].
+
+
+### `morel_berthon89`
+
+```python
+def morel_berthon89(PAR, chl, psi_star=7e-05, full_output=False)
+```
+
+Daily NPP of the constant-psi\* model.
+
+``P = PAR(0+) <Chl>_tot psi\* / 39``.
+
+**Parameters**
+
+
+`PAR` : *float or array_like*
+:   Daily PAR just above the surface \[mol photons m-2 d-1\].
+
+`chl` : *float or array_like*
+:   Surface Chl \[mg m-3\].
+
+`psi_star` : *float, optional*
+:   Cross section for photosynthesis \[m2 (mg Chl)-1\]. Default 7e-5.
+
+`full_output` : *bool, optional*
+:   Return a dict with ``NPP``, ``chl_tot`` and ``PAR_J`` instead of NPP alone.
+
+
+**Returns**
+
+
+`float, ndarray or dict`
+:   Daily NPP \[mg C m-2 d-1\].
 
 
 ## `pp_models.models.ondrusek01`

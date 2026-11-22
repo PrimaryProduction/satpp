@@ -27,11 +27,13 @@ from pp_models.models import (
     hirata09,
     hirawake,
     howard_yoder,
+    kahru09,
     kameda05,
     kiefer_mitchell,
     kosc_vgpm,
     marra03,
     morel91,
+    morel_berthon89,
     ondrusek01,
     psm,
     smyth05,
@@ -96,5 +98,8 @@ def run_all(lat, yd, par, chl, sst, mld, no3):
         "hill13": hill13.hill13(chl, kd, mld),
         "globcolour": globcolour.globcolour(par, chl, lat, yd, sst, mld),
         "smyth05": smyth05.smyth05(par, chl, lat, yd, sst),
+        "arrigo98": arrigo08.arrigo98(par, chl, lat, yd, sst),
+        "kahru09": kahru09.kahru09(par, chl, sst, lat, yd),
+        "morel_berthon89": morel_berthon89.morel_berthon89(par, chl),
     }
     return {k: float(np.asarray(v)) for k, v in out.items()}

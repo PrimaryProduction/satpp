@@ -2,7 +2,7 @@
 title: "Families and lineage"
 ---
 
-The 31 models descend from a handful of ideas. Most later models keep the structure
+The 34 models descend from a handful of ideas. Most later models keep the structure
 of an earlier one and change one component: the light, the optics, the physiology
 or the biomass currency. The diagram shows the lineage as implemented in
 `pp_models`; solid arrows mean "builds on", dashed arrows "borrows a component from".
@@ -17,6 +17,7 @@ flowchart LR
     VGPM --> ASA["Asaoka 2020"]
     VGPM --> DRPP["DRPP 2023"]
     VGPM --> DIER["Dierssen 2000"]
+    VGPM --> KAH["Kahru 2009 (VGPM-CAL)"]
     HY["Howard–Yoder 1997"] --> CARR["Carr 2002"]
     BAL["Balch 1992"]
   end
@@ -25,7 +26,8 @@ flowchart LR
     HILL["ArcPP (Hill 2010, 2013)"]
   end
   subgraph SP["Chl × absorbed light"]
-    MOR["Morel 1991"] --> UITZ["Uitz 2010"]
+    MB89["Morel & Berthon 1989 (ψ*)"] --> MOR["Morel 1991"]
+    MOR --> UITZ["Uitz 2010"]
     MOR --> GC["CMEMS GlobColour"]
     MOR --> SMY["Smyth 2005 (PML)"]
     BEL["Bélanger 2013"]
@@ -42,7 +44,7 @@ flowchart LR
     HIRA["Hirata 2009"]
   end
   subgraph CG["Carbon × growth rate"]
-    ARR["Arrigo 1998 / 2008"]
+    ARR98["Arrigo 1998"] --> ARR["Arrigo 2008"]
     CB05["CbPM 2005"] --> CB2["CbPM2 2008"]
     CB05 --> ART["Arteaga 2016"]
   end
@@ -52,7 +54,6 @@ flowchart LR
   PS88 -.->|P–E form| WRM
   EPP -.->|baseline| VGPM
   EPP -.->|Pm / K form| BAL
-  CARR -.->|VGPM euphotic depth| VGPM
   MOR -.->|Case-1 optics, as implemented here| OND
   UITZ -.->|Uitz 2006 Chl profile| GC
 ```
@@ -90,15 +91,16 @@ treats depth and where it was made to work:
 
 * **Global depth-integrated models.** No depth coordinate anywhere in the equations;
   depth enters at most as the thickness of a uniform layer (Zeu, the MLD or 2.3/K).
-  Eppley 1985, the VGPM, Kameda–Ishizaka, Howard–Yoder and its Carr 2002 variant,
-  Balch 1992, Hirawake, Hirata (a surface rate only), CbPM 2005 and Arteaga.
+  Eppley 1985, Morel & Berthon 1989, the VGPM, Kameda–Ishizaka, Howard–Yoder and its
+  Carr 2002 variant, Balch 1992, Hirawake, Hirata (a surface rate only), CbPM 2005 and Arteaga.
 * **Global depth-resolved models.** Light and production are computed at each depth
   and integrated: the PSM, Morel, Smyth 2005, the CMEMS GlobColour product, Uitz,
   Kiefer–Mitchell, Marra, AbPM, CAFE, DRPP and CbPM2.
 * **Regional models.** Parameters fitted to one region, so outside it they are run
-  for comparison only: Dierssen 2000 (Antarctic coastal waters), Arrigo 2008 (polar
-  waters), Bélanger 2013 and ArcPP (Arctic), Ondrusek 2001 (North Pacific Subtropical
-  Gyre), Zoffoli 2018 (station fits) and WRMe (northern Gulf of Mexico).
+  for comparison only: Dierssen 2000 (Antarctic coastal waters), Arrigo 1998 (Southern
+  Ocean) and 2008 (polar waters), Kahru 2009 (California Current), Bélanger 2013 and
+  ArcPP (Arctic), Ondrusek 2001 (North Pacific Subtropical Gyre), Zoffoli 2018 (station
+  fits) and WRMe (northern Gulf of Mexico).
 * **Geostationary models.** Made for the hourly GOCI images over Korean waters: Son
   2005, GOCI AbPM, Asaoka 2020 and YSVGPM.
 

@@ -350,6 +350,46 @@ Arrigo et al. (2008): its own Kd, with Chl decaying below the MLD.
 :   Light field (see the module docstring).
 
 
+### `arrigo98`
+
+```python
+def arrigo98(chl, lat, yd, sst, dz=1.0, zmax=250.0, **_)
+```
+
+Arrigo et al. (1998): the Arrigo 2008 Kd with Chl uniform with depth.
+
+**Parameters**
+
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`sst` : *float*
+:   Temperature \[degrees C\].
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 1.
+
+`zmax` : *float, optional*
+:   Deepest depth \[m\]. Default 250.
+
+`**_`
+:   Other scenario keywords, ignored.
+
+
+**Returns**
+
+
+`dict`
+:   Light field (see the module docstring).
+
+
 ### `wrm_`
 
 ```python

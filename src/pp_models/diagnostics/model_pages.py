@@ -53,11 +53,13 @@ from ..models import (
     hirata09,
     hirawake,
     howard_yoder,
+    kahru09,
     kameda05,
     kiefer_mitchell,
     kosc_vgpm,
     marra03,
     morel91,
+    morel_berthon89,
     ondrusek01,
     psm,
     smyth05,
@@ -93,6 +95,7 @@ MODELS = {
     "ondrusek01": ("Ondrusek 2001", "ondrusek01", "spectral", "sine"),
     "belanger13": ("Bélanger 2013", "belanger13", "spectral", "zenith"),
     "arrigo08": ("Arrigo 2008", "arrigo08", "spectral", "zenith"),
+    "arrigo98": ("Arrigo 1998", "arrigo98", "spectral", "zenith"),
     "wrm": ("WRMe", "wrm_", "spectral", "sine"),
     "cafe": ("CAFE", "cafe_", "spectral", "sine"),
     "abpm": ("AbPM", "abpm_", "spectral", "daily"),
@@ -104,6 +107,7 @@ MODELS = {
     "hirata09": ("Hirata 2009", None, "surface443", "daily"),
     "vgpm": ("VGPM", "vgpm_family", "none", "daily"),
     "kameda05": ("Kameda–Ishizaka", "vgpm_family", "none", "daily"),
+    "kahru09": ("Kahru 2009 (VGPM-CAL)", "vgpm_family", "none", "daily"),
     "kosc_vgpm": ("YSVGPM", "vgpm_family", "none", "daily"),
     "dierssen00": ("Dierssen 2000", "dierssen", "none", "daily"),
     "howard_yoder": ("Howard–Yoder", "nelson_smith", "none", "daily"),
@@ -113,6 +117,7 @@ MODELS = {
     "son05": ("Son 2005", "kpar_morel", "none", "sine"),
     "asaoka20": ("Asaoka 2020", "kpar_morel", "none", "daily"),
     "eppley85": ("Eppley 1985", None, "none", "daily"),
+    "morel_berthon89": ("Morel & Berthon 1989", "vgpm_family", "none", "daily"),
     "hill13": ("Hill 2013 (ArcPP)", "k490_zeu", "none", "daily"),
     "cbpm05": ("CbPM 2005", "k490_only", "none", "daily"),
     "cbpm2": ("CbPM2", "cbpm2", "none", "daily"),
@@ -258,6 +263,15 @@ def production(key, k):
     if key == "arrigo08":
         o = arrigo08.arrigo08(par, chl, lat, yd, sst, mld, full_output=True)
         return prof(o["z"], o["pp_z"])
+    if key == "arrigo98":
+        o = arrigo08.arrigo98(par, chl, lat, yd, sst, full_output=True)
+        return prof(o["z"], o["pp_z"])
+    if key == "kahru09":
+        o = kahru09.kahru09(par, chl, sst, lat, yd, full_output=True)
+        return col(o["NPP"], o["zeu"])
+    if key == "morel_berthon89":
+        return col(morel_berthon89.morel_berthon89(par, chl),
+                   zeu_morel_berthon1989(chl))
     if key == "wrm":
         o = wrm.wrm(par, iop["aph_443"], kd, lat, yd, full_output=True)
         return prof(o["z"], o["pp_z"] * 12000)

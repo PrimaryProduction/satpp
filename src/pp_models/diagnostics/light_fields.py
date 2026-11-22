@@ -438,6 +438,37 @@ def arrigo08(chl, lat, yd, sst, mld, dz=1.0, zmax=250.0, **_):
                    z, wl, aph, kd, Ed, np.trapezoid(Ed, wl, axis=1))
 
 
+def arrigo98(chl, lat, yd, sst, dz=1.0, zmax=250.0, **_):
+    """Arrigo et al. (1998): the Arrigo 2008 Kd with Chl uniform with depth.
+
+    Parameters
+    ----------
+    chl : float
+        Surface Chl [mg m-3].
+    lat : float
+        Latitude [degrees north].
+    yd : float
+        Day of the year.
+    sst : float
+        Temperature [degrees C].
+    dz : float, optional
+        Depth step [m]. Default 1.
+    zmax : float, optional
+        Deepest depth [m]. Default 250.
+    **_
+        Other scenario keywords, ignored.
+
+    Returns
+    -------
+    dict
+        Light field (see the module docstring).
+    """
+    f = arrigo08(chl, lat, yd, sst, np.inf, dz, zmax)
+    f["label"] = "Arrigo 1998"
+    f["optics"] = "Kd = (a + bb)/mu with Arrigo's detritus and CDOM terms, uniform Chl"
+    return f
+
+
 def wrm_(chl, aph_443, kd490, dz=0.5, zmax=250.0, **_):
     """WRMe: Austin & Petzold Kd(l) scaled from Kd(490).
 

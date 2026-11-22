@@ -23,10 +23,12 @@ with 4.6 umol J-1 (`pp_models.units.W_TO_EINST_H`). Because alpha and Pmax are h
 rates times 24, the 24-h mean light is the consistent choice.
 
 `depth="mld"` integrates over the mixed layer, as in the original model (PPARR3 model
-#11; Saba et al. 2011 model 2). `depth="zeu"` integrates over the euphotic depth of
-Behrenfeld & Falkowski (1997), i.e. Morel & Berthon (1989) as in the VGPM, which is the
-variant of Carr (2002) (PPARR3 model #13; Saba et al. 2011 model 3). The Carr variant
-is implemented from the round-robin descriptions, not from Carr (2002) itself.
+#11; Saba et al. 2011 model 2). `depth="zeu"` is the variant of Carr (2002, Eqs. 1-4;
+PPARR3 model #13; Saba et al. 2011 model 3): the same equations integrated to the 1 %
+light depth of the Nelson & Smith K_PAR, D = ln(100) / K_PAR, chosen because mixed-layer
+depths were not available for the coastal ocean. The round-robin descriptions call this
+the euphotic depth "as defined in Behrenfeld & Falkowski (1997)"; Carr (2002) itself
+uses ln(100) / K_PAR.
 
 References
 ----------
@@ -44,7 +46,6 @@ Units: PAR mol photons m-2 d-1, Chl mg m-3, SST degrees C, MLD m. Returns mg C m
 """
 import numpy as np
 
-from ..optics.euphotic import zeu_morel_berthon1989
 from ..units import W_TO_EINST_H
 
 ALPHA = 2.64
@@ -118,7 +119,7 @@ def howard_yoder(PAR, chl, sst, mld, depth="mld", full_output=False):
         Mixed-layer depth [m].
     depth : {'mld', 'zeu'}, optional
         Integration depth: the mixed layer (Howard & Yoder 1997, default) or the
-        Morel & Berthon (1989) euphotic depth (the Carr 2002 variant).
+        1 % light depth ln(100) / K_PAR (the Carr 2002 variant).
     full_output : bool, optional
         Return a dict of intermediate fields instead of the column total.
 
@@ -129,13 +130,13 @@ def howard_yoder(PAR, chl, sst, mld, depth="mld", full_output=False):
         ``kpar``, ``E0`` and ``Ebar`` [W m-2], ``pmax``, ``Ek`` [W m-2] and ``Ps``
         [mg C m-3 d-1].
     """
+    k = float(kpar_nelson_smith(chl))
     if depth == "mld":
         h = float(mld)
     elif depth == "zeu":
-        h = float(zeu_morel_berthon1989(chl))
+        h = np.log(100.0) / k
     else:
         raise ValueError(f"depth must be 'mld' or 'zeu', not {depth!r}")
-    k = float(kpar_nelson_smith(chl))
     e0 = float(par_to_watts(PAR))
     ebar = e0 * (1.0 - np.exp(-k * h)) / (k * h)
     pm = float(pmax(sst))

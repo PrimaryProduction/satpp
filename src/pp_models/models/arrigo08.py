@@ -152,6 +152,87 @@ def arrigo08(PAR, chl, lat, yd, sst, mld, ice=0.0, ekmax=EKMAX_UMOL, surface_los
         ``chl_z``, ``PAR_z``, ``PUR``, ``pur_star``, ``Ek``, ``pp_z``, ``gmax`` and
         ``DL``.
     """
+    return _run(PAR, chl, lat, yd, sst, mld, ice, ekmax, surface_loss, zmax, dz, nt,
+                wavelengths, full_output, c_chl=C_CHL, version=2008, nlim=1.0)
+
+
+def arrigo98(PAR, chl, lat, yd, sst, ice=0.0, ekmax=EKMAX_UMOL, surface_loss=0.0,
+             nlim=1.0, zmax=150.0, dz=1.0, nt=24, wavelengths=WAVELENGTHS,
+             full_output=False):
+    """Daily NPP of the Southern Ocean model of Arrigo et al. (1998).
+
+    The parent of `arrigo08`: the same growth-rate formulation (Eqs. 2-11 of Arrigo
+    et al. 1998, JGR 103, 15587) with C:Chl = 75, Chl uniform with depth, PUR*
+    averaged over the photoperiod at each depth (no mixing of the light history
+    through the mixed layer) and integration to the 1 % light depth. The resource
+    term is the smaller of the light term and a Monod nutrient term built from
+    climatological nitrate or silicic acid (Eqs. 5-6); its half-saturation
+    constants are not reproduced here, so the nutrient term is an input (default
+    1, nutrient-replete, as for most of the Southern Ocean).
+
+    Parameters
+    ----------
+    PAR : float
+        Daily PAR just above the surface [mol photons m-2 d-1].
+    chl : float
+        Surface Chl, uniform with depth [mg m-3].
+    lat : float
+        Latitude [degrees north].
+    yd : float
+        Day of the year.
+    sst : float
+        Temperature [degrees C].
+    ice : float, optional
+        Sea-ice fraction; above 0.1 the pixel is masked. Default 0.
+    ekmax : float, optional
+        Maximum Ek' [umol photons m-2 s-1]. Default 80.
+    surface_loss : float, optional
+        Fraction of PAR reflected at the surface. Default 0.
+    nlim : float, optional
+        Nutrient limitation term, 0-1 (Eq. 6). Default 1.
+    zmax : float, optional
+        Deepest depth [m]. Default 150.
+    dz : float, optional
+        Depth step [m]. Default 1.
+    nt : int, optional
+        Time steps over the day. Default 24.
+    wavelengths : array_like, optional
+        Wavelengths [nm]. Default 400-700 nm at 10 nm.
+    full_output : bool, optional
+        Return a dict of intermediate fields instead of the column total.
+
+    Returns
+    -------
+    float or dict
+        Daily NPP [mg C m-2 d-1]; as `arrigo08` with `full_output`.
+    """
+    return _run(PAR, chl, lat, yd, sst, np.inf, ice, ekmax, surface_loss, zmax, dz, nt,
+                wavelengths, full_output, c_chl=75.0, version=1998, nlim=nlim)
+
+
+def _run(PAR, chl, lat, yd, sst, mld, ice, ekmax, surface_loss, zmax, dz, nt,
+         wavelengths, full_output, c_chl, version, nlim):
+    """Shared core of `arrigo08` and `arrigo98`.
+
+    Parameters
+    ----------
+    PAR, chl, lat, yd, sst, mld, ice, ekmax, surface_loss, zmax, dz, nt, wavelengths
+        As `arrigo08`.
+    full_output : bool
+        Return a dict of intermediate fields.
+    c_chl : float
+        C:Chl [g g-1].
+    version : {1998, 2008}
+        1998: uniform Chl, PUR* local, integration to the 1 % light depth; 2008:
+        the Eq. 1 profile and PUR* averaged through the mixed layer.
+    nlim : float
+        Nutrient limitation term (1998 only).
+
+    Returns
+    -------
+    float or dict
+        As `arrigo08`.
+    """
     if ice > 0.1:
         return dict(NPP=np.nan) if full_output else np.nan
     DL = daylength_hours(lat, yd)
@@ -159,7 +240,7 @@ def arrigo08(PAR, chl, lat, yd, sst, mld, ice=0.0, ekmax=EKMAX_UMOL, surface_los
         return dict(NPP=0.0) if full_output else 0.0
     wl = np.asarray(wavelengths, float)
     z = np.arange(0, zmax + dz / 2, dz)
-    cz = chl_profile(chl, z, mld)
+    cz = chl_profile(chl, z, mld) if version == 2008 else np.full(z.size, float(chl))
 
     frac = (np.arange(nt) + 0.5) / nt
     dt = DL / nt
@@ -182,12 +263,19 @@ def arrigo08(PAR, chl, lat, yd, sst, mld, ice=0.0, ekmax=EKMAX_UMOL, surface_los
 
     pur_star = pur_umol.mean(axis=0)                                  # photoperiod mean
     ml = z <= mld
-    if ml.any():
+    if version == 2008 and ml.any():
         pur_star = np.where(ml, pur_star[ml].mean(), pur_star)
     Ek = ek_prime(pur_star, ekmax)
     L = 1 - np.exp(-pur_umol / Ek)
+    if version == 1998:
+        L = np.minimum(L, nlim)
     G = eppley_gmax(sst) / 24.0 * L                                          # h-1
-    pp_z = (cz * C_CHL * G).sum(axis=0) * dt                          # mg C m-3 d-1
+    pp_z = (cz * c_chl * G).sum(axis=0) * dt                          # mg C m-3 d-1
+    if version == 1998:
+        par_z = np.trapezoid(Ed, wl, axis=2)[nt // 2]
+        keep = par_z >= 0.01 * par_z[0]
+        z, pp_z, cz = z[keep], pp_z[keep], cz[keep]
+        PUR, Ek, pur_star, Ed = PUR[:, keep], Ek[keep], pur_star[keep], Ed[:, keep]
     NPP = float(np.trapezoid(pp_z, z))
     if not full_output:
         return NPP
