@@ -93,6 +93,8 @@ website:
           - hybrid.ipynb
           - docs/experiments/same_light.ipynb
           - docs/experiments/same_light_optics.ipynb
+          - docs/experiments/median_mean.ipynb
+          - docs/experiments/error_budget.ipynb
       - section: "Reference"
         href: docs/reference/index.qmd
         contents:

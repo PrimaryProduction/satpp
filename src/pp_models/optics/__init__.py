@@ -14,5 +14,15 @@ attenuation
     Diffuse attenuation coefficients (Lee, Morel, Austin & Petzold, Secchi).
 euphotic
     Euphotic depth from Chl.
+retrieval
+    Forward Rrs, OC4 Chl, QAA IOPs and Kd(490) from Rrs.
 """
-from . import attenuation, case1, cdom, euphotic, phytoplankton, water  # noqa: F401
+from . import (  # noqa: F401
+    attenuation,
+    case1,
+    cdom,
+    euphotic,
+    phytoplankton,
+    retrieval,
+    water,
+)
