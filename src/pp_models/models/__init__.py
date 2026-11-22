@@ -7,7 +7,8 @@ Chl x P-I curve
 Chl only
     eppley85 (Eppley et al. 1985; Berger 1989), hill13 (ArcPP).
 Chl x absorbed light
-    morel91, uitz10, belanger13, globcolour (CMEMS / Copernicus-GlobColour).
+    morel91, uitz10, belanger13, globcolour (CMEMS / Copernicus-GlobColour),
+    smyth05.
 Absorption x quantum yield
     kiefer_mitchell, marra03, ondrusek01, abpm, zoffoli18, cafe, wrm, hirawake,
     hirata09, goci_abpm.
@@ -43,6 +44,7 @@ from . import (  # noqa: F401
                morel91,
                ondrusek01,
                psm,
+               smyth05,
                son05,
                uitz10,
                vgpm,

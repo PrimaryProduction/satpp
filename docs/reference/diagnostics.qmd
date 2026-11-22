@@ -73,6 +73,37 @@ PSM: layer-by-layer optics from the Chl profile, direct and diffuse light.
 :   Light field (see the module docstring).
 
 
+### `smyth05_`
+
+```python
+def smyth05_(chl, dz=0.5, zmax=250.0, **_)
+```
+
+Smyth et al. (2005): Lee 2005 Kd from the paper's IOPs, with Chl-linked CDOM.
+
+**Parameters**
+
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 0.5.
+
+`zmax` : *float, optional*
+:   Deepest depth \[m\]. Default 250.
+
+`**_`
+:   Other scenario keywords, ignored.
+
+
+**Returns**
+
+
+`dict`
+:   Light field (see the module docstring).
+
+
 ### `morel91`
 
 ```python

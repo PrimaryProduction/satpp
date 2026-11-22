@@ -67,6 +67,7 @@ website:
               - model_notebooks/light_field.ipynb
               - model_notebooks/morel91.ipynb
               - model_notebooks/globcolour.ipynb
+              - model_notebooks/smyth05.ipynb
               - model_notebooks/uitz10.ipynb
               - model_notebooks/kiefer_mitchell.ipynb
               - model_notebooks/marra03.ipynb

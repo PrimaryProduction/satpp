@@ -40,6 +40,7 @@ from ..models import (
     globcolour,
     howard_yoder,
     marra03,
+    smyth05,
     wrm,
 )
 from ..models import arrigo08 as _arrigo
@@ -195,6 +196,37 @@ def _case1(label, optics, cz, lat, yd, sst, dz):
     Ed = _norm(propagate(par_spectrum(wl), kd, dz), wl)
     aph = cz[:, None] * bricaud_astar(np.maximum(cz, 1e-4), wl)
     return _finish(label, optics, z, wl, aph, kd, Ed, np.trapezoid(Ed, wl, axis=1))
+
+
+def smyth05_(chl, dz=0.5, zmax=250.0, **_):
+    """Smyth et al. (2005): Lee 2005 Kd from the paper's IOPs, with Chl-linked CDOM.
+
+    Parameters
+    ----------
+    chl : float
+        Surface Chl [mg m-3].
+    dz : float, optional
+        Depth step [m]. Default 0.5.
+    zmax : float, optional
+        Deepest depth [m]. Default 250.
+    **_
+        Other scenario keywords, ignored.
+
+    Returns
+    -------
+    dict
+        Light field (see the module docstring).
+    """
+    wl = smyth05.WAVELENGTHS
+    z = np.arange(int(zmax / dz) + 1) * dz
+    iop = smyth05.iops(chl, wl)
+    k = smyth05.kd(chl, wl)
+    Ed = smyth05.ed_shape(wl) * np.exp(-np.outer(z, k))
+    aph = np.broadcast_to(chl * iop["astar"], (z.size, wl.size))
+    return _finish("Smyth 2005",
+                   "Lee 2005 Kd from the Smyth 2005 IOPs, CDOM tied to Chl",
+                   z, wl, aph, np.broadcast_to(k, (z.size, wl.size)), Ed,
+                   np.trapezoid(Ed, wl, axis=1))
 
 
 def morel91(chl, lat, yd, sst, dz=0.5, zmax=250.0, **_):

@@ -15,7 +15,8 @@ Chl x P-I curve
 Chl only
     eppley85 (Eppley et al. 1985; Berger 1989), hill13 (ArcPP).
 Chl x absorbed light
-    morel91, uitz10, belanger13, globcolour (CMEMS / Copernicus-GlobColour).
+    morel91, uitz10, belanger13, globcolour (CMEMS / Copernicus-GlobColour),
+    smyth05.
 Absorption x quantum yield
     kiefer_mitchell, marra03, ondrusek01, abpm, zoffoli18, cafe, wrm, hirawake,
     hirata09, goci_abpm.
@@ -3584,6 +3585,274 @@ Midpoint rule over `steps` equal intervals between sunrise and sunset.
 
 `dict`
 :   ``pp_z`` profile \[mg C m-3 d-1\], ``pp`` column total \[mg C m-2 d-1\], ``pp_tz`` the hourly field, ``times`` and the step ``dt_h`` \[h\].
+
+
+## `pp_models.models.smyth05`
+
+
+```text
+Smyth, Tilstone & Groom (2005): Morel (1991) with a radiative-transfer light field.
+
+The PML wavelength-resolved model, as described by Smyth et al. (2005, JGR 110,
+C10014). The Morel (1991) photosynthesis model is driven by a spectral light field
+that includes CDOM (and, at single stations, SPM), and was reduced to a 364,500-entry
+look-up table (PLUT) for satellite use. Neither the PLUT nor the code is public, so
+this module rebuilds the model from the equations of the paper:
+
+    P     = 12 int_0^L int_0^D int_400^700 Chl a*(l) E0(l,z,t) phi_mu(x) dl dz dt
+                                                                            (Eq. 1)
+    x     = PUR / KPUR(T),  KPUR(T) = 80 * 1.065^(T - 20) umol quanta m-2 s-1
+                                                                         (Eqs. 2-3)
+    phi_mu = phi_mu_max x^-1 (1 - exp(-x)) exp(-beta x),  phi_mu_max = 0.06,
+             beta = 0.01                                                    (Eqs. 4-5)
+    PAR(t) = pi PAR_day / (2 L) sin(pi t / L)                               (Eq. 6)
+    Ed(l)  = PAR(t) times one Gregg & Carder (1990) spectrum, noon, day 181, 50 N,
+             at 5 nm (the EdLUT)
+    a      = aw (Pope & Fry 1997) + 0.06 Achl(l) Chl^0.65 + aCDOM(l)        (Eqs. 8-9)
+    aCDOM  = aCDOM(440) exp(-0.014 (l - 440)) with
+             aCDOM(440) = 0.8 [aw(440) + 0.06 Achl(440) Chl^0.65]  ("missing" CDOM,
+             Eqs. 15-16), or 0.571 aCDOM(400) exp(-0.014 (l - 440)) when given (Eq. 14)
+    b      = bw (Morel 1974) + 0.407 Chl^0.795 (660 / l)^log10(Chl)       (Eqs. 10-12)
+    E0     = Ed / mu0 [1 + (0.425 mu0 - 0.19) b / a]^0.5,  mu0 = 0.86        (Eq. 18)
+    D      = depth of 1 % PAR (Table 2)
+
+Achl(l) is the normalised phytoplankton absorption of Prieur & Sathyendranath (1981,
+Table 2). Chl, T and the physiology are uniform with depth, as in the satellite version.
+
+Substitutions, because the paper does not specify them or because HYDROLIGHT is not
+available here:
+
+  * Kd(l). Smyth et al. took Kd(l, z) from HYDROLIGHT v3 runs (Petzold particle phase
+    function, pure-water phase function for water, non-scattering CDOM) at noon on day
+    181 at 50 N. `light="rte"` (default) uses instead the Lee et al. (2005)
+    IOP-to-Kd relation with the same IOPs and the same sun position (26.6 degrees),
+    with backscatter ratios 0.5 for water and 0.0183 (Petzold) for particles, and
+    takes Kd uniform with depth. `light="morel88"` uses the case-I formulation of the
+    paper's Section 2.1.1, Kd = Kw + chi Chl^e with the Morel (1988) Table 2.
+  * a*(l). The paper defines it as the Chl-specific absorption "pertinent to the
+    actual spectral light field" and says only that the parameterisations follow
+    Morel et al. (1996); later PML papers say a*max (and phi_mu_max) are functions of
+    Chl, but no paper we could read gives the functions. `astar="fixed"` (default)
+    uses the standard run of Morel (1991, Table 2), a*max = 0.033 m2 (mg Chl)-1, with
+    the Prieur & Sathyendranath (1981) shape. `astar="chl"` uses the phytoplankton
+    term of the paper's own Eq. (9), a*(l) = 0.06 Achl(l) Chl^-0.35, so that the
+    photosynthesis and the optics see the same absorption; a*max then reaches
+    0.15 m2 (mg Chl)-1 at Chl = 0.07 and saturated rates well above observed ones.
+  * The surface spectrum is the clear-sky model of `pp_models.light.clear_sky`
+    (Bird 1984 with the Gregg & Carder 1990 adaptation, as used by the PSM) at the
+    zenith angle of noon on day 181 at 50 N, without a surface reflection loss.
+
+References
+----------
+Smyth, T. J., Tilstone, G. H. & Groom, S. B. (2005). Integration of radiative transfer
+into satellite models of ocean primary production. J. Geophys. Res. 110, C10014.
+Morel, A. (1988). Optical modeling of the upper ocean in relation to its biogenous
+matter content (case I waters). J. Geophys. Res. 93, 10749-10768.
+Prieur, L. & Sathyendranath, S. (1981). An optical classification of coastal and
+oceanic waters based on the specific spectral absorption curves of phytoplankton
+pigments, dissolved organic matter, and other particulate materials. Limnol.
+Oceanogr. 26, 671-689.
+
+Units: PAR mol photons m-2 d-1, Chl mg m-3, T degrees C, aCDOM m-1. Returns NPP in
+mg C m-2 d-1.
+```
+
+### `kpur`
+
+```python
+def kpur(sst)
+```
+
+Saturation parameter KPUR (Eq. 3).
+
+**Parameters**
+
+
+`sst` : *float*
+:   Temperature \[degrees C\].
+
+
+**Returns**
+
+
+`float`
+:   KPUR \[umol quanta m-2 s-1\].
+
+
+### `phi_mu`
+
+```python
+def phi_mu(x, phi_max=0.06, beta=0.01)
+```
+
+Net growth yield as a function of x = PUR / KPUR (Eqs. 4-5).
+
+**Parameters**
+
+
+`x` : *array_like*
+:   Dimensionless usable irradiance.
+
+`phi_max` : *float, optional*
+:   Maximum quantum yield \[mol C (mol quanta)-1\]. Default 0.06.
+
+`beta` : *float, optional*
+:   Photoinhibition parameter. Default 0.01.
+
+
+**Returns**
+
+
+`ndarray`
+:   phi_mu \[mol C (mol quanta)-1\]; phi_max at x = 0.
+
+
+### `iops`
+
+```python
+def iops(chl, wavelengths=array([...]), acdom400=None, astar='fixed')
+```
+
+Absorption and scattering of Eqs. (8)-(16).
+
+**Parameters**
+
+
+`chl` : *float*
+:   Chl \[mg m-3\].
+
+`wavelengths` : *array_like, optional*
+:   Wavelengths \[nm\] within 400-700. Default 5 nm.
+
+`acdom400` : *float, optional*
+:   CDOM absorption at 400 nm \[m-1\] (Eq. 14). Default: the "missing" entry, CDOM tied to Chl (Eqs. 15-16).
+
+`astar` : *{'fixed', 'chl'}, optional*
+:   Chl-specific absorption for photosynthesis: a\*max = 0.033 with the Prieur & Sathyendranath shape (default), or 0.06 Achl(l) Chl^-0.35 (Eq. 9).
+
+
+**Returns**
+
+
+`dict`
+:   ``aw``, ``aph``, ``acdom``, ``a``, ``bw``, ``bp``, ``b`` and ``bb`` \[m-1\], and ``astar`` \[m2 (mg Chl)-1\].
+
+
+### `kd`
+
+```python
+def kd(chl, wavelengths=array([...]), acdom400=None, light='rte')
+```
+
+Spectral Kd of the model.
+
+**Parameters**
+
+
+`chl` : *float*
+:   Chl \[mg m-3\].
+
+`wavelengths` : *array_like, optional*
+:   Wavelengths \[nm\]. Default 5 nm.
+
+`acdom400` : *float, optional*
+:   CDOM absorption at 400 nm \[m-1\]; see `iops`.
+
+`light` : *{'rte', 'morel88'}, optional*
+:   Lee et al. (2005) from the IOPs at the PLUT sun position (default), or Kw + chi Chl^e of Morel (1988).
+
+
+**Returns**
+
+
+`ndarray`
+:   Kd \[m-1\].
+
+
+### `ed_shape`
+
+```python
+def ed_shape(wavelengths=array([...]))
+```
+
+Return the EdLUT, the surface quanta spectrum at noon on day 181 at 50 N.
+
+**Parameters**
+
+
+`wavelengths` : *array_like, optional*
+:   Wavelengths \[nm\]. Default 5 nm.
+
+
+**Returns**
+
+
+`ndarray`
+:   Spectral weights \[nm-1\] with ``trapezoid(w, wavelengths) = 1``.
+
+
+### `smyth05`
+
+```python
+def smyth05(PAR, chl, lat, yd, sst, acdom400=None, light='rte', astar='fixed', phi_max=0.06, beta=0.01, dz=1.0, nt=48, zmax=300.0, wavelengths=array([...]), full_output=False)
+```
+
+Daily NPP of the Smyth et al. (2005) model.
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR just above the surface \[mol photons m-2 d-1\].
+
+`chl` : *float*
+:   Surface Chl, uniform with depth \[mg m-3\].
+
+`lat` : *float*
+:   Latitude \[degrees north\], for the day length.
+
+`yd` : *float*
+:   Day of the year.
+
+`sst` : *float*
+:   Temperature \[degrees C\].
+
+`acdom400` : *float, optional*
+:   CDOM absorption at 400 nm \[m-1\]. Default: the "missing" entry (Eqs. 15-16).
+
+`light` : *{'rte', 'morel88'}, optional*
+:   Kd model; see `kd`.
+
+`astar` : *{'fixed', 'chl'}, optional*
+:   Chl-specific absorption for photosynthesis; see `iops`.
+
+`phi_max` : *float, optional*
+:   Maximum quantum yield \[mol C (mol quanta)-1\]. Default 0.06.
+
+`beta` : *float, optional*
+:   Photoinhibition parameter. Default 0.01.
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 1 (Table 2).
+
+`nt` : *int, optional*
+:   Time steps over the day. Default 48.
+
+`zmax` : *float, optional*
+:   Deepest depth \[m\]. Default 300 (Table 2).
+
+`wavelengths` : *array_like, optional*
+:   Wavelengths \[nm\]. Default 400-700 nm at 5 nm.
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP``, ``z``, ``pp_z`` \[mg C m-3 d-1\], ``PAR_z`` (noon, umol m-2 s-1), ``zeu``, ``kd``, ``astar``, ``KPUR``, ``DL`` and the IOPs.
 
 
 ## `pp_models.models.son05`

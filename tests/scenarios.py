@@ -34,6 +34,7 @@ from pp_models.models import (
     morel91,
     ondrusek01,
     psm,
+    smyth05,
     son05,
     uitz10,
     vgpm,
@@ -94,5 +95,6 @@ def run_all(lat, yd, par, chl, sst, mld, no3):
         "balch92": balch92.balch92(chl, sst),
         "hill13": hill13.hill13(chl, kd, mld),
         "globcolour": globcolour.globcolour(par, chl, lat, yd, sst, mld),
+        "smyth05": smyth05.smyth05(par, chl, lat, yd, sst),
     }
     return {k: float(np.asarray(v)) for k, v in out.items()}
