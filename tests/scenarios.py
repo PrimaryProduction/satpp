@@ -17,7 +17,9 @@ from pp_models.models import (
     cafe,
     cbpm,
     cbpm05,
+    dierssen00,
     drpp,
+    eppley85,
     goci_abpm,
     hirata09,
     hirawake,
@@ -80,5 +82,8 @@ def run_all(lat, yd, par, chl, sst, mld, no3):
         "son05": son05.son05(par, chl, "MYS", 5, lat, yd, sd=6.0),
         "asaoka20": asaoka20.asaoka20(par, chl, 0.24),
         "ysvgpm": kosc_vgpm.kosc_vgpm(par, chl, sst, lat, yd, sd=6.0),
+        "eppley85": eppley85.eppley85(chl),
+        "berger89": eppley85.eppley85(chl, version="berger89"),
+        "dierssen00": dierssen00.dierssen00(par, chl, lat, yd),
     }
     return {k: float(np.asarray(v)) for k, v in out.items()}

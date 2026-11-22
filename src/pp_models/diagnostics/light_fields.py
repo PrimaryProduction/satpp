@@ -31,7 +31,7 @@ from ..chlorophyll import profiles, uitz2006
 from ..light import surface, underwater
 from ..light.spectra import PAR_SPECTRUM, par_spectrum
 from ..light.underwater import propagate, refracted_mu
-from ..models import abpm, cafe, cbpm, marra03, wrm
+from ..models import abpm, cafe, cbpm, dierssen00, marra03, wrm
 from ..models import arrigo08 as _arrigo
 from ..optics import case1, water
 from ..optics.attenuation import austin_petzold_1986, kd_lee2005, kdpar_morel2007
@@ -632,6 +632,27 @@ def vgpm_family(chl, **_):
     zeu = float(zeu_morel_berthon1989(chl))
     return _broad("VGPM family (implied)",
                   "only Zeu (Morel & Berthon 1989); K = 4.6/Zeu implied",
+                  4.6 / zeu, zeu=zeu)
+
+
+def dierssen(chl, **_):
+    """Dierssen et al. (2000): only Zeu = 48.8 Chl^-0.36, with K = 4.6 / Zeu implied.
+
+    Parameters
+    ----------
+    chl : float
+        Surface Chl [mg m-3].
+    **_
+        Other scenario keywords, ignored.
+
+    Returns
+    -------
+    dict
+        Light field (see the module docstring).
+    """
+    zeu = float(dierssen00.zeu_dierssen2000(chl))
+    return _broad("Dierssen 2000 (implied)",
+                  "only Zeu = 48.8 Chl^-0.36 (Dierssen 2000); K = 4.6/Zeu implied",
                   4.6 / zeu, zeu=zeu)
 
 

@@ -66,8 +66,10 @@ website:
               - model_notebooks/abpm.ipynb
               - model_notebooks/zoffoli18.ipynb
               - model_notebooks/hirata09.ipynb
+              - model_notebooks/eppley85.ipynb
               - model_notebooks/vgpm.ipynb
               - model_notebooks/kameda05.ipynb
+              - model_notebooks/dierssen00.ipynb
               - model_notebooks/hirawake.ipynb
               - model_notebooks/drpp.ipynb
               - model_notebooks/cbpm05.ipynb

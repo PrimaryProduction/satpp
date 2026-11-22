@@ -16,7 +16,9 @@ IOPs come from Chl with the Case-1 relations of `pp_models.optics.case1`, and Kd
 from Chl with Morel & Maritorena (2001). The light fields are those of
 `pp_models.diagnostics.light_fields`, normalised by PAR just below the surface.
 The geostationary models are run in the same scenarios although their parameters are
-for Korean waters. CbPM2 is run without a nitracline (zno3 = 0).
+for Korean waters, and Dierssen 2000 although its parameters are for Antarctic waters.
+Eppley 1985 has no depth at all; its column total is drawn to the Morel & Berthon (1989)
+euphotic depth. CbPM2 is run without a nitracline (zno3 = 0).
 """
 import datetime as dt
 from functools import lru_cache
@@ -38,7 +40,9 @@ from ..models import (
     cafe,
     cbpm,
     cbpm05,
+    dierssen00,
     drpp,
+    eppley85,
     goci_abpm,
     hirata09,
     hirawake,
@@ -57,6 +61,7 @@ from ..models import (
 )
 from ..optics import attenuation
 from ..optics.case1 import giop_inputs
+from ..optics.euphotic import zeu_morel_berthon1989
 from . import light_fields
 
 SCENARIOS = [("Gyre summer", 25.0, 180, 45.0, 0.07, 26.0, 30.0, 0.05),
@@ -90,9 +95,11 @@ MODELS = {
     "vgpm": ("VGPM", "vgpm_family", "none", "daily"),
     "kameda05": ("Kameda–Ishizaka", "vgpm_family", "none", "daily"),
     "kosc_vgpm": ("YSVGPM", "vgpm_family", "none", "daily"),
+    "dierssen00": ("Dierssen 2000", "dierssen", "none", "daily"),
     "drpp": ("DRPP", "kpar_morel", "none", "daily"),
     "son05": ("Son 2005", "kpar_morel", "none", "sine"),
     "asaoka20": ("Asaoka 2020", "kpar_morel", "none", "daily"),
+    "eppley85": ("Eppley 1985", None, "none", "daily"),
     "cbpm05": ("CbPM 2005", "k490_only", "none", "daily"),
     "cbpm2": ("CbPM2", "cbpm2", "none", "daily"),
     "arteaga16": ("Arteaga 2016", "k490_only", "none", "daily"),
@@ -274,6 +281,12 @@ def production(key, k):
     if key == "kosc_vgpm":
         o = kosc_vgpm.kosc_vgpm(par, chl, sst, lat, yd, full_output=True)
         return col(o["NPP"], o["zeu"])
+    if key == "dierssen00":
+        o = dierssen00.dierssen00(par, chl, lat, yd, full_output=True)
+        return col(o["NPP"], o["zeu"])
+    if key == "eppley85":
+        # no depth in the model: drawn to the Morel & Berthon (1989) Zeu for display
+        return col(eppley85.eppley85(chl), zeu_morel_berthon1989(chl))
     if key == "asaoka20":
         o = asaoka20.asaoka20(par, chl / asaoka20.CHL_FACTOR, x["kpar"],
                               full_output=True)
