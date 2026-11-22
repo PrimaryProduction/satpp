@@ -12,6 +12,8 @@ Modules
 -------
 light_fields
     The noon underwater light field of each model.
+model_pages
+    The standard figures of the model pages (imported on demand, needs matplotlib).
 ```
 
 ## `pp_models.diagnostics.light_fields`
@@ -560,4 +562,173 @@ Light fields of every model for one scenario.
 
 `list of dict`
 :   Spectral models first, then broadband ones.
+
+
+## `pp_models.diagnostics.model_pages`
+
+
+```text
+Standard figures that make the individual model pages comparable.
+
+Every model page shows the same four sections, modelled on the PSM page: phytoplankton
+absorption, surface light, light with depth (spectral and PAR) and production with
+depth. Each figure shows the model in the three standard scenarios, with the other
+models in grey behind it, on the same axes and colour scales for every model.
+
+The scenarios are those of the regression tests and the component pages
+(name, latitude, day of year, daily PAR, Chl, SST, MLD, nitrate):
+
+    Gyre summer      25 N  day 180  PAR 45  Chl 0.07  SST 26  MLD  30  NO3  0.05
+    Subpolar bloom   50 N  day 150  PAR 40  Chl 1.5   SST 11  MLD  20  NO3  8
+    Subpolar winter  50 N  day  20  PAR  6  Chl 0.4   SST  9  MLD 250  NO3 12
+
+IOPs come from Chl with the Case-1 relations of `pp_models.optics.case1`, and Kd(490)
+from Chl with Morel & Maritorena (2001). The light fields are those of
+`pp_models.diagnostics.light_fields`, normalised by PAR just below the surface.
+The geostationary models are run in the same scenarios although their parameters are
+for Korean waters.
+```
+
+### `absorption_profile`
+
+```python
+def absorption_profile(key, k)
+```
+
+Phytoplankton absorption at 443 nm against depth, as the model uses it.
+
+**Parameters**
+
+
+`key` : *str*
+:   Model key (see `MODELS`).
+
+`k` : *int*
+:   Index into `SCENARIOS`.
+
+
+**Returns**
+
+
+`z, aph` : *ndarray or None*
+:   Depths \[m\] and absorption at 443 nm (or the broadband value) \[m-1\]; None for a model without an absorption term.
+
+
+### `diurnal_course`
+
+```python
+def diurnal_course(key, k, n=200)
+```
+
+Surface PAR through the day as the model distributes it.
+
+**Parameters**
+
+
+`key` : *str*
+:   Model key (see `MODELS`).
+
+`k` : *int*
+:   Index into `SCENARIOS`.
+
+`n` : *int, optional*
+:   Number of points between sunrise and sunset. Default 200.
+
+
+**Returns**
+
+
+`hours` : *ndarray*
+:   Solar time \[h\].
+
+`frac` : *ndarray*
+:   Share of the daily PAR per hour \[h-1\]; for a daily model, the daylight mean (the model itself has no diel cycle).
+
+
+### `plot_absorption`
+
+```python
+def plot_absorption(key)
+```
+
+Phytoplankton absorption a_ph(z, lambda) and a_ph(443) against depth.
+
+**Parameters**
+
+
+`key` : *str*
+:   Model key (see `MODELS`).
+
+
+**Returns**
+
+
+`Figure`
+:   Top row: a_ph(z, lambda) per scenario on a common log colour scale. Bottom row: a_ph(443) against depth, the other models in grey.
+
+
+### `plot_surface_light`
+
+```python
+def plot_surface_light(key)
+```
+
+Spectrum just below the surface and the course of surface PAR over the day.
+
+**Parameters**
+
+
+`key` : *str*
+:   Model key (see `MODELS`).
+
+
+**Returns**
+
+
+`Figure`
+:   Left: E(0-, lambda) / PAR(0-) at noon with the ASTM G173 shape in grey. Right: share of the daily PAR per hour against solar time.
+
+
+### `plot_light`
+
+```python
+def plot_light(key)
+```
+
+Spectral irradiance and PAR against depth.
+
+**Parameters**
+
+
+`key` : *str*
+:   Model key (see `MODELS`).
+
+
+**Returns**
+
+
+`Figure`
+:   Top row: E(z, lambda) / PAR(0-) per scenario on a common log colour scale, with the model's euphotic depth (white). Bottom row: PAR(z) / PAR(0-), the other models in grey.
+
+
+### `plot_production`
+
+```python
+def plot_production(key)
+```
+
+Daily production against depth in the three scenarios.
+
+**Parameters**
+
+
+`key` : *str*
+:   Model key (see `MODELS`).
+
+
+**Returns**
+
+
+`Figure`
+:   One panel per scenario; column models are drawn as a uniform layer to their euphotic depth, and the other models are shown in grey.
 
