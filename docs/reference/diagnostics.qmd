@@ -1168,3 +1168,47 @@ Daily production against depth in the three scenarios.
 `Figure`
 :   One panel per scenario; column models are drawn as a uniform layer to their euphotic depth, and the other models are shown in grey.
 
+
+### `plot_npp_summary`
+
+```python
+def plot_npp_summary(keys)
+```
+
+Column NPP of many models in the three scenarios, as a dot plot.
+
+**Parameters**
+
+
+`keys` : *list of str*
+:   Model keys (see `MODELS`). Models that only give a surface rate are left out.
+
+
+**Returns**
+
+
+`Figure`
+:   One row per model, sorted by the geometric mean over the scenarios, with the column NPP on a log axis. Values below the axis are drawn at its edge as open triangles.
+
+
+### `plot_absorption_uniform`
+
+```python
+def plot_absorption_uniform(groups)
+```
+
+Absorption of the models whose a_ph does not change with depth.
+
+**Parameters**
+
+
+`groups` : *list of (str, str)*
+:   Label and model key for each model or group of identical models.
+
+
+**Returns**
+
+
+`Figure`
+:   Top row: the surface a_ph(lambda) of the spectral models per scenario. Bottom row: a_ph(443) per model (a dot for each scenario panel).
+

@@ -800,3 +800,80 @@ def plot_production(key):
         a.legend(fontsize=8, loc="lower right")
     ax[0].set_ylabel("Depth (m)")
     return fig
+
+
+def plot_npp_summary(keys):
+    """Column NPP of many models in the three scenarios, as a dot plot.
+
+    Parameters
+    ----------
+    keys : list of str
+        Model keys (see `MODELS`). Models that only give a surface rate are left out.
+
+    Returns
+    -------
+    Figure
+        One row per model, sorted by the geometric mean over the scenarios, with
+        the column NPP on a log axis. Values below the axis are drawn at its edge
+        as open triangles.
+    """
+    floor = 10.0
+    rows = []
+    for key in keys:
+        res = [production(key, k) for k in range(len(SCENARIOS))]
+        if any(r[2] == "surface" for r in res):
+            continue
+        rows.append((MODELS[key][0], [r[3] for r in res]))
+    rows.sort(key=lambda r: np.mean(np.log(np.maximum(r[1], floor))))
+    fig, ax = plt.subplots(figsize=(8, 0.26 * len(rows) + 1.4), layout="constrained")
+    y = np.arange(len(rows))
+    for k, sc in enumerate(SCENARIOS):
+        v = np.array([r[1][k] for r in rows])
+        low = v < floor
+        ax.scatter(v[~low], y[~low], color=SCENARIO_COLORS[k], s=30, zorder=3,
+                   label=sc[0], edgecolor="w", linewidth=0.8)
+        ax.scatter(np.full(low.sum(), floor), y[low], marker="<", s=30, zorder=3,
+                   facecolor="none", edgecolor=SCENARIO_COLORS[k])
+    ax.set_yticks(y, [r[0] for r in rows], fontsize=8)
+    top = max(max(r[1]) for r in rows) * 1.4
+    ax.set(xscale="log", xlim=(floor * 0.9, top), ylim=(-0.7, len(rows) - 0.3),
+           xlabel="Column NPP (mg C m$^{-2}$ d$^{-1}$)")
+    ax.legend(fontsize=8, loc="lower right")
+    return fig
+
+
+def plot_absorption_uniform(groups):
+    """Absorption of the models whose a_ph does not change with depth.
+
+    Parameters
+    ----------
+    groups : list of (str, str)
+        Label and model key for each model or group of identical models.
+
+    Returns
+    -------
+    Figure
+        Top row: the surface a_ph(lambda) of the spectral models per scenario.
+        Bottom row: a_ph(443) per model (a dot for each scenario panel).
+    """
+    n = len(groups)
+    fig, ax = plt.subplots(2, 3, figsize=(12, 3.4 + 0.24 * n), layout="constrained",
+                           gridspec_kw=dict(height_ratios=[1.0, 0.25 + 0.06 * n]))
+    cmap = plt.get_cmap("tab10" if len(groups) <= 10 else "tab20")
+    y = np.arange(len(groups))
+    for k, sc in enumerate(SCENARIOS):
+        a, b = ax[0, k], ax[1, k]
+        for i, (label, key) in enumerate(groups):
+            col = cmap(i % cmap.N)
+            if MODELS[key][2] == "spectral":
+                f = light_field(key, k)
+                a.plot(f["wl"], f["aph"][0], color=col, lw=1.6, label=label)
+            z, p = absorption_profile(key, k)
+            b.scatter(p[0], i, color=col, s=30, zorder=3)
+        a.set(title=sc[0], xlabel="Wavelength (nm)", yscale="log", xlim=(400, 700))
+        b.set(xscale="log", xlim=(1e-3, 0.3), xlabel="$a_{ph}(443)$ (m$^{-1}$)",
+              ylim=(len(groups) - 0.5, -0.5))
+        b.set_yticks(y, [g[0] for g in groups] if k == 0 else [], fontsize=8)
+    ax[0, 0].set_ylabel("$a_{ph}(0, \\lambda)$ (m$^{-1}$)")
+    ax[0, 2].legend(fontsize=7, loc="upper left", bbox_to_anchor=(1.02, 1.0))
+    return fig
