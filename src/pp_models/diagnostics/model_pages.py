@@ -84,6 +84,20 @@ from . import light_fields
 SCENARIOS = [("Gyre summer", 25.0, 180, 45.0, 0.07, 26.0, 30.0, 0.05),
              ("Subpolar bloom", 50.0, 150, 40.0, 1.5, 11.0, 20.0, 8.0),
              ("Subpolar winter", 50.0, 20, 6.0, 0.4, 9.0, 250.0, 12.0)]
+FAMILIES = {
+    "Chl only": ["eppley85", "hill13"],
+    "Chl × P–E curve": ["psm", "vgpm", "kameda05", "kahru09", "brewin17",
+                        "curran18", "tripathy12", "asanuma", "hoepffner94",
+                        "dierssen00", "howard_yoder", "carr02", "balch92", "drpp",
+                        "son05", "asaoka20", "kosc_vgpm"],
+    "Chl × absorbed light": ["morel_berthon89", "morel91", "smyth05", "globcolour",
+                             "uitz10", "belanger13"],
+    "Absorption × quantum yield": ["kiefer_mitchell", "marra03", "ondrusek01", "abpm",
+                                   "zoffoli18", "cafe", "wrm", "hirawake", "hirata09",
+                                   "goci_abpm", "barnes14", "ma14"],
+    "Carbon × growth rate": ["arrigo98", "arrigo08", "cbpm05", "cbpm2", "arteaga16",
+                             "fox20", "fox22"],
+}
 SCENARIO_COLORS = ["#2a78d6", "#eb6834", "#1baf7a"]
 ZMAX = 150.0
 APH_NORM = LogNorm(1e-4, 1e-1)
@@ -200,6 +214,42 @@ def light_field(key, k):
     if fname is None:
         return None
     x = _inputs(SCENARIOS[k])
+    keys = ("chl", "lat", "yd", "sst", "mld", "PAR", "kd490", "aph_443", "adg_443",
+            "bbp_443", "bbp_s")
+    return getattr(light_fields, fname)(**{n: x[n] for n in keys})
+
+
+def light_field_at(key, lat, yd, PAR, chl, sst, mld, no3=1.0):
+    """Light field of a model for arbitrary inputs.
+
+    Parameters
+    ----------
+    key : str
+        Model key (see `MODELS`).
+    lat : float
+        Latitude [degrees north].
+    yd : float
+        Day of the year.
+    PAR : float
+        Daily PAR [mol photons m-2 d-1].
+    chl : float
+        Surface Chl [mg m-3].
+    sst : float
+        Temperature [°C].
+    mld : float
+        Mixed-layer depth [m].
+    no3 : float, optional
+        Surface nitrate [µM]. Default 1.
+
+    Returns
+    -------
+    dict or None
+        As `light_field`; the Case-1 IOPs and Kd(490) are derived from `chl`.
+    """
+    fname = MODELS[key][1]
+    if fname is None:
+        return None
+    x = _inputs(("", lat, yd, PAR, chl, sst, mld, no3))
     keys = ("chl", "lat", "yd", "sst", "mld", "PAR", "kd490", "aph_443", "adg_443",
             "bbp_443", "bbp_s")
     return getattr(light_fields, fname)(**{n: x[n] for n in keys})
