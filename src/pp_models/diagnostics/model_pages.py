@@ -59,6 +59,7 @@ from ..models import (
     kameda05,
     kiefer_mitchell,
     kosc_vgpm,
+    ma14,
     marra03,
     morel91,
     morel_berthon89,
@@ -101,6 +102,7 @@ MODELS = {
     "brewin17": ("Brewin 2017", "brewin17_", "none", "sine"),
     "curran18": ("Curran 2018", "curran18_", "none", "sine"),
     "barnes14": ("Barnes 2014", "kpar_morel", "none", "daily"),
+    "ma14": ("Ma 2014", "ma14_", "spectral", "daily"),
     "wrm": ("WRMe", "wrm_", "spectral", "sine"),
     "cafe": ("CAFE", "cafe_", "spectral", "sine"),
     "abpm": ("AbPM", "abpm_", "spectral", "daily"),
@@ -128,6 +130,23 @@ MODELS = {
     "cbpm2": ("CbPM2", "cbpm2", "none", "daily"),
     "arteaga16": ("Arteaga 2016", "k490_only", "none", "daily"),
 }
+
+
+def nitracline(no3):
+    """Nitracline depth for the scenarios, for Ma et al. (2014).
+
+    Parameters
+    ----------
+    no3 : float
+        Surface nitrate [µM].
+
+    Returns
+    -------
+    float
+        0 m where surface nitrate is at least 0.5 µM (the paper's threshold), else
+        100 m, a typical subtropical nitracline (an assumption of these pages).
+    """
+    return 0.0 if no3 >= 0.5 else 100.0
 
 
 def _inputs(scenario):
@@ -274,6 +293,9 @@ def production(key, k):
     if key in ("brewin17", "curran18"):
         o = brewin17.brewin17(par, chl, lat, yd, mld, version=key, full_output=True)
         return prof(o["z"], o["pp_z"].sum(0), o["NPP"])
+    if key == "ma14":
+        o = ma14.ma14(par, iop["aph_443"], kd, nitracline(x["no3"]), full_output=True)
+        return prof(o["z"][o["z"] <= o["zeu"]], o["pp_z"][o["z"] <= o["zeu"]], o["NPP"])
     if key == "barnes14":
         o = barnes14.barnes14(par, float(barnes14.aph665_bricaud(chl)), x["kpar"],
                               full_output=True)

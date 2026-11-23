@@ -73,6 +73,7 @@ website:
               - model_notebooks/kiefer_mitchell.ipynb
               - model_notebooks/marra03.ipynb
               - model_notebooks/abpm.ipynb
+              - model_notebooks/ma14.ipynb
               - model_notebooks/cafe.ipynb
               - model_notebooks/drpp.ipynb
               - model_notebooks/cbpm2.ipynb

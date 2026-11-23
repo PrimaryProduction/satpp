@@ -2,7 +2,7 @@
 title: "Families and lineage"
 ---
 
-The 37 models descend from a handful of ideas. Most later models keep the structure
+The 38 models descend from a handful of ideas. Most later models keep the structure
 of an earlier one and change one component: the light, the optics, the physiology
 or the biomass currency. The diagram shows the lineage as implemented in
 `pp_models`; solid arrows mean "builds on", dashed arrows "borrows a component from".
@@ -37,6 +37,7 @@ flowchart LR
     KM["Kiefer & Mitchell 1983"] --> ABPM["AbPM (Lee 1996, Wu 2024)"]
     KM --> MAR["Marra 2003"]
     ABPM --> ZOF["Zoffoli 2018"]
+    ABPM --> MA14["Ma 2014 (nitracline yield)"]
     ABPM --> GOCI["GOCI AbPM 2022"]
     OND["Ondrusek 2001"]
     CAFE["CAFE 2016"]
@@ -98,7 +99,7 @@ treats depth and where it was made to work:
   Carr 2002 variant, Balch 1992, Hirawake, Hirata (a surface rate only), CbPM 2005 and Arteaga.
 * **Global depth-resolved models.** Light and production are computed at each depth
   and integrated: the PSM, Morel, Smyth 2005, the CMEMS GlobColour product, Uitz,
-  Kiefer–Mitchell, Marra, AbPM, CAFE, DRPP and CbPM2.
+  Kiefer–Mitchell, Marra, AbPM, Ma 2014, CAFE, DRPP and CbPM2.
 * **Regional models.** Parameters fitted to one region, so outside it they are run
   for comparison only: Dierssen 2000 (Antarctic coastal waters), Arrigo 1998 (Southern
   Ocean) and 2008 (polar waters), Kahru 2009 (California Current), Brewin 2017

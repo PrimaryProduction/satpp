@@ -12,7 +12,7 @@ Chl x absorbed light
     Copernicus-GlobColour).
 Absorption x quantum yield
     kiefer_mitchell, marra03, ondrusek01, abpm, zoffoli18, cafe, wrm, hirawake,
-    hirata09, goci_abpm, barnes14 (absorption at 665 nm).
+    hirata09, goci_abpm, barnes14 (absorption at 665 nm), ma14.
 Carbon x growth rate
     arrigo08 (with arrigo98), cbpm05, cbpm (CbPM2), arteaga16.
 
@@ -44,6 +44,7 @@ from . import (  # noqa: F401
                kameda05,
                kiefer_mitchell,
                kosc_vgpm,
+               ma14,
                marra03,
                morel91,
                morel_berthon89,

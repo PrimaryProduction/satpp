@@ -33,6 +33,7 @@ from pp_models.models import (
     kameda05,
     kiefer_mitchell,
     kosc_vgpm,
+    ma14,
     marra03,
     morel91,
     morel_berthon89,
@@ -107,5 +108,6 @@ def run_all(lat, yd, par, chl, sst, mld, no3):
         "curran18": brewin17.curran18(par, chl, lat, yd),
         "barnes14": barnes14.barnes14(par, barnes14.aph665_bricaud(chl),
                                       kdpar_morel2007(kd)),
+        "ma14": ma14.ma14(par, iop["aph_443"], kd, 0.0 if no3 >= 0.5 else 100.0),
     }
     return {k: float(np.asarray(v)) for k, v in out.items()}

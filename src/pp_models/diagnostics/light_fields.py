@@ -40,6 +40,7 @@ from ..models import (
     dierssen00,
     globcolour,
     howard_yoder,
+    ma14,
     marra03,
     smyth05,
     wrm,
@@ -468,6 +469,41 @@ def arrigo98(chl, lat, yd, sst, dz=1.0, zmax=250.0, **_):
     f["label"] = "Arrigo 1998"
     f["optics"] = "Kd = (a + bb)/mu with Arrigo's detritus and CDOM terms, uniform Chl"
     return f
+
+
+def ma14_(aph_443, kd490, PAR, dz=0.5, zmax=250.0, **_):
+    """Ma et al. (2014): Austin & Petzold Kd(l) from Kd(490), Lee 1998 a_ph.
+
+    Parameters
+    ----------
+    aph_443 : float
+        Phytoplankton absorption at 443 nm [m-1].
+    kd490 : float
+        Kd(490) [m-1].
+    PAR : float
+        Daily PAR [mol photons m-2 d-1], for the euphotic depth.
+    dz : float, optional
+        Depth step [m]. Default 0.5.
+    zmax : float, optional
+        Deepest depth [m]. Default 250.
+    **_
+        Other scenario keywords, ignored.
+
+    Returns
+    -------
+    dict
+        Light field (see the module docstring).
+    """
+    wl = ma14.WAVELENGTHS
+    z = np.arange(0, zmax + dz / 2, dz)
+    aph = aph_spectrum_lee1998(aph_443, wl)
+    Kd = austin_petzold_1986(wl, kd490)
+    Ed = _norm(par_spectrum(wl) * np.exp(-np.outer(z, Kd)), wl)
+    zeu = ma14.ma14(PAR, aph_443, kd490, full_output=True)["zeu"]
+    return _finish("Ma 2014", "Austin & Petzold Kd(l) scaled from Kd(490)", z, wl,
+                   np.broadcast_to(aph, (z.size, wl.size)),
+                   np.broadcast_to(Kd, (z.size, wl.size)),
+                   Ed, np.trapezoid(Ed, wl, axis=1), zeu)
 
 
 def wrm_(chl, aph_443, kd490, dz=0.5, zmax=250.0, **_):

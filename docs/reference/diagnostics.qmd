@@ -390,6 +390,43 @@ Arrigo et al. (1998): the Arrigo 2008 Kd with Chl uniform with depth.
 :   Light field (see the module docstring).
 
 
+### `ma14_`
+
+```python
+def ma14_(aph_443, kd490, PAR, dz=0.5, zmax=250.0, **_)
+```
+
+Ma et al. (2014): Austin & Petzold Kd(l) from Kd(490), Lee 1998 a_ph.
+
+**Parameters**
+
+
+`aph_443` : *float*
+:   Phytoplankton absorption at 443 nm \[m-1\].
+
+`kd490` : *float*
+:   Kd(490) \[m-1\].
+
+`PAR` : *float*
+:   Daily PAR \[mol photons m-2 d-1\], for the euphotic depth.
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 0.5.
+
+`zmax` : *float, optional*
+:   Deepest depth \[m\]. Default 250.
+
+`**_`
+:   Other scenario keywords, ignored.
+
+
+**Returns**
+
+
+`dict`
+:   Light field (see the module docstring).
+
+
 ### `wrm_`
 
 ```python
@@ -875,6 +912,28 @@ Howard–Yoder, the shallower of MLD and Zeu for Hill 2013, and 4.6 / K for Balc
 whose model has only K. Hill 2013 has parameters for the Arctic. CbPM2 is run
 without a nitracline (zno3 = 0).
 ```
+
+### `nitracline`
+
+```python
+def nitracline(no3)
+```
+
+Nitracline depth for the scenarios, for Ma et al. (2014).
+
+**Parameters**
+
+
+`no3` : *float*
+:   Surface nitrate \[µM\].
+
+
+**Returns**
+
+
+`float`
+:   0 m where surface nitrate is at least 0.5 µM (the paper's threshold), else 100 m, a typical subtropical nitracline (an assumption of these pages).
+
 
 ### `absorption_profile`
 
