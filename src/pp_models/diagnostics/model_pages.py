@@ -38,6 +38,7 @@ from ..models import (
     abpm,
     arrigo08,
     arteaga16,
+    asanuma,
     asaoka20,
     balch92,
     barnes14,
@@ -55,6 +56,7 @@ from ..models import (
     hill13,
     hirata09,
     hirawake,
+    hoepffner94,
     howard_yoder,
     kahru09,
     kameda05,
@@ -68,6 +70,7 @@ from ..models import (
     psm,
     smyth05,
     son05,
+    tripathy12,
     uitz10,
     vgpm,
     wrm,
@@ -106,6 +109,9 @@ MODELS = {
     "ma14": ("Ma 2014", "ma14_", "spectral", "daily"),
     "fox22": ("Fox 2022", "fox_", "none", "daily"),
     "fox20": ("Fox 2020", "fox_", "none", "daily"),
+    "asanuma": ("Asanuma 2000", "asanuma_", "none", "sine"),
+    "hoepffner94": ("Hoepffner 1994 (JRC)", "hoepffner94_", "spectral", "psm"),
+    "tripathy12": ("Tripathy 2012 (VGPM-AB)", "kpar_morel", "none", "daily"),
     "wrm": ("WRMe", "wrm_", "spectral", "sine"),
     "cafe": ("CAFE", "cafe_", "spectral", "sine"),
     "abpm": ("AbPM", "abpm_", "spectral", "daily"),
@@ -296,6 +302,15 @@ def production(key, k):
     if key in ("brewin17", "curran18"):
         o = brewin17.brewin17(par, chl, lat, yd, mld, version=key, full_output=True)
         return prof(o["z"], o["pp_z"].sum(0), o["NPP"])
+    if key == "asanuma":
+        o = asanuma.asanuma(par, chl, sst, lat, yd, full_output=True)
+        return prof(o["z"], o["pp_z"], o["NPP"])
+    if key == "hoepffner94":
+        o = hoepffner94.hoepffner94(par, chl, lat, yd, full_output=True)
+        return prof(o["z"], o["pp_z"], o["NPP"])
+    if key == "tripathy12":
+        zeu = 4.6 / x["kpar"]
+        return col(tripathy12.tripathy12(par, chl, zeu), zeu)
     if key in ("fox22", "fox20"):
         b470 = iop["bbp_443"] * (443.0 / 470.0) ** iop["bbp_s"]
         o = fox22.fox22(par, chl, mld, lat, yd, b470,

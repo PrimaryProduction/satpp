@@ -40,6 +40,7 @@ from ..models import (
     dierssen00,
     fox22,
     globcolour,
+    hoepffner94,
     howard_yoder,
     ma14,
     marra03,
@@ -914,6 +915,64 @@ def fox_(chl, **_):
     k = float(fox22.kd_par(chl))
     return _broad("Fox 2022", "K_PAR = 0.0166 + 0.0773 Chl^0.6715 (Morel et al. 2007)",
                   k, zeu=4.6 / k)
+
+
+def asanuma_(chl, **_):
+    """Asanuma et al. (2000): PAR% = 10^[(-0.025 Chl - 0.017) z + 2].
+
+    Parameters
+    ----------
+    chl : float
+        Surface Chl [mg m-3].
+    **_
+        Other scenario keywords, ignored.
+
+    Returns
+    -------
+    dict
+        Light field (see the module docstring).
+    """
+    k = (0.025 * chl + 0.017) * np.log(10.0)
+    return _broad("Asanuma 2000", "K_PAR = ln(10) (0.025 Chl + 0.017), empirical", k,
+                  zeu=2.0 / (0.025 * chl + 0.017))
+
+
+def hoepffner94_(chl, lat, yd, province=5, dz=0.5, zmax=250.0, **_):
+    """Hoepffner et al. (1994): Prieur & Sathyendranath optics at noon.
+
+    Parameters
+    ----------
+    chl : float
+        Surface Chl [mg m-3].
+    lat : float
+        Latitude [degrees north].
+    yd : float
+        Day of the year.
+    province : int, optional
+        Province 1-5. Default 5 (uniform Chl).
+    dz : float, optional
+        Depth step [m]. Default 0.5.
+    zmax : float, optional
+        Deepest depth [m]. Default 250.
+    **_
+        Other scenario keywords, ignored.
+
+    Returns
+    -------
+    dict
+        Light field (see the module docstring). The mean cosine is that of direct
+        noon light after refraction.
+    """
+    wl = np.asarray(config.wavelengths, float)
+    z = np.arange(0, zmax + dz / 2, dz)
+    B = hoepffner94.chl_profile(chl, z, province)
+    aph, at, bbt = hoepffner94.iops(B, wl)
+    mu = float(refracted_mu(solar_cosine(lat, yd, 0.5)))
+    K = (at + bbt) / mu
+    tau = np.vstack([np.zeros(wl.size), np.cumsum(K[:-1] * dz, axis=0)])
+    Ed = _norm(par_spectrum(wl) * np.exp(-tau), wl)
+    return _finish("Hoepffner 1994", "Prieur & Sathyendranath IOPs, (a + bb) / mu",
+                   z, wl, aph, K, Ed, np.trapezoid(Ed, wl, axis=1))
 
 
 def k490_zeu(kd490, **_):

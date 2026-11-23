@@ -20,8 +20,14 @@ Sign of the cubic term: Eq. 9 as printed has +8.0e-5 T^3 in the large term, but 
 
 Chl_small: if Chl <= Chl_small all Chl is small (Chl_large = 0). Default Chl_small = 0.2
 mg m-3 (the middle envelope in Fig. 2); the paper requires the user to choose it.
-Zeu from Morel & Berthon (1989) as in the VGPM (pp_models.optics.euphotic). Returns
+Zeu from Morel & Berthon (1989) as in the VGPM (pp_models.optics.euphotic). Joo et al.
+(2015) ran the model for the East/Japan Sea with Zeu = 4.6 / Kd(490) from MODIS instead
+(``kd490=``); their Eq. 2 prints the cubic with the minus sign used here. Returns
 mg C m-2 d-1.
+
+Joo, H., Son, S., Park, J.-W., Kang, J. J., Jeong, J.-Y., Lee, C.-I., Kang, C.-K. &
+Lee, S. H. (2015). Long-term pattern of primary productivity in the East/Japan Sea
+based on ocean color data derived from MODIS-Aqua. Remote Sens. 8, 25.
 """
 import numpy as np
 
@@ -97,7 +103,7 @@ def pbopt_small(T, chl_small):
     return pbopt_large(T) + _poly_small(T) / chl_small
 
 
-def kameda05(PAR, chl, sst, lat, yd, chl_small=0.2, full_output=False):
+def kameda05(PAR, chl, sst, lat, yd, chl_small=0.2, kd490=None, full_output=False):
     """Daily NPP of the size-fractionated VGPM of Kameda & Ishizaka (2005).
 
     Parameters
@@ -114,6 +120,9 @@ def kameda05(PAR, chl, sst, lat, yd, chl_small=0.2, full_output=False):
         Day of the year.
     chl_small : float, optional
         Chl in small cells, capped at the total [mg m-3]. Default 0.2.
+    kd490 : float, optional
+        Kd(490) [m-1]. If given, Zeu = 4.6 / Kd(490) (Joo et al. 2015) instead of
+        Morel & Berthon (1989).
     full_output : bool, optional
         Return a dict of intermediate fields instead of the column total.
 
@@ -127,7 +136,7 @@ def kameda05(PAR, chl, sst, lat, yd, chl_small=0.2, full_output=False):
     DL = daylength_hours(lat, yd)
     T = float(np.clip(sst, 0, 30))
     pb = float(pbopt(T, chl))
-    zeu = float(zeu_morel_berthon1989(chl))
+    zeu = float(zeu_morel_berthon1989(chl)) if kd490 is None else 4.6 / float(kd490)
     light = 0.66125 * PAR / (PAR + 4.1)
     NPP = light * pb * zeu * chl * DL
     if not full_output:

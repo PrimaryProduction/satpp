@@ -836,6 +836,71 @@ Fox et al. (2020, 2022): K_PAR from Chl (Morel et al. 2007), Zeu = 4.6 / K.
 :   Light field (see the module docstring).
 
 
+### `asanuma_`
+
+```python
+def asanuma_(chl, **_)
+```
+
+Asanuma et al. (2000): PAR% = 10^\[(-0.025 Chl - 0.017) z + 2\].
+
+**Parameters**
+
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`**_`
+:   Other scenario keywords, ignored.
+
+
+**Returns**
+
+
+`dict`
+:   Light field (see the module docstring).
+
+
+### `hoepffner94_`
+
+```python
+def hoepffner94_(chl, lat, yd, province=5, dz=0.5, zmax=250.0, **_)
+```
+
+Hoepffner et al. (1994): Prieur & Sathyendranath optics at noon.
+
+**Parameters**
+
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of the year.
+
+`province` : *int, optional*
+:   Province 1-5. Default 5 (uniform Chl).
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 0.5.
+
+`zmax` : *float, optional*
+:   Deepest depth \[m\]. Default 250.
+
+`**_`
+:   Other scenario keywords, ignored.
+
+
+**Returns**
+
+
+`dict`
+:   Light field (see the module docstring). The mean cosine is that of direct noon light after refraction.
+
+
 ### `k490_zeu`
 
 ```python

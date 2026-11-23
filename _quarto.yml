@@ -76,11 +76,14 @@ website:
               - model_notebooks/ma14.ipynb
               - model_notebooks/cafe.ipynb
               - model_notebooks/drpp.ipynb
+              - model_notebooks/asanuma.ipynb
               - model_notebooks/cbpm2.ipynb
               - model_notebooks/fox22.ipynb
           - section: "Regional models"
             contents:
               - model_notebooks/dierssen00.ipynb
+              - model_notebooks/tripathy12.ipynb
+              - model_notebooks/hoepffner94.ipynb
               - model_notebooks/kahru09.ipynb
               - model_notebooks/arrigo98.ipynb
               - model_notebooks/brewin17.ipynb

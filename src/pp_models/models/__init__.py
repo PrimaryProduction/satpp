@@ -4,7 +4,8 @@ Chl x P-I curve
     psm (Platt & Sathyendranath 1988; Kulk et al. 2020), vgpm, kameda05, drpp,
     son05, kosc_vgpm (YSVGPM), asaoka20, dierssen00, howard_yoder (and the Carr 2002
     variant), balch92, kahru09 (VGPM-CAL), brewin17 (size classes; with the
-    Curran 2018 shelf version).
+    Curran 2018 shelf version), asanuma, hoepffner94 (JRC, Mauritanian upwelling),
+    tripathy12 (Ariake Bay).
 Chl only
     eppley85 (Eppley et al. 1985; Berger 1989), hill13 (ArcPP).
 Chl x absorbed light
@@ -23,6 +24,7 @@ from . import (  # noqa: F401
                abpm,
                arrigo08,
                arteaga16,
+               asanuma,
                asaoka20,
                balch92,
                barnes14,
@@ -40,6 +42,7 @@ from . import (  # noqa: F401
                hill13,
                hirata09,
                hirawake,
+               hoepffner94,
                howard_yoder,
                kahru09,
                kameda05,
@@ -53,6 +56,7 @@ from . import (  # noqa: F401
                psm,
                smyth05,
                son05,
+               tripathy12,
                uitz10,
                vgpm,
                wrm,

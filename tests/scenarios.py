@@ -12,6 +12,7 @@ from pp_models.models import (
     abpm,
     arrigo08,
     arteaga16,
+    asanuma,
     asaoka20,
     balch92,
     barnes14,
@@ -29,6 +30,7 @@ from pp_models.models import (
     hill13,
     hirata09,
     hirawake,
+    hoepffner94,
     howard_yoder,
     kahru09,
     kameda05,
@@ -42,6 +44,7 @@ from pp_models.models import (
     psm,
     smyth05,
     son05,
+    tripathy12,
     uitz10,
     vgpm,
     wrm,
@@ -113,5 +116,9 @@ def run_all(lat, yd, par, chl, sst, mld, no3):
         "fox22": fox22.fox22(par, chl, mld, lat, yd,
                              iop["bbp_443"] * (443 / 470) ** iop["bbp_s"]),
         "fox20": fox22.fox20(par, chl, mld, lat, yd),
+        "asanuma": asanuma.asanuma(par, chl, sst, lat, yd),
+        "hoepffner94": hoepffner94.hoepffner94(par, chl, lat, yd),
+        "tripathy12": tripathy12.tripathy12(par, chl,
+                                            4.6 / kdpar_morel2007(kd)),
     }
     return {k: float(np.asarray(v)) for k, v in out.items()}

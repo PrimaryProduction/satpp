@@ -2,7 +2,7 @@
 title: "Families and lineage"
 ---
 
-The 40 models descend from a handful of ideas. Most later models keep the structure
+The 43 models descend from a handful of ideas. Most later models keep the structure
 of an earlier one and change one component: the light, the optics, the physiology
 or the biomass currency. The diagram shows the lineage as implemented in
 `pp_models`; solid arrows mean "builds on", dashed arrows "borrows a component from".
@@ -18,6 +18,9 @@ flowchart LR
     VGPM --> DRPP["DRPP 2023"]
     VGPM --> DIER["Dierssen 2000"]
     VGPM --> KAH["Kahru 2009 (VGPM-CAL)"]
+    VGPM --> TRIP["Tripathy 2012 (Ariake Bay)"]
+    PS88 --> HOEP["Hoepffner 1994 (JRC)"]
+    ASAN["Asanuma 2000 (NASDA)"]
     PS88 --> BRE["Brewin 2017 (size classes)"] --> CUR["Curran 2018 (UK shelf)"]
     HY["Howard–Yoder 1997"] --> CARR["Carr 2002"]
     BAL["Balch 1992"]
@@ -58,6 +61,7 @@ flowchart LR
   CB2 -.->|bbp carbon| FOX22
   PS88 -.->|P–E form| WRM
   EPP -.->|baseline| VGPM
+  VGPM -.->|P–E data| ASAN
   EPP -.->|Pm / K form| BAL
   MOR -.->|Case-1 optics, as implemented here| OND
   UITZ -.->|Uitz 2006 Chl profile| GC
@@ -83,7 +87,10 @@ places and seasons. From [Light curves](../../model_notebooks/light_curves.ipynb
 * **Region varies the parameters** in the PSM (province P–I parameters), Son
   (province parameters), Zoffoli (station fits), WRMe ($K_d(490)$ fits for the
   northern Gulf of Mexico), Dierssen 2000 (Antarctic coastal waters, with a constant
-  $P^B_{opt}$) and the GOCI models (Korean waters).
+  $P^B_{opt}$), Tripathy 2012 (Ariake Bay, also a constant $P^B_{opt}$), Hoepffner
+  1994 (Mauritanian upwelling provinces) and the GOCI models (Korean waters).
+* **Surface light varies the curve** in Asanuma 2000, whose light-limited slope rises
+  with the daily surface PAR.
 
 The three things a model can let vary (temperature, light history and the optics of
 the cells) map closely onto the three main families: Chl-based curves with a
@@ -101,12 +108,13 @@ treats depth and where it was made to work:
   Carr 2002 variant, Balch 1992, Hirawake, Hirata (a surface rate only), CbPM 2005 and Arteaga.
 * **Global depth-resolved models.** Light and production are computed at each depth
   and integrated: the PSM, Morel, Smyth 2005, the CMEMS GlobColour product, Uitz,
-  Kiefer–Mitchell, Marra, AbPM, Ma 2014, CAFE, DRPP, CbPM2 and Fox 2020 and 2022.
+  Kiefer–Mitchell, Marra, AbPM, Ma 2014, CAFE, DRPP, CbPM2, Fox 2020 and 2022, and
+  Asanuma 2000.
 * **Regional models.** Parameters fitted to one region, so outside it they are run
   for comparison only: Dierssen 2000 (Antarctic coastal waters), Arrigo 1998 (Southern
   Ocean) and 2008 (polar waters), Kahru 2009 (California Current), Brewin 2017
   (Atlantic Ocean), Curran 2018 (UK shelf seas), Barnes 2014 (Western English
-  Channel), Bélanger 2013 and ArcPP (Arctic), Ondrusek 2001 (North Pacific Subtropical Gyre), Zoffoli 2018 (station
+  Channel), Hoepffner 1994 (Mauritanian upwelling), Tripathy 2012 (Ariake Bay), Bélanger 2013 and ArcPP (Arctic), Ondrusek 2001 (North Pacific Subtropical Gyre), Zoffoli 2018 (station
   fits) and WRMe (northern Gulf of Mexico).
 * **Geostationary models.** Made for the hourly GOCI images over Korean waters: Son
   2005, GOCI AbPM, Asaoka 2020 and YSVGPM.

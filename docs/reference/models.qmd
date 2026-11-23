@@ -12,7 +12,8 @@ Chl x P-I curve
     psm (Platt & Sathyendranath 1988; Kulk et al. 2020), vgpm, kameda05, drpp,
     son05, kosc_vgpm (YSVGPM), asaoka20, dierssen00, howard_yoder (and the Carr 2002
     variant), balch92, kahru09 (VGPM-CAL), brewin17 (size classes; with the
-    Curran 2018 shelf version).
+    Curran 2018 shelf version), asanuma, hoepffner94 (JRC, Mauritanian upwelling),
+    tripathy12 (Ariake Bay).
 Chl only
     eppley85 (Eppley et al. 1985; Berger 1989), hill13 (ArcPP).
 Chl x absorbed light
@@ -683,6 +684,204 @@ Growth from `growth` in the mixed-layer light, times carbon from Chl and the opt
 
 `float or dict`
 :   Daily column NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and the `growth` fields, carbon ``C``, ``Ig``, ``D``, ``h``, ``npp_ml`` and ``zeu``.
+
+
+## `pp_models.models.asanuma`
+
+
+```text
+PAR-based depth- and time-resolved model of Asanuma et al. (2000).
+
+Asanuma, Tanaka, Matsumoto & Kawano (2000) built an empirical model from cruises in
+the Kuroshio and the western equatorial Pacific and from the Behrenfeld & Falkowski
+(1997) productivity database. It is the NASDA/JAXA model run on OCTS and SeaWiFS:
+
+    PP      = ∫∫ P^B(z, T, PAR(0)) C(z) PAR(0, t) / PAR(0, noon) dz dt     (Eq. 1)
+    PAR%(z)  = 10^[(-0.025 C0 - 0.017) z + 2]                               (Eq. 3)
+    C(z)     = [0.1 - 0.7 C0 exp(-0.8 PAR%)] exp(-0.8 PAR%) + C0           (Eq. 4)
+    P^B      = 20 [1 - exp(-0.01 a PAR%)] exp(-0.01 b PAR%)                 (Eq. 2)
+    a        = 0.1 s PAR(0) + i
+    s        = -0.0002 T^3 + 0.0072 T^2 - 0.0331 T + 0.3
+    i        =  0.0004 T^3 - 0.0196 T^2 + 0.2134 T - 0.6158
+    b        =  0.00113 T^3 - 0.0486 T^2 + 0.4811 T + 1.8818
+
+with PAR% the percentage of surface PAR, C0 surface Chl [mg m-3], T the SST [°C],
+PAR(0) the daily surface PAR [Ein m-2 d-1] and P^B in mg C (mg Chl)-1 h-1. The
+coefficients a (light limitation) and b (photoinhibition) were fitted to the
+Behrenfeld & Falkowski data between 5 and 27 °C. The light-limited slope therefore
+grows with the daily surface PAR, so P^B at a given PAR% is higher on brighter days.
+
+The time integral follows Asanuma et al. (2003): P^B is evaluated at the noon light
+field and scaled through the day by the surface PAR relative to noon. With a sine day
+that factor integrates to 2 DL / π hours.
+
+Eq. (4) is printed as [1 - {0.9 + 0.7 C0 exp(-0.8 PAR%)}] exp(-0.8 PAR%) + C0 in the
+2000 paper and as [0.1 - a C0 exp(-b PAR%)] exp(-b PAR%) + C0 (a = 0.7, b = 0.8) in
+2003; the two are the same. With PAR% in percent the correction only matters below
+about 5 % light, and C(z) tends to 0.1 + 0.3 C0 at depth: a deep maximum in
+oligotrophic water and a deep decrease where C0 > 0.14 mg m-3.
+
+Choices this module makes where the papers do not give the detail:
+  * The column is integrated to the 0.1 % light depth of Eq. (3).
+  * Where a < 0 (low PAR at low or high temperature) P^B is set to zero.
+  * Asanuma et al. (2003) added a Case-2 version with K_d(490). Its regression of
+    K_d on Chl (their Eq. 7, -exp(0.052 C0 - 0.06) + 1.1) gives K_d = 0.16 m-1 at
+    low Chl and negative values above 9 mg m-3, and the sign of the correction in
+    Eq. 10 would make turbid water clearer; it is not implemented.
+
+Asanuma, I., Tanaka, T., Matsumoto, K. & Kawano, T. (2000). Primary productivity model
+based on photosynthetically available radiation. Proc. SPIE 4154, 153-158.
+Asanuma, I., Nieke, J., Sasaoka, K., Matsumoto, K. & Kawano, T. (2003). Optical
+properties control primary productivity model on the East China Sea. Proc. SPIE 4892,
+312-319.
+
+Units: PAR mol photons m-2 d-1, Chl mg m-3, SST °C. Returns mg C m-2 d-1.
+```
+
+### `par_percent`
+
+```python
+def par_percent(chl, z)
+```
+
+Percentage of surface PAR at depth, Eq. (3).
+
+**Parameters**
+
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`z` : *array_like*
+:   Depths \[m\].
+
+
+**Returns**
+
+
+`ndarray`
+:   PAR(z) / PAR(0) \[%\].
+
+
+### `chl_profile`
+
+```python
+def chl_profile(chl, par_pct)
+```
+
+Chl profile from the light profile, Eq. (4).
+
+**Parameters**
+
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`par_pct` : *array_like*
+:   PAR \[% of surface\].
+
+
+**Returns**
+
+
+`ndarray`
+:   C(z) \[mg m-3\].
+
+
+### `coefficients`
+
+```python
+def coefficients(sst, par0)
+```
+
+Light-limitation and inhibition coefficients, Eqs. (2-1) to (2-2).
+
+**Parameters**
+
+
+`sst` : *float*
+:   Temperature \[°C\].
+
+`par0` : *float*
+:   Daily surface PAR \[mol photons m-2 d-1\].
+
+
+**Returns**
+
+
+`a, b` : *float*
+:   Coefficients of Eq. (2).
+
+
+### `pb`
+
+```python
+def pb(par_pct, sst, par0)
+```
+
+Chl-specific carbon fixation rate at noon, Eq. (2).
+
+**Parameters**
+
+
+`par_pct` : *array_like*
+:   PAR \[% of surface\].
+
+`sst` : *float*
+:   Temperature \[°C\].
+
+`par0` : *float*
+:   Daily surface PAR \[mol photons m-2 d-1\].
+
+
+**Returns**
+
+
+`ndarray`
+:   P^B \[mg C (mg Chl)-1 h-1\], zero where a < 0.
+
+
+### `asanuma`
+
+```python
+def asanuma(PAR, chl, sst, lat, yd, light_floor=0.1, dz=0.5, full_output=False)
+```
+
+Daily column NPP.
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR \[mol photons m-2 d-1\].
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`sst` : *float*
+:   Temperature \[°C\].
+
+`lat` : *float*
+:   Latitude \[degrees\].
+
+`yd` : *float*
+:   Day of year.
+
+`light_floor` : *float, optional*
+:   Integration down to this percentage of surface PAR. Default 0.1.
+
+`dz` : *float, optional*
+:   Depth step \[m\].
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP``, ``z``, ``par_pct``, ``chl_z``, ``pb`` \[mg C (mg Chl)-1 h-1\], ``pp_z`` \[mg C m-3 d-1\], ``hours`` (the effective light hours) and ``zmax``.
 
 
 ## `pp_models.models.asaoka20`
@@ -3205,6 +3404,160 @@ Daily NPP of the absorption-based VGPM of Hirawake et al. (2011).
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``abar_ph``, ``ARA``, ``popt_c``, ``zeu`` and ``DL``.
 
 
+## `pp_models.models.hoepffner94`
+
+
+```text
+JRC spectral model for the Mauritanian upwelling of Hoepffner et al. (1994).
+
+Hoepffner, Barker, Nykjaer, Sturm, Bricaud & Estrada (1994) adapted the
+Platt & Sathyendranath (1988) spectral model at the EC Joint Research Centre for the
+coastal upwelling off Mauritania (17-23° N), from CZCS chlorophyll. The same
+formalism, with province parameters for the global ocean, became the JRC global model
+(Mélin & Hoepffner 2004, 2011). Production is (their Eq. 1)
+
+    P(z, t) = B(z) P^B_m [1 - exp(-α^B I(z, t) / P^B_m)]
+
+with the light spectrally resolved from 400 to 700 nm and the light-limited slope
+weighted by the phytoplankton absorption spectrum, as in the PSM.
+
+Optics (Eqs. 6-9), Prieur & Sathyendranath (1981) and Sathyendranath & Platt (1988):
+
+    K(λ)     = [a_t(λ) + b_bt(λ)] / μ,   μ the mean cosine of direct and diffuse light
+    a_t      = a_w + a_ph + a_y,          a_y(440) = 0.2 a_t(440), slope 0.014 nm-1
+    a_ph(λ)  = B 0.355 / (6.103 + B) a*'_ph(λ)       (a*'_ph normalised at 440 nm)
+    b_ph(λ)  = [a_ph(550) + 0.12 B^0.63] - a_ph(λ)
+    b_bt     = 0.5 b_w + 0.01 b_ph
+
+Provinces (their Table 1, Fig. 4), with P^B_m in mg C (mg Chl)-1 h-1 and α^B in
+mg C (mg Chl)-1 h-1 (W m-2)-1:
+
+    1  coast to the 50 m isobath (turbid, Case 2)   uniform     P^B_m 1.5  α^B 0.03
+    2  shelf break, 50-200 m                          uniform     P^B_m 7.3  α^B 0.07
+    3  slope, 200-2000 m                              uniform     P^B_m 7.3  α^B 0.07
+    4  offshore north of Cape Blanc                   Gaussian    P^B_m 4.5  α^B 0.05
+                                                      z_m = 85 m, σ = 18 m, ρ = 2.3
+    5  offshore south of Cape Blanc                   uniform     P^B_m 4.5  α^B 0.05
+
+ρ is the ratio of the Gaussian peak height to the background Chl, so
+B(z) = B_0 [1 + ρ exp(-(z - z_m)^2 / 2σ^2)], with B_0 set by the surface Chl.
+
+Choices this module makes where the paper does not give the detail:
+  * Surface light is the PSM clear-sky model (Bird 1984) scaled to the daily PAR. The
+    paper used Gregg & Carder (1990) with the province atmospheres of Table 1
+    (airmass type, wind, humidity, visibility), which only change the surface
+    spectrum and its direct-diffuse split.
+  * a*'_ph(λ) is the Prieur & Sathyendranath (1981) shape used for Smyth et al.
+    (2005), and water absorption and scattering are those of the PSM.
+  * The column is integrated to 250 m or the bottom of the profile, with 12 time steps
+    between sunrise and sunset.
+
+Hoepffner, N., Barker, T., Nykjaer, L., Sturm, B., Bricaud, A. & Estrada, M. (1994).
+Use of an analytical model to determine the primary production from satellite data in
+a coastal upwelling environment. Oceanol. Acta 17, 431-442.
+
+Units: PAR mol photons m-2 d-1, Chl mg m-3. Returns mg C m-2 d-1.
+```
+
+### `chl_profile`
+
+```python
+def chl_profile(chl, z, province=5)
+```
+
+Chl profile of a province.
+
+**Parameters**
+
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`z` : *array_like*
+:   Depths \[m\].
+
+`province` : *int, optional*
+:   Province 1-5. Default 5.
+
+
+**Returns**
+
+
+`ndarray`
+:   B(z) \[mg m-3\].
+
+
+### `iops`
+
+```python
+def iops(B, wavelengths)
+```
+
+Absorption and backscattering, Eqs. (7)-(9).
+
+**Parameters**
+
+
+`B` : *array_like*
+:   Chl \[mg m-3\], shape (nz,).
+
+`wavelengths` : *array_like*
+:   Wavelengths \[nm\].
+
+
+**Returns**
+
+
+`a_ph, a_t, b_bt` : *ndarray*
+:   Shape (nz, nl) \[m-1\].
+
+
+### `hoepffner94`
+
+```python
+def hoepffner94(PAR, chl, lat, yd, province=5, steps=12, dz=0.5, zmax=250.0, full_output=False)
+```
+
+Daily column NPP in a Mauritanian upwelling province.
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR \[mol photons m-2 d-1\].
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`lat` : *float*
+:   Latitude \[degrees north\].
+
+`yd` : *float*
+:   Day of year.
+
+`province` : *int, optional*
+:   Province 1-5 (see the module docstring). Default 5, offshore south of Cape Blanc.
+
+`steps` : *int, optional*
+:   Time steps between sunrise and sunset. Default 12.
+
+`dz` : *float, optional*
+:   Depth step \[m\].
+
+`zmax` : *float, optional*
+:   Deepest depth \[m\].
+
+`full_output` : *bool, optional*
+:   Return a dict of intermediate fields instead of the column total.
+
+
+**Returns**
+
+
+`float or dict`
+:   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP``, ``z``, ``chl_z``, ``pp_z`` \[mg C m-3 d-1\], ``K`` (noon, nz x nl) and ``zeu``.
+
+
 ## `pp_models.models.howard_yoder`
 
 
@@ -3450,8 +3803,14 @@ Sign of the cubic term: Eq. 9 as printed has +8.0e-5 T^3 in the large term, but 
 
 Chl_small: if Chl <= Chl_small all Chl is small (Chl_large = 0). Default Chl_small = 0.2
 mg m-3 (the middle envelope in Fig. 2); the paper requires the user to choose it.
-Zeu from Morel & Berthon (1989) as in the VGPM (pp_models.optics.euphotic). Returns
+Zeu from Morel & Berthon (1989) as in the VGPM (pp_models.optics.euphotic). Joo et al.
+(2015) ran the model for the East/Japan Sea with Zeu = 4.6 / Kd(490) from MODIS instead
+(``kd490=``); their Eq. 2 prints the cubic with the minus sign used here. Returns
 mg C m-2 d-1.
+
+Joo, H., Son, S., Park, J.-W., Kang, J. J., Jeong, J.-Y., Lee, C.-I., Kang, C.-K. &
+Lee, S. H. (2015). Long-term pattern of primary productivity in the East/Japan Sea
+based on ocean color data derived from MODIS-Aqua. Remote Sens. 8, 25.
 ```
 
 ### `pbopt_large`
@@ -3529,7 +3888,7 @@ P^B_opt of small cells.
 ### `kameda05`
 
 ```python
-def kameda05(PAR, chl, sst, lat, yd, chl_small=0.2, full_output=False)
+def kameda05(PAR, chl, sst, lat, yd, chl_small=0.2, kd490=None, full_output=False)
 ```
 
 Daily NPP of the size-fractionated VGPM of Kameda & Ishizaka (2005).
@@ -3554,6 +3913,9 @@ Daily NPP of the size-fractionated VGPM of Kameda & Ishizaka (2005).
 
 `chl_small` : *float, optional*
 :   Chl in small cells, capped at the total \[mg m-3\]. Default 0.2.
+
+`kd490` : *float, optional*
+:   Kd(490) \[m-1\]. If given, Zeu = 4.6 / Kd(490) (Joo et al. 2015) instead of Morel & Berthon (1989).
 
 `full_output` : *bool, optional*
 :   Return a dict of intermediate fields instead of the column total.
@@ -5128,6 +5490,77 @@ The PSM in its Platt & Sathyendranath (1988) form with province parameters and S
 
 `float or dict`
 :   Daily production \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``z``, ``pp_z``, ``B``, ``kd``, ``zeu``, ``sd``, ``alpha``, ``pmb`` and ``DL``.
+
+
+## `pp_models.models.tripathy12`
+
+
+```text
+VGPM for the turbid waters of Ariake Bay of Tripathy et al. (2012).
+
+Tripathy, Ishizaka, Siswanto, Shibata & Mino (2012) tested the VGPM against 13C
+incubations in Ariake Bay, a turbid, macrotidal bay in southwestern Japan. The VGPM
+overestimated production 2-3 times, mostly because the Morel & Berthon (1989)
+euphotic depth from Chl is far too deep in turbid water. Their regional version,
+VGPM_AB, keeps the VGPM equation (their Eq. 4),
+
+    IPP = 0.66125 P^B_opt E0 / (E0 + 4.1) Zeu Chl DL,
+
+and changes two inputs:
+
+* Zeu from remote sensing reflectance with the quasi-analytical algorithm (QAA;
+  Lee et al. 2002, 2007), an input here.
+* A constant P^B_opt, the median of the in situ values, 62.12 mg C (mg Chl)-1 d-1,
+  because no environmental variable predicted it.
+
+The paper also tuned the Chl algorithm (Tassan's) to the bay; that belongs to the
+input, not the production model.
+
+The median P^B_opt is a daily rate, from 24 h dawn-to-dawn incubations, while the
+VGPM P^B_opt is hourly and multiplied by the day length. As in Behrenfeld &
+Falkowski (1997), the daily rate is divided by the day length, so that
+IPP = 0.66125 x 62.12 E0 / (E0 + 4.1) Zeu Chl and the day length drops out. Using
+62.12 as an hourly rate would raise production by a factor of the day length.
+
+Tripathy, S. C., Ishizaka, J., Siswanto, E., Shibata, T. & Mino, Y. (2012).
+Modification of the vertically generalized production model for the turbid waters of
+Ariake Bay, southwestern Japan. Estuar. Coast. Shelf Sci. 97, 66-77.
+
+Units: PAR mol photons m-2 d-1, Chl mg m-3, Zeu m. Returns mg C m-2 d-1.
+```
+
+### `tripathy12`
+
+```python
+def tripathy12(PAR, chl, zeu, pbopt_daily=62.12, full_output=False)
+```
+
+Daily NPP of VGPM_AB.
+
+**Parameters**
+
+
+`PAR` : *float*
+:   Daily PAR \[mol photons m-2 d-1\].
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`zeu` : *float or array_like*
+:   Euphotic depth \[m\], from QAA in the paper.
+
+`pbopt_daily` : *float, optional*
+:   Daily P^B_opt \[mg C (mg Chl)-1 d-1\]. Default 62.12.
+
+`full_output` : *bool, optional*
+:   Return a dict with ``NPP``, ``zeu`` and ``light`` (the VGPM light factor).
+
+
+**Returns**
+
+
+`float, ndarray or dict`
+:   Daily NPP \[mg C m-2 d-1\], an array for array input.
 
 
 ## `pp_models.models.uitz10`
