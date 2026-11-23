@@ -813,9 +813,9 @@ def plot_npp_summary(keys):
     Returns
     -------
     Figure
-        One row per model, sorted by the geometric mean over the scenarios, with
-        the column NPP on a log axis. Values below the axis are drawn at its edge
-        as open triangles.
+        One row per model, sorted by the gyre-summer value from lowest (top) to
+        highest, with the column NPP on a log axis. Values below the axis are drawn
+        at its edge as open triangles.
     """
     floor = 10.0
     rows = []
@@ -824,7 +824,7 @@ def plot_npp_summary(keys):
         if any(r[2] == "surface" for r in res):
             continue
         rows.append((MODELS[key][0], [r[3] for r in res]))
-    rows.sort(key=lambda r: np.mean(np.log(np.maximum(r[1], floor))))
+    rows.sort(key=lambda r: r[1][0])
     fig, ax = plt.subplots(figsize=(8, 0.26 * len(rows) + 1.4), layout="constrained")
     y = np.arange(len(rows))
     for k, sc in enumerate(SCENARIOS):
@@ -836,9 +836,9 @@ def plot_npp_summary(keys):
                    facecolor="none", edgecolor=SCENARIO_COLORS[k])
     ax.set_yticks(y, [r[0] for r in rows], fontsize=8)
     top = max(max(r[1]) for r in rows) * 1.4
-    ax.set(xscale="log", xlim=(floor * 0.9, top), ylim=(-0.7, len(rows) - 0.3),
+    ax.set(xscale="log", xlim=(floor * 0.9, top), ylim=(len(rows) - 0.3, -0.7),
            xlabel="Column NPP (mg C m$^{-2}$ d$^{-1}$)")
-    ax.legend(fontsize=8, loc="lower right")
+    ax.legend(fontsize=8, loc="upper right")
     return fig
 
 
@@ -877,3 +877,101 @@ def plot_absorption_uniform(groups):
     ax[0, 0].set_ylabel("$a_{ph}(0, \\lambda)$ (m$^{-1}$)")
     ax[0, 2].legend(fontsize=7, loc="upper left", bbox_to_anchor=(1.02, 1.0))
     return fig
+
+
+def euphotic_depths(key):
+    """Euphotic depth of a model and the 1 % depth of its light field.
+
+    Parameters
+    ----------
+    key : str
+        Model key (see `MODELS`).
+
+    Returns
+    -------
+    zeu, z1 : ndarray or None
+        For the three scenarios: the euphotic depth the model uses [m], and the depth
+        where its PAR falls to 1 % of the surface value [m] (NaN if deeper than the
+        light field). None for a model without light at depth.
+    """
+    zeu, z1 = [], []
+    for k in range(len(SCENARIOS)):
+        f = light_field(key, k)
+        if f is None:
+            return None, None
+        zeu.append(f["zeu"])
+        par = np.asarray(f["par"], float)
+        below = np.nonzero(par <= 0.01)[0]
+        if below.size == 0 or below[0] == 0:
+            z1.append(np.nan)
+        else:
+            i = below[0]
+            z1.append(float(np.interp(np.log(0.01), np.log(par[[i, i - 1]]),
+                                      np.asarray(f["z"])[[i, i - 1]])))
+    return np.array(zeu, float), np.array(z1, float)
+
+
+def plot_zeu_summary(groups):
+    """Euphotic depths of many models in the three scenarios, as a dot plot.
+
+    Parameters
+    ----------
+    groups : list of (str, str)
+        Label and model key for each model or group of models with identical depths.
+
+    Returns
+    -------
+    Figure
+        One row per group, sorted by the gyre-summer euphotic depth from shallowest
+        (top) to deepest. Filled dots: the euphotic depth the model uses. Open
+        circles: the 1 % PAR depth of its light field, where it differs by more
+        than 1 m.
+    """
+    rows = [(label, *euphotic_depths(key)) for label, key in groups]
+    rows = [r for r in rows if r[1] is not None]
+    rows.sort(key=lambda r: r[1][0])
+    fig, ax = plt.subplots(figsize=(8, 0.26 * len(rows) + 1.4), layout="constrained")
+    y = np.arange(len(rows))
+    for k, sc in enumerate(SCENARIOS):
+        zeu = np.array([r[1][k] for r in rows])
+        z1 = np.array([r[2][k] for r in rows])
+        ax.scatter(zeu, y, color=SCENARIO_COLORS[k], s=30, zorder=3, label=sc[0],
+                   edgecolor="w", linewidth=0.8)
+        d = np.isfinite(z1) & (np.abs(z1 - zeu) > 1.0)
+        ax.scatter(z1[d], y[d], s=30, zorder=3, facecolor="none",
+                   edgecolor=SCENARIO_COLORS[k])
+    ax.scatter([], [], s=30, facecolor="none", edgecolor="0.4",
+               label="1 % PAR depth, where different")
+    ax.set_yticks(y, [r[0] for r in rows], fontsize=8)
+    ax.set(xlim=(0, None), ylim=(len(rows) - 0.3, -0.7), xlabel="Euphotic depth (m)")
+    ax.legend(fontsize=8, loc="upper right")
+    return fig
+
+
+def zeu_table(groups):
+    """Euphotic depths as a table.
+
+    Parameters
+    ----------
+    groups : list of (str, str)
+        Label and model key for each model or group of models.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Euphotic depth and 1 % PAR depth [m] per scenario, one row per group.
+    """
+    import pandas as pd
+
+    rows = []
+    for label, key in groups:
+        zeu, z1 = euphotic_depths(key)
+        if zeu is None:
+            continue
+        row = {"model": label}
+        for k, sc in enumerate(SCENARIOS):
+            row[f"{sc[0]}: Zeu"] = zeu[k]
+            row[f"{sc[0]}: 1 % PAR"] = z1[k]
+        rows.append(row)
+    return pd.DataFrame(rows).set_index("model").sort_values(
+        f"{SCENARIOS[0][0]}: Zeu").round(1)

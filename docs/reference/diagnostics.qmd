@@ -1188,7 +1188,7 @@ Column NPP of many models in the three scenarios, as a dot plot.
 
 
 `Figure`
-:   One row per model, sorted by the geometric mean over the scenarios, with the column NPP on a log axis. Values below the axis are drawn at its edge as open triangles.
+:   One row per model, sorted by the gyre-summer value from lowest (top) to highest, with the column NPP on a log axis. Values below the axis are drawn at its edge as open triangles.
 
 
 ### `plot_absorption_uniform`
@@ -1211,4 +1211,70 @@ Absorption of the models whose a_ph does not change with depth.
 
 `Figure`
 :   Top row: the surface a_ph(lambda) of the spectral models per scenario. Bottom row: a_ph(443) per model (a dot for each scenario panel).
+
+
+### `euphotic_depths`
+
+```python
+def euphotic_depths(key)
+```
+
+Euphotic depth of a model and the 1 % depth of its light field.
+
+**Parameters**
+
+
+`key` : *str*
+:   Model key (see `MODELS`).
+
+
+**Returns**
+
+
+`zeu, z1` : *ndarray or None*
+:   For the three scenarios: the euphotic depth the model uses \[m\], and the depth where its PAR falls to 1 % of the surface value \[m\] (NaN if deeper than the light field). None for a model without light at depth.
+
+
+### `plot_zeu_summary`
+
+```python
+def plot_zeu_summary(groups)
+```
+
+Euphotic depths of many models in the three scenarios, as a dot plot.
+
+**Parameters**
+
+
+`groups` : *list of (str, str)*
+:   Label and model key for each model or group of models with identical depths.
+
+
+**Returns**
+
+
+`Figure`
+:   One row per group, sorted by the gyre-summer euphotic depth from shallowest (top) to deepest. Filled dots: the euphotic depth the model uses. Open circles: the 1 % PAR depth of its light field, where it differs by more than 1 m.
+
+
+### `zeu_table`
+
+```python
+def zeu_table(groups)
+```
+
+Euphotic depths as a table.
+
+**Parameters**
+
+
+`groups` : *list of (str, str)*
+:   Label and model key for each model or group of models.
+
+
+**Returns**
+
+
+`pandas.DataFrame`
+:   Euphotic depth and 1 % PAR depth \[m\] per scenario, one row per group.
 

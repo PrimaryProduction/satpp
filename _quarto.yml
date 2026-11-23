@@ -50,6 +50,7 @@ website:
             contents:
               - docs/models/all_absorption.ipynb
               - docs/models/all_light.ipynb
+              - docs/models/all_euphotic.ipynb
               - docs/models/all_production.ipynb
           - section: "Global depth-integrated models"
             contents:
