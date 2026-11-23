@@ -49,6 +49,7 @@ from ..models import (
     dierssen00,
     drpp,
     eppley85,
+    fox22,
     globcolour,
     goci_abpm,
     hill13,
@@ -103,6 +104,8 @@ MODELS = {
     "curran18": ("Curran 2018", "curran18_", "none", "sine"),
     "barnes14": ("Barnes 2014", "kpar_morel", "none", "daily"),
     "ma14": ("Ma 2014", "ma14_", "spectral", "daily"),
+    "fox22": ("Fox 2022", "fox_", "none", "daily"),
+    "fox20": ("Fox 2020", "fox_", "none", "daily"),
     "wrm": ("WRMe", "wrm_", "spectral", "sine"),
     "cafe": ("CAFE", "cafe_", "spectral", "sine"),
     "abpm": ("AbPM", "abpm_", "spectral", "daily"),
@@ -293,6 +296,11 @@ def production(key, k):
     if key in ("brewin17", "curran18"):
         o = brewin17.brewin17(par, chl, lat, yd, mld, version=key, full_output=True)
         return prof(o["z"], o["pp_z"].sum(0), o["NPP"])
+    if key in ("fox22", "fox20"):
+        b470 = iop["bbp_443"] * (443.0 / 470.0) ** iop["bbp_s"]
+        o = fox22.fox22(par, chl, mld, lat, yd, b470,
+                        method="var" if key == "fox22" else "mod", full_output=True)
+        return prof(o["z"], o["pp_z"], o["NPP"])
     if key == "ma14":
         o = ma14.ma14(par, iop["aph_443"], kd, nitracline(x["no3"]), full_output=True)
         return prof(o["z"][o["z"] <= o["zeu"]], o["pp_z"][o["z"] <= o["zeu"]], o["NPP"])

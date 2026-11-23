@@ -23,6 +23,7 @@ from pp_models.models import (
     dierssen00,
     drpp,
     eppley85,
+    fox22,
     globcolour,
     goci_abpm,
     hill13,
@@ -109,5 +110,8 @@ def run_all(lat, yd, par, chl, sst, mld, no3):
         "barnes14": barnes14.barnes14(par, barnes14.aph665_bricaud(chl),
                                       kdpar_morel2007(kd)),
         "ma14": ma14.ma14(par, iop["aph_443"], kd, 0.0 if no3 >= 0.5 else 100.0),
+        "fox22": fox22.fox22(par, chl, mld, lat, yd,
+                             iop["bbp_443"] * (443 / 470) ** iop["bbp_s"]),
+        "fox20": fox22.fox20(par, chl, mld, lat, yd),
     }
     return {k: float(np.asarray(v)) for k, v in out.items()}

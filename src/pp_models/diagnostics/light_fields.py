@@ -38,6 +38,7 @@ from ..models import (
     cafe,
     cbpm,
     dierssen00,
+    fox22,
     globcolour,
     howard_yoder,
     ma14,
@@ -893,6 +894,26 @@ def curran18_(chl, dz=0.5, zmax=250.0, **_):
         Light field (see the module docstring).
     """
     return brewin17_(chl, None, "curran18", dz, zmax)
+
+
+def fox_(chl, **_):
+    """Fox et al. (2020, 2022): K_PAR from Chl (Morel et al. 2007), Zeu = 4.6 / K.
+
+    Parameters
+    ----------
+    chl : float
+        Surface Chl [mg m-3].
+    **_
+        Other scenario keywords, ignored.
+
+    Returns
+    -------
+    dict
+        Light field (see the module docstring).
+    """
+    k = float(fox22.kd_par(chl))
+    return _broad("Fox 2022", "K_PAR = 0.0166 + 0.0773 Chl^0.6715 (Morel et al. 2007)",
+                  k, zeu=4.6 / k)
 
 
 def k490_zeu(kd490, **_):

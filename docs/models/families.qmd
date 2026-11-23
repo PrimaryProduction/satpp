@@ -2,7 +2,7 @@
 title: "Families and lineage"
 ---
 
-The 38 models descend from a handful of ideas. Most later models keep the structure
+The 40 models descend from a handful of ideas. Most later models keep the structure
 of an earlier one and change one component: the light, the optics, the physiology
 or the biomass currency. The diagram shows the lineage as implemented in
 `pp_models`; solid arrows mean "builds on", dashed arrows "borrows a component from".
@@ -50,10 +50,12 @@ flowchart LR
     ARR98["Arrigo 1998"] --> ARR["Arrigo 2008"]
     CB05["CbPM 2005"] --> CB2["CbPM2 2008"]
     CB05 --> ART["Arteaga 2016"]
+    FOX20["Fox 2020 (PaM)"] --> FOX22["Fox 2022 (absorption-scaled bbp)"]
   end
   VGPM -.->|column structure| HIRW
   ARR -.->|acclimated Ek| BEL
   CB2 -.->|Behrenfeld photoacclimation| CAFE
+  CB2 -.->|bbp carbon| FOX22
   PS88 -.->|P–E form| WRM
   EPP -.->|baseline| VGPM
   EPP -.->|Pm / K form| BAL
@@ -75,7 +77,7 @@ places and seasons. From [Light curves](../../model_notebooks/light_curves.ipynb
   1992 it varies the other way: $P^B_m$ falls with temperature. Light is almost a constant in the VGPM
   family: its factor $E_0/(E_0 + 4.1)$ is between 0.83 and 0.94 for most daily PAR.
 * **Light history varies the curve** in CAFE, Arrigo, Bélanger and the carbon
-  models, which acclimate $E_k$ or Chl:C to the light of the mixed layer.
+  models (including Fox 2020 and 2022), which acclimate $E_k$ or Chl:C to the light of the mixed layer.
 * **The optics of the cells vary the efficiency** in the absorption-based models,
   through $\bar a^*$ (pigment packaging) or $a_{ph}$ directly.
 * **Region varies the parameters** in the PSM (province P–I parameters), Son
@@ -99,7 +101,7 @@ treats depth and where it was made to work:
   Carr 2002 variant, Balch 1992, Hirawake, Hirata (a surface rate only), CbPM 2005 and Arteaga.
 * **Global depth-resolved models.** Light and production are computed at each depth
   and integrated: the PSM, Morel, Smyth 2005, the CMEMS GlobColour product, Uitz,
-  Kiefer–Mitchell, Marra, AbPM, Ma 2014, CAFE, DRPP and CbPM2.
+  Kiefer–Mitchell, Marra, AbPM, Ma 2014, CAFE, DRPP, CbPM2 and Fox 2020 and 2022.
 * **Regional models.** Parameters fitted to one region, so outside it they are run
   for comparison only: Dierssen 2000 (Antarctic coastal waters), Arrigo 1998 (Southern
   Ocean) and 2008 (polar waters), Kahru 2009 (California Current), Brewin 2017

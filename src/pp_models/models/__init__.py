@@ -14,7 +14,7 @@ Absorption x quantum yield
     kiefer_mitchell, marra03, ondrusek01, abpm, zoffoli18, cafe, wrm, hirawake,
     hirata09, goci_abpm, barnes14 (absorption at 665 nm), ma14.
 Carbon x growth rate
-    arrigo08 (with arrigo98), cbpm05, cbpm (CbPM2), arteaga16.
+    arrigo08 (with arrigo98), cbpm05, cbpm (CbPM2), arteaga16, fox22 (with fox20).
 
 The geostationary (GOCI) models are goci_abpm, asaoka20, son05 and kosc_vgpm.
 Relationships shared between models live in the other subpackages.
@@ -34,6 +34,7 @@ from . import (  # noqa: F401
                dierssen00,
                drpp,
                eppley85,
+               fox22,
                globcolour,
                goci_abpm,
                hill13,

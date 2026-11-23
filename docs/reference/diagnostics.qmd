@@ -811,6 +811,31 @@ Curran et al. (2018): as Brewin et al. (2017), always the stratified profile.
 :   Light field (see the module docstring).
 
 
+### `fox_`
+
+```python
+def fox_(chl, **_)
+```
+
+Fox et al. (2020, 2022): K_PAR from Chl (Morel et al. 2007), Zeu = 4.6 / K.
+
+**Parameters**
+
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`**_`
+:   Other scenario keywords, ignored.
+
+
+**Returns**
+
+
+`dict`
+:   Light field (see the module docstring).
+
+
 ### `k490_zeu`
 
 ```python
