@@ -706,6 +706,74 @@ Balch et al. (1992): K = 10^(0.39 log10 Csat - 0.80), with Chl as Csat.
 :   Light field (see the module docstring).
 
 
+### `brewin17_`
+
+```python
+def brewin17_(chl, mld, version='brewin17', dz=0.5, zmax=250.0, **_)
+```
+
+Brewin et al. (2017): K_PAR from Zeu, weighted by the Chl profile.
+
+**Parameters**
+
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`mld` : *float*
+:   Mixed-layer depth \[m\] (ignored for the Curran 2018 version).
+
+`version` : *{'brewin17', 'curran18'}, optional*
+:   Parameter set.
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 0.5.
+
+`zmax` : *float, optional*
+:   Deepest depth \[m\]. Default 250.
+
+`**_`
+:   Other scenario keywords, ignored.
+
+
+**Returns**
+
+
+`dict`
+:   Light field (see the module docstring). Below 1.5 Zp, where the model stops, K is the clear-water value K_c.
+
+
+### `curran18_`
+
+```python
+def curran18_(chl, dz=0.5, zmax=250.0, **_)
+```
+
+Curran et al. (2018): as Brewin et al. (2017), always the stratified profile.
+
+**Parameters**
+
+
+`chl` : *float*
+:   Surface Chl \[mg m-3\].
+
+`dz` : *float, optional*
+:   Depth step \[m\]. Default 0.5.
+
+`zmax` : *float, optional*
+:   Deepest depth \[m\]. Default 250.
+
+`**_`
+:   Other scenario keywords, ignored.
+
+
+**Returns**
+
+
+`dict`
+:   Light field (see the module docstring).
+
+
 ### `k490_zeu`
 
 ```python

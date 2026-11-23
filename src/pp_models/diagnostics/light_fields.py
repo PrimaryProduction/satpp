@@ -34,6 +34,7 @@ from ..light.underwater import propagate, refracted_mu
 from ..models import (
     abpm,
     balch92,
+    brewin17,
     cafe,
     cbpm,
     dierssen00,
@@ -800,6 +801,62 @@ def balch(chl, **_):
     """
     return _broad("Balch 1992", "K = 10^(0.39 log10 Csat - 0.80) (Balch et al. 1992)",
                   float(balch92.k_balch(chl)))
+
+
+def brewin17_(chl, mld, version="brewin17", dz=0.5, zmax=250.0, **_):
+    """Brewin et al. (2017): K_PAR from Zeu, weighted by the Chl profile.
+
+    Parameters
+    ----------
+    chl : float
+        Surface Chl [mg m-3].
+    mld : float
+        Mixed-layer depth [m] (ignored for the Curran 2018 version).
+    version : {'brewin17', 'curran18'}, optional
+        Parameter set.
+    dz : float, optional
+        Depth step [m]. Default 0.5.
+    zmax : float, optional
+        Deepest depth [m]. Default 250.
+    **_
+        Other scenario keywords, ignored.
+
+    Returns
+    -------
+    dict
+        Light field (see the module docstring). Below 1.5 Zp, where the model
+        stops, K is the clear-water value K_c.
+    """
+    zp = float(brewin17.zeu(chl))
+    z = np.arange(0, zmax + dz / 2, dz)
+    b = brewin17.chl_profile(chl, z, zp, None if version == "curran18" else mld)
+    k = brewin17.kpar(b, z, zp)
+    k = np.where(z <= 1.5 * zp, k, 4.6 / brewin17.zeu(brewin17.CHL_KC))
+    label = "Curran 2018" if version == "curran18" else "Brewin 2017"
+    return _broad(label, "K_PAR = 4.6/Zp(Chl), scaled by the Chl profile", k,
+                  zmax, dz, zeu=zp)
+
+
+def curran18_(chl, dz=0.5, zmax=250.0, **_):
+    """Curran et al. (2018): as Brewin et al. (2017), always the stratified profile.
+
+    Parameters
+    ----------
+    chl : float
+        Surface Chl [mg m-3].
+    dz : float, optional
+        Depth step [m]. Default 0.5.
+    zmax : float, optional
+        Deepest depth [m]. Default 250.
+    **_
+        Other scenario keywords, ignored.
+
+    Returns
+    -------
+    dict
+        Light field (see the module docstring).
+    """
+    return brewin17_(chl, None, "curran18", dz, zmax)
 
 
 def k490_zeu(kd490, **_):

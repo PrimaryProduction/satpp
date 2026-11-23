@@ -14,7 +14,9 @@ from pp_models.models import (
     arteaga16,
     asaoka20,
     balch92,
+    barnes14,
     belanger13,
+    brewin17,
     cafe,
     cbpm,
     cbpm05,
@@ -43,7 +45,7 @@ from pp_models.models import (
     wrm,
     zoffoli18,
 )
-from pp_models.optics.attenuation import kd490_morel_maritorena2001
+from pp_models.optics.attenuation import kd490_morel_maritorena2001, kdpar_morel2007
 from pp_models.optics.case1 import giop_inputs
 
 # name, lat, yearday, daily PAR (mol m-2 d-1), Chl (mg m-3), SST (C), MLD (m), nitrate
@@ -101,5 +103,9 @@ def run_all(lat, yd, par, chl, sst, mld, no3):
         "arrigo98": arrigo08.arrigo98(par, chl, lat, yd, sst),
         "kahru09": kahru09.kahru09(par, chl, sst, lat, yd),
         "morel_berthon89": morel_berthon89.morel_berthon89(par, chl),
+        "brewin17": brewin17.brewin17(par, chl, lat, yd, mld),
+        "curran18": brewin17.curran18(par, chl, lat, yd),
+        "barnes14": barnes14.barnes14(par, barnes14.aph665_bricaud(chl),
+                                      kdpar_morel2007(kd)),
     }
     return {k: float(np.asarray(v)) for k, v in out.items()}

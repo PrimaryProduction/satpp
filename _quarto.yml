@@ -81,6 +81,8 @@ website:
               - model_notebooks/dierssen00.ipynb
               - model_notebooks/kahru09.ipynb
               - model_notebooks/arrigo98.ipynb
+              - model_notebooks/brewin17.ipynb
+              - model_notebooks/barnes14.ipynb
               - model_notebooks/arrigo08.ipynb
               - model_notebooks/belanger13.ipynb
               - model_notebooks/hill13.ipynb

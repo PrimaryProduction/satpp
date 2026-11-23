@@ -2,7 +2,7 @@
 title: "Families and lineage"
 ---
 
-The 34 models descend from a handful of ideas. Most later models keep the structure
+The 37 models descend from a handful of ideas. Most later models keep the structure
 of an earlier one and change one component: the light, the optics, the physiology
 or the biomass currency. The diagram shows the lineage as implemented in
 `pp_models`; solid arrows mean "builds on", dashed arrows "borrows a component from".
@@ -18,6 +18,7 @@ flowchart LR
     VGPM --> DRPP["DRPP 2023"]
     VGPM --> DIER["Dierssen 2000"]
     VGPM --> KAH["Kahru 2009 (VGPM-CAL)"]
+    PS88 --> BRE["Brewin 2017 (size classes)"] --> CUR["Curran 2018 (UK shelf)"]
     HY["Howard–Yoder 1997"] --> CARR["Carr 2002"]
     BAL["Balch 1992"]
   end
@@ -42,6 +43,7 @@ flowchart LR
     WRM["WRMe 2026"]
     HIRW["Hirawake 2011"]
     HIRA["Hirata 2009"]
+    BAR["Barnes 2014 (a_ph 665)"]
   end
   subgraph CG["Carbon × growth rate"]
     ARR98["Arrigo 1998"] --> ARR["Arrigo 2008"]
@@ -56,6 +58,7 @@ flowchart LR
   EPP -.->|Pm / K form| BAL
   MOR -.->|Case-1 optics, as implemented here| OND
   UITZ -.->|Uitz 2006 Chl profile| GC
+  UITZ -.->|class-specific P–E with depth| BRE
 ```
 
 ## What each family lets vary
@@ -98,8 +101,9 @@ treats depth and where it was made to work:
   Kiefer–Mitchell, Marra, AbPM, CAFE, DRPP and CbPM2.
 * **Regional models.** Parameters fitted to one region, so outside it they are run
   for comparison only: Dierssen 2000 (Antarctic coastal waters), Arrigo 1998 (Southern
-  Ocean) and 2008 (polar waters), Kahru 2009 (California Current), Bélanger 2013 and
-  ArcPP (Arctic), Ondrusek 2001 (North Pacific Subtropical Gyre), Zoffoli 2018 (station
+  Ocean) and 2008 (polar waters), Kahru 2009 (California Current), Brewin 2017
+  (Atlantic Ocean), Curran 2018 (UK shelf seas), Barnes 2014 (Western English
+  Channel), Bélanger 2013 and ArcPP (Arctic), Ondrusek 2001 (North Pacific Subtropical Gyre), Zoffoli 2018 (station
   fits) and WRMe (northern Gulf of Mexico).
 * **Geostationary models.** Made for the hourly GOCI images over Korean waters: Son
   2005, GOCI AbPM, Asaoka 2020 and YSVGPM.

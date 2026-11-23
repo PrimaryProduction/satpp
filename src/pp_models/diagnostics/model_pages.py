@@ -40,7 +40,9 @@ from ..models import (
     arteaga16,
     asaoka20,
     balch92,
+    barnes14,
     belanger13,
+    brewin17,
     cafe,
     cbpm,
     cbpm05,
@@ -96,6 +98,9 @@ MODELS = {
     "belanger13": ("Bélanger 2013", "belanger13", "spectral", "zenith"),
     "arrigo08": ("Arrigo 2008", "arrigo08", "spectral", "zenith"),
     "arrigo98": ("Arrigo 1998", "arrigo98", "spectral", "zenith"),
+    "brewin17": ("Brewin 2017", "brewin17_", "none", "sine"),
+    "curran18": ("Curran 2018", "curran18_", "none", "sine"),
+    "barnes14": ("Barnes 2014", "kpar_morel", "none", "daily"),
     "wrm": ("WRMe", "wrm_", "spectral", "sine"),
     "cafe": ("CAFE", "cafe_", "spectral", "sine"),
     "abpm": ("AbPM", "abpm_", "spectral", "daily"),
@@ -266,6 +271,13 @@ def production(key, k):
     if key == "arrigo98":
         o = arrigo08.arrigo98(par, chl, lat, yd, sst, full_output=True)
         return prof(o["z"], o["pp_z"])
+    if key in ("brewin17", "curran18"):
+        o = brewin17.brewin17(par, chl, lat, yd, mld, version=key, full_output=True)
+        return prof(o["z"], o["pp_z"].sum(0), o["NPP"])
+    if key == "barnes14":
+        o = barnes14.barnes14(par, float(barnes14.aph665_bricaud(chl)), x["kpar"],
+                              full_output=True)
+        return prof(o["z"], o["pp_z"], o["NPP"])
     if key == "kahru09":
         o = kahru09.kahru09(par, chl, sst, lat, yd, full_output=True)
         return col(o["NPP"], o["zeu"])

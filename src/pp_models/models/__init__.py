@@ -3,7 +3,8 @@
 Chl x P-I curve
     psm (Platt & Sathyendranath 1988; Kulk et al. 2020), vgpm, kameda05, drpp,
     son05, kosc_vgpm (YSVGPM), asaoka20, dierssen00, howard_yoder (and the Carr 2002
-    variant), balch92, kahru09 (VGPM-CAL).
+    variant), balch92, kahru09 (VGPM-CAL), brewin17 (size classes; with the
+    Curran 2018 shelf version).
 Chl only
     eppley85 (Eppley et al. 1985; Berger 1989), hill13 (ArcPP).
 Chl x absorbed light
@@ -11,7 +12,7 @@ Chl x absorbed light
     Copernicus-GlobColour).
 Absorption x quantum yield
     kiefer_mitchell, marra03, ondrusek01, abpm, zoffoli18, cafe, wrm, hirawake,
-    hirata09, goci_abpm.
+    hirata09, goci_abpm, barnes14 (absorption at 665 nm).
 Carbon x growth rate
     arrigo08 (with arrigo98), cbpm05, cbpm (CbPM2), arteaga16.
 
@@ -24,7 +25,9 @@ from . import (  # noqa: F401
                arteaga16,
                asaoka20,
                balch92,
+               barnes14,
                belanger13,
+               brewin17,
                cafe,
                cbpm,
                cbpm05,
