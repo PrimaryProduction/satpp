@@ -802,13 +802,19 @@ def plot_production(key):
     return fig
 
 
-def plot_npp_summary(keys):
+FAMILY_COLORS = ["#555555", "#6a3d9a", "#a0522d", "#c2185b", "#7a6f00", "#2b6f77"]
+
+
+def plot_npp_summary(keys, families=None):
     """Column NPP of many models in the three scenarios, as a dot plot.
 
     Parameters
     ----------
     keys : list of str
         Model keys (see `MODELS`). Models that only give a surface rate are left out.
+    families : dict, optional
+        Family name for each key. The model names are then coloured by family, with
+        a legend.
 
     Returns
     -------
@@ -823,9 +829,9 @@ def plot_npp_summary(keys):
         res = [production(key, k) for k in range(len(SCENARIOS))]
         if any(r[2] == "surface" for r in res):
             continue
-        rows.append((MODELS[key][0], [r[3] for r in res]))
+        rows.append((MODELS[key][0], [r[3] for r in res], key))
     rows.sort(key=lambda r: r[1][0])
-    fig, ax = plt.subplots(figsize=(8, 0.26 * len(rows) + 1.4), layout="constrained")
+    fig, ax = plt.subplots(figsize=(10, 0.26 * len(rows) + 1.4), layout="constrained")
     y = np.arange(len(rows))
     for k, sc in enumerate(SCENARIOS):
         v = np.array([r[1][k] for r in rows])
@@ -835,10 +841,23 @@ def plot_npp_summary(keys):
         ax.scatter(np.full(low.sum(), floor), y[low], marker="<", s=30, zorder=3,
                    facecolor="none", edgecolor=SCENARIO_COLORS[k])
     ax.set_yticks(y, [r[0] for r in rows], fontsize=8)
+    leg = ax.legend(fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1.0),
+                    title="Scenario", title_fontsize=8)
+    if families:
+        present = {families[r[2]] for r in rows}
+        names = [n for n in dict.fromkeys(families.values()) if n in present]
+        cols = {n: FAMILY_COLORS[i % len(FAMILY_COLORS)] for i, n in enumerate(names)}
+        for lab, r in zip(ax.get_yticklabels(), rows):
+            lab.set_color(cols[families[r[2]]])
+        handles = [plt.Line2D([], [], ls="", marker="s", ms=7, color=cols[n])
+                   for n in names]
+        ax.add_artist(leg)
+        ax.legend(handles, names, fontsize=8, loc="upper left",
+                  bbox_to_anchor=(1.01, 0.8), title="Family", title_fontsize=8,
+                  labelcolor=[cols[n] for n in names])
     top = max(max(r[1]) for r in rows) * 1.4
     ax.set(xscale="log", xlim=(floor * 0.9, top), ylim=(len(rows) - 0.3, -0.7),
            xlabel="Column NPP (mg C m$^{-2}$ d$^{-1}$)")
-    ax.legend(fontsize=8, loc="upper right")
     return fig
 
 

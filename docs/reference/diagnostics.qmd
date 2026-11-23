@@ -1172,7 +1172,7 @@ Daily production against depth in the three scenarios.
 ### `plot_npp_summary`
 
 ```python
-def plot_npp_summary(keys)
+def plot_npp_summary(keys, families=None)
 ```
 
 Column NPP of many models in the three scenarios, as a dot plot.
@@ -1182,6 +1182,9 @@ Column NPP of many models in the three scenarios, as a dot plot.
 
 `keys` : *list of str*
 :   Model keys (see `MODELS`). Models that only give a surface rate are left out.
+
+`families` : *dict, optional*
+:   Family name for each key. The model names are then coloured by family, with a legend.
 
 
 **Returns**
