@@ -46,6 +46,7 @@ website:
         href: docs/models/index.ipynb
         contents:
           - docs/models/families.qmd
+          - docs/models/notes.qmd
           - section: "All models"
             contents:
               - docs/models/all_absorption.ipynb
