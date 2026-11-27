@@ -12,6 +12,10 @@ dependencies = [
     "pandas>=2.2.3",
 ]
 
+[project.urls]
+Repository = "https://github.com/PrimaryProduction/satpp"
+Issues = "https://github.com/PrimaryProduction/satpp/issues"
+
 [project.optional-dependencies]
 data = [
     "xarray>=2024.10.0",
