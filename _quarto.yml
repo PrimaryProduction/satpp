@@ -13,6 +13,9 @@ project:
 
 website:
   title: "satpp"
+  site-url: "https://primaryproduction.github.io/satpp/"
+  repo-url: "https://github.com/PrimaryProduction/satpp"
+  repo-actions: [issue]
   description: "Satellite primary production models: implementations, components and comparisons"
   page-navigation: true
   search: true
