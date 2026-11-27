@@ -45,7 +45,7 @@ available here:
     term of the paper's own Eq. (9), a*(l) = 0.06 Achl(l) Chl^-0.35, so that the
     photosynthesis and the optics see the same absorption; a*max then reaches
     0.15 m2 (mg Chl)-1 at Chl = 0.07 and saturated rates well above observed ones.
-  * The surface spectrum is the clear-sky model of `pp_models.light.clear_sky`
+  * The surface spectrum is the clear-sky model of `satpp.light.clear_sky`
     (Bird 1984 with the Gregg & Carder 1990 adaptation, as used by the PSM) at the
     zenith angle of noon on day 181 at 50 N, without a surface reflection loss.
 

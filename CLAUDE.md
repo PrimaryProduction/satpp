@@ -1,16 +1,16 @@
-# pp_models: guidelines for code changes
+# satpp: guidelines for code changes
 
 ## Package layout
 
-- `src/pp_models/` is a uv-managed src-layout package.
+- `src/satpp/` is a uv-managed src-layout package.
 - Relationships that are shared between models, or that are general rather than
   developed for one model, live in the subpackages `astronomy`, `light`, `optics`,
   `chlorophyll` and `physiology`.
-- Each primary production model is one module in `pp_models/models/`, and it imports
+- Each primary production model is one module in `satpp/models/`, and it imports
   the shared relationships rather than copying them.
-- `pp_models/hybrid.py` combines the PSM, CAFE, AbPM and WRM components.
-- `pp_models/diagnostics/` holds analysis helpers.
-- Notebooks import from `pp_models`. They never manipulate `sys.path`.
+- `satpp/hybrid.py` combines the PSM, CAFE, AbPM and WRM components.
+- `satpp/diagnostics/` holds analysis helpers.
+- Notebooks import from `satpp`. They never manipulate `sys.path`.
 
 ## Docstrings
 
@@ -51,7 +51,7 @@ The code follows NumPy's guidelines (PEP 8 and numpydoc), enforced with ruff
   outputs. Re-execute them after changing a model, and check that the numbers quoted
   in their text still hold.
 - Every model page in `model_notebooks/` starts with the same four sections from
-  `pp_models.diagnostics.model_pages` (absorption, surface light, light with depth,
+  `satpp.diagnostics.model_pages` (absorption, surface light, light with depth,
   production with depth), followed by the model-specific analysis. A new model needs
   an entry in `model_pages.MODELS` and the same sections on its page.
 - After changing a model, regenerate the interactive data

@@ -2,7 +2,7 @@
 title: "optics"
 ---
 
-## `pp_models.optics`
+## `satpp.optics`
 
 
 ```text
@@ -26,7 +26,7 @@ retrieval
     Forward Rrs, OC4 Chl, QAA IOPs and Kd(490) from Rrs.
 ```
 
-## `pp_models.optics.attenuation`
+## `satpp.optics.attenuation`
 
 
 ```text
@@ -224,7 +224,7 @@ K_PAR from Secchi depth, ``1.44 / SD`` (Holmes 1970; Kirk 1994).
 :   K_PAR \[m-1\].
 
 
-## `pp_models.optics.case1`
+## `satpp.optics.case1`
 
 
 ```text
@@ -331,7 +331,7 @@ Spectral Kd of Case-1 water with Lee et al. (2005).
 :   Kd \[m-1\], shape ``chl.shape + (nl,)``.
 
 
-## `pp_models.optics.cdom`
+## `satpp.optics.cdom`
 
 
 ```text
@@ -391,7 +391,7 @@ Absorption by CDOM and detritus from its value at a reference wavelength.
 :   Absorption coefficient \[m-1\].
 
 
-## `pp_models.optics.euphotic`
+## `satpp.optics.euphotic`
 
 
 ```text
@@ -449,7 +449,7 @@ Euphotic depth from the Chl content of the euphotic layer.
 :   Euphotic depth \[m\] (Morel & Maritorena 2001).
 
 
-## `pp_models.optics.phytoplankton`
+## `satpp.optics.phytoplankton`
 
 
 ```text
@@ -571,7 +571,7 @@ Phytoplankton absorption spectrum of Lee et al. (1998).
 :   Absorption coefficient \[m-1\], clipped at zero.
 
 
-## `pp_models.optics.retrieval`
+## `satpp.optics.retrieval`
 
 
 ```text
@@ -700,7 +700,7 @@ All satellite inputs of the production models from one Rrs spectrum.
 :   ``chl`` (OC4) \[mg m-3\], ``aph``, ``adg`` and ``bbp`` at 443 nm (QAA) \[m-1\] and ``kd490`` (Lee et al. 2005 from the QAA IOPs) \[m-1\].
 
 
-## `pp_models.optics.water`
+## `satpp.optics.water`
 
 
 ```text

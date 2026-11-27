@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from pp_models.diagnostics import model_pages as M
+from satpp.diagnostics import model_pages as M
 
 OUT = Path(__file__).resolve().parents[1] / "interactive" / "data" / "zeu.json"
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov",

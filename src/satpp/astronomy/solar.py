@@ -4,7 +4,7 @@ The functions follow the conventions of the OSU/CAFE C code: the declination is
 ``23.5 cos(2 pi (yd - 172) / 365)`` degrees, there is no equation of time, and
 hours are local solar time (noon = 12). For datetime-based geometry with the
 Thekaekara top-of-atmosphere irradiance, used by the PSM surface-light model, see
-`pp_models.astronomy.daylight`.
+`satpp.astronomy.daylight`.
 """
 import numpy as np
 

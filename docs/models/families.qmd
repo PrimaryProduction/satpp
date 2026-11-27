@@ -5,7 +5,7 @@ title: "Families and lineage"
 The 43 models descend from a handful of ideas. Most later models keep the structure
 of an earlier one and change one component: the light, the optics, the physiology
 or the biomass currency. The diagram shows the lineage as implemented in
-`pp_models`; solid arrows mean "builds on", dashed arrows "borrows a component from".
+`satpp`; solid arrows mean "builds on", dashed arrows "borrows a component from".
 
 ```{mermaid}
 flowchart LR
@@ -121,7 +121,7 @@ treats depth and where it was made to work:
 
 ## Shared building blocks
 
-`pp_models` keeps the relationships that several models use in shared subpackages,
+`satpp` keeps the relationships that several models use in shared subpackages,
 so the models differ only where they really differ.
 
 | Subpackage | Contents | Used by |

@@ -19,8 +19,8 @@ as negative (z = -MLD); the signs
 here are for a positive h. The C:Chl ratio of 60 that the ATBD lists is not used in
 any of the equations. E0 is the 24-h mean PAR in W m-2, as for the daily insolation of
 Bishop & Rossow (1991) that Howard used; it is converted here from mol photons m-2 d-1
-with 4.6 umol J-1 (`pp_models.units.W_TO_EINST_H`). Because alpha and Pmax are hourly
-rates times 24, the 24-h mean light is the consistent choice.
+with 4.6 umol J-1 (`satpp.units.W_TO_EINST_H`). Because alpha and Pmax are
+hourly rates times 24, the 24-h mean light is the consistent choice.
 
 `depth="mld"` integrates over the mixed layer, as in the original model (PPARR3 model
 #11; Saba et al. 2011 model 2). `depth="zeu"` is the variant of Carr (2002, Eqs. 1-4;

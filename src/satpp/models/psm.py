@@ -9,8 +9,8 @@ in this repository.
 alpha^B units are selected with `alpha_units`:
     "W"    : mg C mg Chl-1 h-1 (W m-2)-1   (legacy PSM Fortran; factor 6022/(2.77*36))
     "umol" : mg C mg Chl-1 h-1 (umol m-2 s-1)-1   (Kulk et al. 2020; factor 1e6/3600)
-Irradiance from pp_models.light.surface is in Einst m-2 h-1 nm-1, production in mg C m-3
-h-1.
+Irradiance from satpp.light.surface is in Einst m-2 h-1 nm-1, production in
+mg C m-3 h-1.
 
 (This file replaces an earlier, unfinished port that referenced undefined names.)
 """

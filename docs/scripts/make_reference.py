@@ -11,21 +11,21 @@ import pkgutil
 import re
 from pathlib import Path
 
-import pp_models
+import satpp
 
 OUT = Path(__file__).resolve().parents[1] / "reference"
 SECTIONS = ("Parameters", "Returns", "Yields", "Raises", "Attributes", "See Also",
             "Notes", "References", "Examples")
 PAGES = {
-    "core": ("Package, configuration and units", ["pp_models", "pp_models.config",
-                                                  "pp_models.units"]),
+    "core": ("Package, configuration and units",
+             ["satpp", "satpp.config", "satpp.units"]),
     "astronomy": ("astronomy", None),
     "light": ("light", None),
     "optics": ("optics", None),
     "chlorophyll": ("chlorophyll", None),
     "physiology": ("physiology", None),
     "models": ("models", None),
-    "hybrid": ("hybrid", ["pp_models.hybrid"]),
+    "hybrid": ("hybrid", ["satpp.hybrid"]),
     "diagnostics": ("diagnostics", None),
 }
 
@@ -204,15 +204,16 @@ def module_md(name):
 def main():
     """Write the reference pages and their index."""
     OUT.mkdir(parents=True, exist_ok=True)
-    all_mods = [m.name for m in pkgutil.walk_packages(pp_models.__path__, "pp_models.")]
+    all_mods = [m.name for m in pkgutil.walk_packages(satpp.__path__,
+                                                      "satpp.")]
     index = ["---", 'title: "Reference"', "---", "",
-             "Every module and public function in `pp_models`, generated from the "
+             "Every module and public function in `satpp`, generated from the "
              "numpydoc docstrings by `docs/scripts/make_reference.py`.", "",
              "| Page | Modules |", "|---|---|"]
     for key, (title, mods) in PAGES.items():
         if mods is None:
-            mods = [f"pp_models.{key}"] + sorted(m for m in all_mods
-                                                 if m.startswith(f"pp_models.{key}."))
+            mods = [f"satpp.{key}"] + sorted(
+                m for m in all_mods if m.startswith(f"satpp.{key}."))
         body = "\n\n".join(module_md(m) for m in mods)
         (OUT / f"{key}.qmd").write_text(f'---\ntitle: "{title}"\n---\n\n{body}\n')
         listed = ", ".join(f"`{m}`" for m in mods)

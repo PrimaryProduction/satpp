@@ -13,9 +13,10 @@ The documents give no equations, so this module is a reconstruction from the two
 papers, using modules already in the package:
 
     PP      = Morel (1991) spectral model, as adapted by Antoine & Morel (1996)
-              (`pp_models.models.morel91`): P = 12 Chl(z) a*max phi_mu_max KPUR(T) f(x)
+              (`satpp.models.morel91`):
+              P = 12 Chl(z) a*max phi_mu_max KPUR(T) f(x)
     Chl(z)  = Uitz et al. (2006) profile, the sum of the micro-, nano- and pico-
-              phytoplankton profiles of `pp_models.chlorophyll.uitz2006`: shaped on
+              phytoplankton profiles of `satpp.chlorophyll.uitz2006`: shaped on
               z / Zeu in stratified water, uniform where Zeu < MLD
 
 Differences from the operational processor, which is not public:
@@ -101,7 +102,7 @@ def globcolour(PAR, chl, lat, yd, sst, mld, full_output=False, **kwargs):
     full_output : bool, optional
         Return a dict of intermediate fields instead of the column total.
     **kwargs
-        Passed to `pp_models.models.morel91.morel91` (e.g. ``phi_mu_max``,
+        Passed to `satpp.models.morel91.morel91` (e.g. ``phi_mu_max``,
         ``kpur20``, ``dz``).
 
     Returns

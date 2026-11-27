@@ -2,7 +2,7 @@
 title: "light"
 ---
 
-## `pp_models.light`
+## `satpp.light`
 
 
 ```text
@@ -22,7 +22,7 @@ underwater
     Propagation with depth: PSM bio-optics, generic Kd propagation, refraction.
 ```
 
-## `pp_models.light.clear_sky`
+## `satpp.light.clear_sky`
 
 
 ```text
@@ -135,7 +135,7 @@ Clear-sky direct and diffuse irradiance for a zenith angle.
 :   ``direct`` and ``diffuse`` spectra \[W m-2 um-1\].
 
 
-## `pp_models.light.diurnal`
+## `satpp.light.diurnal`
 
 
 ```text
@@ -205,7 +205,7 @@ PAR over a sine-shaped day.
 :   PAR \[mol photons m-2 h-1\].
 
 
-## `pp_models.light.spectra`
+## `satpp.light.spectra`
 
 
 ```text
@@ -236,7 +236,7 @@ Normalised spectral shape of PAR.
 :   Spectral shape \[nm-1\] that integrates to 1 over `wavelengths` (trapezoid rule).
 
 
-## `pp_models.light.surface`
+## `satpp.light.surface`
 
 
 ```text
@@ -286,7 +286,7 @@ Clear-sky direct and diffuse spectra (Bird 1984) are corrected for the top-of-at
 :   ``direct``, ``diffuse`` and ``total`` spectra \[Einst m-2 h-1 nm-1\] just below the surface, and ``i_zero``, their integral \[Einst m-2 h-1\]. All zero when the sun is below the horizon.
 
 
-## `pp_models.light.underwater`
+## `satpp.light.underwater`
 
 
 ```text

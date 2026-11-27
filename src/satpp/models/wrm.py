@@ -28,9 +28,9 @@ Choices this module makes where the paper relies on measurements:
     al. 1998, anchored at aph(440); default), "bricaud" (needs chl), or an array on the
     grid.
   * Ed(l,0,t) = pi/2 * PAR/DL * sin(pi t/DL) * normalised ASTM spectrum
-    (pp_models.light.spectra); the paper extrapolates midday measured irradiance with
-    the same sinusoid. No surface loss by default (the measured Ed(0-) is already below
-    the surface).
+    (satpp.light.spectra); the paper extrapolates midday measured irradiance
+    with the same sinusoid. No surface loss by default (the measured Ed(0-) is already
+    below the surface).
   * Kd(l) from Kd(490) with Austin & Petzold (1986) (the satellite version has only
     Kd(490)); `kd_spectrum` overrides it with a measured or modelled Kd(l).
 

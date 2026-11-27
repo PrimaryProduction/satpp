@@ -34,8 +34,8 @@ here.
 This module instead uses the class-specific P-E parameters of the same 2008 paper in a
 broadband exponential P-E curve,
     P_i(z,t) = Chl_i(z) P^B_max,i [1 - exp(-alpha^B_i E0(z,t) / P^B_max,i)],
-with E0 = Ed/0.8 from the spectral Case-1 light field of pp_models.optics.case1 driven
-by the total Chl profile. No temperature dependence (as in Uitz et al. 2010).
+with E0 = Ed/0.8 from the spectral Case-1 light field of satpp.optics.case1
+driven by the total Chl profile. No temperature dependence (as in Uitz et al. 2010).
 Integration to 1.5 Zeu, as in the paper. Units: returns mg C m-2 d-1 (total, and per
 class with full_output).
 """

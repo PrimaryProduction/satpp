@@ -20,10 +20,10 @@ Sign of the cubic term: Eq. 9 as printed has +8.0e-5 T^3 in the large term, but 
 
 Chl_small: if Chl <= Chl_small all Chl is small (Chl_large = 0). Default Chl_small = 0.2
 mg m-3 (the middle envelope in Fig. 2); the paper requires the user to choose it.
-Zeu from Morel & Berthon (1989) as in the VGPM (pp_models.optics.euphotic). Joo et al.
-(2015) ran the model for the East/Japan Sea with Zeu = 4.6 / Kd(490) from MODIS instead
-(``kd490=``); their Eq. 2 prints the cubic with the minus sign used here. Returns
-mg C m-2 d-1.
+Zeu from Morel & Berthon (1989) as in the VGPM (satpp.optics.euphotic). Joo et
+al. (2015) ran the model for the East/Japan Sea with Zeu = 4.6 / Kd(490) from MODIS
+instead (``kd490=``); their Eq. 2 prints the cubic with the minus sign used here.
+Returns mg C m-2 d-1.
 
 Joo, H., Son, S., Park, J.-W., Kang, J. J., Jeong, J.-Y., Lee, C.-I., Kang, C.-K. &
 Lee, S. H. (2015). Long-term pattern of primary productivity in the East/Japan Sea

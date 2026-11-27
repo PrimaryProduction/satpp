@@ -17,11 +17,11 @@ complex Arctic waters:
 Substitutions, stated plainly:
   * a_ph(l) from Chl: Matsuoka et al. (2011) Arctic coefficients are not given in the
     paper; Bricaud et al. (1998) is used. a and b_b: Case-1 IOPs from Chl
-    (pp_models.optics.case1) in place of QAA retrievals; Kd from Lee et al. (2005) at
-    the sun angle of each time step.
+    (satpp.optics.case1) in place of QAA retrievals; Kd from Lee et al. (2005)
+    at the sun angle of each time step.
   * E_k: Arrigo-type photoacclimation as in Arrigo et al. 2008
-    (pp_models.physiology.photoacclimation) (E_k'max = 80 umol m-2 s-1, B with log10),
-    applied to the daily-mean PUR at each depth (no mixed-layer averaging).
+    (satpp.physiology.photoacclimation) (E_k'max = 80 umol m-2 s-1, B with
+    log10), applied to the daily-mean PUR at each depth (no mixed-layer averaging).
   * Surface light: daily satellite PAR spread over the day as cos(zenith) and given the
     ASTM spectral shape, instead of the SBDART cloud lookup table.
   * A finer depth grid (dz) instead of 12 optical depths; 8 time steps of 3 h by

@@ -17,7 +17,7 @@ statement cannot be reproduced from the published formula.
 The CalCOFI comparison scaled in situ half-day (dawn-to-noon) incubations by 1.8 to
 full-day net production.
 
-Units: as `pp_models.models.vgpm`. Returns mg C m-2 d-1.
+Units: as `satpp.models.vgpm`. Returns mg C m-2 d-1.
 """
 from . import vgpm as _vgpm
 

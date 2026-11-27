@@ -17,7 +17,7 @@ directly):
 
     optics      'psm'  : shifted-Gaussian Chl(z) x Brewin size-class a*(l), CDOM tied
                          to aphi(440), Chl-based particle backscatter
-                         (pp_models.light.underwater)
+                         (satpp.light.underwater)
                 'cafe' : satellite IOPs (GIOP aph443 with Bricaud shape, adg443,
                 bbp443),
                          uniform in the mixed layer, aphi raised below the MLD (Eq. 18)
@@ -109,7 +109,7 @@ def scenario(date, lat, PAR, chl, mld, sst=15.0, sigma=24.0, rho=0.1, z_m=60.0,
         Temperature [degrees C]. Default 15.
     sigma, rho, z_m : float, optional
         Parameters of the PSM Chl profile (see
-        `pp_models.chlorophyll.profiles.sinusodal_profile`). Defaults 24, 0.1, 60.
+        `satpp.chlorophyll.profiles.sinusodal_profile`). Defaults 24, 0.1, 60.
     yellow_substance : float, optional
         CDOM at 440 nm as a fraction of aph(440). Default 0.3.
     alpha_b : float, optional
@@ -138,7 +138,7 @@ def scenario(date, lat, PAR, chl, mld, sst=15.0, sigma=24.0, rho=0.1, z_m=60.0,
 def case1_iops(chl, yellow_substance=0.3):
     """GIOP-style inputs from Chl.
 
-    Wrapper of `pp_models.optics.case1.giop_inputs`.
+    Wrapper of `satpp.optics.case1.giop_inputs`.
 
     Parameters
     ----------
@@ -405,7 +405,7 @@ def _propagate(I0, K, depths):
     """Irradiance through layers of given optics.
 
     ``Ed(z) = I0 prod exp(-K dz)`` over the layers above z, as in
-    `pp_models.light.underwater.compute_profile`, but for any a(z, l) and bb(z, l).
+    `satpp.light.underwater.compute_profile`, but for any a(z, l) and bb(z, l).
 
     Parameters
     ----------

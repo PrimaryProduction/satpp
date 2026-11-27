@@ -1,9 +1,9 @@
 ---
-title: "pp_models"
+title: "satpp"
 subtitle: "Satellite primary production models: implementations, components and comparisons"
 ---
 
-`pp_models` is a Python package with 43 satellite primary production models, the
+`satpp` is a Python package with 43 satellite primary production models, the
 shared light, optics, physiology and biomass relationships they are built from, and a
 hybrid framework that lets the PSM, CAFE, AbPM and WRM models swap components. This
 site documents the models and what was learned by comparing them.

@@ -180,6 +180,6 @@ What to look for:
   10 µmol m⁻² s⁻¹, $\phi_{max}$ rises towards 0.030 and $a_\phi$ grows. The kink in
   the production profile at the MLD comes from this.
 
-The native `pp_models.models.cafe` stops at its euphotic depth (the
+The native `satpp.models.cafe` stops at its euphotic depth (the
 0.1 mol m⁻² d⁻¹ isolume). Here, as for the other models on these pages, the column
 is integrated over the full 0 to 250 m grid, which adds a few percent.

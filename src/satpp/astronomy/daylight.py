@@ -325,7 +325,7 @@ def time_midpoints(dtm, lat, steps=12):
     """Mid-points of equal intervals between sunrise and sunset.
 
     Integrating a rate over these times with the midpoint rule gives a daily total,
-    and `pp_models.light.surface.instant` never sees sunrise or sunset exactly.
+    and `satpp.light.surface.instant` never sees sunrise or sunset exactly.
 
     Parameters
     ----------

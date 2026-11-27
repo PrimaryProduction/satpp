@@ -2,7 +2,7 @@
 title: "astronomy"
 ---
 
-## `pp_models.astronomy`
+## `satpp.astronomy`
 
 
 ```text
@@ -16,7 +16,7 @@ daylight
     Datetime-based geometry and top-of-atmosphere irradiance, used by the PSM.
 ```
 
-## `pp_models.astronomy.daylight`
+## `satpp.astronomy.daylight`
 
 
 ```text
@@ -302,7 +302,7 @@ def time_midpoints(dtm, lat, steps=12)
 
 Mid-points of equal intervals between sunrise and sunset.
 
-Integrating a rate over these times with the midpoint rule gives a daily total, and `pp_models.light.surface.instant` never sees sunrise or sunset exactly.
+Integrating a rate over these times with the midpoint rule gives a daily total, and `satpp.light.surface.instant` never sees sunrise or sunset exactly.
 
 **Parameters**
 
@@ -357,7 +357,7 @@ Day length with the Brock model.
 
 Forsythe, W. C. et al. (1995). A model comparison for daylength as a function of latitude and day of year. Ecological Modelling, 80, 87-95.
 
-## `pp_models.astronomy.solar`
+## `satpp.astronomy.solar`
 
 
 ```text
@@ -367,7 +367,7 @@ The functions follow the conventions of the OSU/CAFE C code: the declination is
 ``23.5 cos(2 pi (yd - 172) / 365)`` degrees, there is no equation of time, and
 hours are local solar time (noon = 12). For datetime-based geometry with the
 Thekaekara top-of-atmosphere irradiance, used by the PSM surface-light model, see
-`pp_models.astronomy.daylight`.
+`satpp.astronomy.daylight`.
 ```
 
 ### `declination_rad`

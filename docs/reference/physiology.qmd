@@ -2,7 +2,7 @@
 title: "physiology"
 ---
 
-## `pp_models.physiology`
+## `satpp.physiology`
 
 
 ```text
@@ -20,7 +20,7 @@ temperature
     Eppley-type maximum growth rate.
 ```
 
-## `pp_models.physiology.photoacclimation`
+## `satpp.physiology.photoacclimation`
 
 
 ```text
@@ -55,7 +55,7 @@ Photoacclimated saturation irradiance Ek' (Arrigo et al. 2008, Eqs. 13-14).
 :   Ek' \[umol photons m-2 s-1\].
 
 
-## `pp_models.physiology.pi_curves`
+## `satpp.physiology.pi_curves`
 
 
 ```text
@@ -151,7 +151,7 @@ Hyperbolic-tangent P-I curve, ``Pm tanh(alpha E / Pm)`` (Jassby & Platt 1976).
 :   Rate in the units of `pm`.
 
 
-## `pp_models.physiology.quantum_yield`
+## `satpp.physiology.quantum_yield`
 
 
 ```text
@@ -221,7 +221,7 @@ Quantum yield implied by a tanh P-I curve, ``phi_m tanh(K / E)``.
 :   Quantum yield \[mol C (mol photons)-1\].
 
 
-## `pp_models.physiology.temperature`
+## `satpp.physiology.temperature`
 
 
 ```text

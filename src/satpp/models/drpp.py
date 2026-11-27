@@ -10,7 +10,7 @@ vertical shape:
     P^B_opt : M1 = VGPM polynomial (Eq. 5), or the paper's regressions M2-M8 (Table 3);
               M8 ("SSTCP", best in the paper) = (0.1497 SST - 3.3061) + (0.0178 SPAR -
               4.2006) + 10^(-0.0091 SCHL + 0.9598)
-    DIPP    : VGPM (Eq. 4) with P^B_opt from M1 or M8 (see pp_models.models.vgpm)
+    DIPP    : VGPM (Eq. 4) with P^B_opt from M1 or M8 (see satpp.models.vgpm)
 
 Both P^B_rel curves were fitted to medians of 712 OSU/BCO-DMO 14C profiles; they are
 percentages of P^B_opt, which is the maximum over the profile (not the surface value),

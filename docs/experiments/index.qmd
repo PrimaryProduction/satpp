@@ -2,7 +2,7 @@
 title: "Experiments"
 ---
 
-`pp_models.hybrid` writes four models (PSM, CAFE, AbPM and WRM) as interchangeable
+`satpp.hybrid` writes four models (PSM, CAFE, AbPM and WRM) as interchangeable
 optics, light and physiology modules. That makes it possible to give different
 models the same component and see how much of their disagreement it removes.
 

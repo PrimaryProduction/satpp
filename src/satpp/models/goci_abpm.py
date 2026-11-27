@@ -37,7 +37,7 @@ the version of record before relying on details):
     0.10-0.125. Table 1 is used.
   * aph(l) shape: the paper uses HOPE (Lee et al. 1999) on GIOP aph(443). Here the Lee
     et al.
-    (1998) shape (pp_models.optics.phytoplankton), as in the daily AbPM.
+    (1998) shape (satpp.optics.phytoplankton), as in the daily AbPM.
   * Kd: Lee et al. (2005) from a and bb, evaluated at each hour's solar zenith angle.
   * Zeu: the paper takes it from QAA a and bb (Lee et al. 2007) without stating the
     light level; here the depth of 1 % of that hour's PAR.

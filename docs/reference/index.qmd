@@ -2,16 +2,16 @@
 title: "Reference"
 ---
 
-Every module and public function in `pp_models`, generated from the numpydoc docstrings by `docs/scripts/make_reference.py`.
+Every module and public function in `satpp`, generated from the numpydoc docstrings by `docs/scripts/make_reference.py`.
 
 | Page | Modules |
 |---|---|
-| [Package, configuration and units](core.qmd) | `pp_models`, `pp_models.config`, `pp_models.units` |
-| [astronomy](astronomy.qmd) | `pp_models.astronomy`, `pp_models.astronomy.daylight`, `pp_models.astronomy.solar` |
-| [light](light.qmd) | `pp_models.light`, `pp_models.light.clear_sky`, `pp_models.light.diurnal`, `pp_models.light.spectra`, `pp_models.light.surface`, `pp_models.light.underwater` |
-| [optics](optics.qmd) | `pp_models.optics`, `pp_models.optics.attenuation`, `pp_models.optics.case1`, `pp_models.optics.cdom`, `pp_models.optics.euphotic`, `pp_models.optics.phytoplankton`, `pp_models.optics.retrieval`, `pp_models.optics.water` |
-| [chlorophyll](chlorophyll.qmd) | `pp_models.chlorophyll`, `pp_models.chlorophyll.profiles`, `pp_models.chlorophyll.size_classes`, `pp_models.chlorophyll.uitz2006` |
-| [physiology](physiology.qmd) | `pp_models.physiology`, `pp_models.physiology.photoacclimation`, `pp_models.physiology.pi_curves`, `pp_models.physiology.quantum_yield`, `pp_models.physiology.temperature` |
-| [models](models.qmd) | `pp_models.models`, `pp_models.models.abpm`, `pp_models.models.arrigo08`, `pp_models.models.arteaga16`, `pp_models.models.asanuma`, `pp_models.models.asaoka20`, `pp_models.models.balch92`, `pp_models.models.barnes14`, `pp_models.models.belanger13`, `pp_models.models.brewin17`, `pp_models.models.cafe`, `pp_models.models.cbpm`, `pp_models.models.cbpm05`, `pp_models.models.dierssen00`, `pp_models.models.drpp`, `pp_models.models.eppley85`, `pp_models.models.fox22`, `pp_models.models.globcolour`, `pp_models.models.goci_abpm`, `pp_models.models.hill13`, `pp_models.models.hirata09`, `pp_models.models.hirawake`, `pp_models.models.hoepffner94`, `pp_models.models.howard_yoder`, `pp_models.models.kahru09`, `pp_models.models.kameda05`, `pp_models.models.kiefer_mitchell`, `pp_models.models.kosc_vgpm`, `pp_models.models.ma14`, `pp_models.models.marra03`, `pp_models.models.morel91`, `pp_models.models.morel_berthon89`, `pp_models.models.ondrusek01`, `pp_models.models.psm`, `pp_models.models.smyth05`, `pp_models.models.son05`, `pp_models.models.tripathy12`, `pp_models.models.uitz10`, `pp_models.models.vgpm`, `pp_models.models.wrm`, `pp_models.models.zoffoli18` |
-| [hybrid](hybrid.qmd) | `pp_models.hybrid` |
-| [diagnostics](diagnostics.qmd) | `pp_models.diagnostics`, `pp_models.diagnostics.light_fields`, `pp_models.diagnostics.model_pages` |
+| [Package, configuration and units](core.qmd) | `satpp`, `satpp.config`, `satpp.units` |
+| [astronomy](astronomy.qmd) | `satpp.astronomy`, `satpp.astronomy.daylight`, `satpp.astronomy.solar` |
+| [light](light.qmd) | `satpp.light`, `satpp.light.clear_sky`, `satpp.light.diurnal`, `satpp.light.spectra`, `satpp.light.surface`, `satpp.light.underwater` |
+| [optics](optics.qmd) | `satpp.optics`, `satpp.optics.attenuation`, `satpp.optics.case1`, `satpp.optics.cdom`, `satpp.optics.euphotic`, `satpp.optics.phytoplankton`, `satpp.optics.retrieval`, `satpp.optics.water` |
+| [chlorophyll](chlorophyll.qmd) | `satpp.chlorophyll`, `satpp.chlorophyll.profiles`, `satpp.chlorophyll.size_classes`, `satpp.chlorophyll.uitz2006` |
+| [physiology](physiology.qmd) | `satpp.physiology`, `satpp.physiology.photoacclimation`, `satpp.physiology.pi_curves`, `satpp.physiology.quantum_yield`, `satpp.physiology.temperature` |
+| [models](models.qmd) | `satpp.models`, `satpp.models.abpm`, `satpp.models.arrigo08`, `satpp.models.arteaga16`, `satpp.models.asanuma`, `satpp.models.asaoka20`, `satpp.models.balch92`, `satpp.models.barnes14`, `satpp.models.belanger13`, `satpp.models.brewin17`, `satpp.models.cafe`, `satpp.models.cbpm`, `satpp.models.cbpm05`, `satpp.models.dierssen00`, `satpp.models.drpp`, `satpp.models.eppley85`, `satpp.models.fox22`, `satpp.models.globcolour`, `satpp.models.goci_abpm`, `satpp.models.hill13`, `satpp.models.hirata09`, `satpp.models.hirawake`, `satpp.models.hoepffner94`, `satpp.models.howard_yoder`, `satpp.models.kahru09`, `satpp.models.kameda05`, `satpp.models.kiefer_mitchell`, `satpp.models.kosc_vgpm`, `satpp.models.ma14`, `satpp.models.marra03`, `satpp.models.morel91`, `satpp.models.morel_berthon89`, `satpp.models.ondrusek01`, `satpp.models.psm`, `satpp.models.smyth05`, `satpp.models.son05`, `satpp.models.tripathy12`, `satpp.models.uitz10`, `satpp.models.vgpm`, `satpp.models.wrm`, `satpp.models.zoffoli18` |
+| [hybrid](hybrid.qmd) | `satpp.hybrid` |
+| [diagnostics](diagnostics.qmd) | `satpp.diagnostics`, `satpp.diagnostics.light_fields`, `satpp.diagnostics.model_pages` |

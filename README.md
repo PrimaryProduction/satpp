@@ -1,8 +1,8 @@
-# pp_models
+# satpp
 Primary production models driven with satellite-derived data, as an installable package
-(`src/pp_models`) managed with [uv](https://docs.astral.sh/uv/).
+(`src/satpp`) managed with [uv](https://docs.astral.sh/uv/).
 
-    src/pp_models/
+    src/satpp/
       astronomy/       solar geometry and day length (yearday-based `solar`, datetime-based `daylight`)
       light/           surface PAR spectrum, clear-sky surface irradiance, daily course of PAR,
                        propagation with depth
@@ -37,8 +37,8 @@ live in the subpackages; a model module keeps only what is specific to that mode
     uv run jupyter lab           # notebooks
 
 ```python
-from pp_models.models import cafe, vgpm
-from pp_models.optics.case1 import giop_inputs
+from satpp.models import cafe, vgpm
+from satpp.optics.case1 import giop_inputs
 
 iop = giop_inputs(0.5)                       # GIOP-style IOPs from Chl
 cafe.cafe(40.0, 0.5, 30.0, 45.0, 150, **iop, sst=15.0)

@@ -2,7 +2,7 @@
 title: "Package, configuration and units"
 ---
 
-## `pp_models`
+## `satpp`
 
 
 ```text
@@ -35,7 +35,7 @@ units
     Unit conversions.
 ```
 
-## `pp_models.config`
+## `satpp.config`
 
 
 ```text
@@ -53,7 +53,7 @@ yellow_substance : float
     CDOM absorption at 440 nm as a fraction of aph(440).
 ```
 
-## `pp_models.units`
+## `satpp.units`
 
 
 ```text

@@ -14,11 +14,11 @@ with PAR(0+) the daily PAR in J m-2. There is no temperature, no depth coordinat
 no light saturation; light enters linearly. Antoine & Morel (1996) and Antoine et al.
 (1996) keep Eq. 8 but take psi* from look-up tables of the full Morel (1991) model,
 where it falls with increasing light and rises with temperature; with that psi* the
-model is `pp_models.models.morel91`. This module keeps the constant psi* of Morel &
+model is `satpp.models.morel91`. This module keeps the constant psi* of Morel &
 Berthon (1989).
 
 PAR is converted from photons to energy with 4.6 umol J-1
-(`pp_models.units.W_TO_EINST_H`).
+(`satpp.units.W_TO_EINST_H`).
 
 Morel, A. & Berthon, J.-F. (1989). Surface pigments, algal biomass profiles, and
 potential production of the euphotic layer: relationships reinvestigated in view of

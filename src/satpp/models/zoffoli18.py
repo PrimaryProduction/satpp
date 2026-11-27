@@ -15,9 +15,9 @@ Parameter sets (Table / Eqs. 8-11):
 PAR_day(0+) is daily PAR above the surface. Eq. 8 (phi_m from SST at HOT) is printed but
 was not used by the authors (R2 = 0.17), so it is not offered.
 
-The light, absorption and Kd treatment is that of pp_models.models.abpm (Lee et al. 1998
-aph shape from aph(443), Lee et al. 2005 Kd, daily integration to the 1 % light depth)
-with nu = 0. The paper integrated to fixed depths (125 m at HOT, 120 m at BATS);
+The light, absorption and Kd treatment is that of satpp.models.abpm (Lee et al.
+1998 aph shape from aph(443), Lee et al. 2005 Kd, daily integration to the 1 % light
+depth) with nu = 0. The paper integrated to fixed depths (125 m at HOT, 120 m at BATS);
 `zeu_frac` controls the cut-off here. The fits come from two subtropical stations and do
 not transfer elsewhere without refitting.
 """

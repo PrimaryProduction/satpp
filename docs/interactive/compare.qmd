@@ -3,7 +3,7 @@ title: "PSM, CAFE, AbPM and WRM side by side"
 ---
 
 The same water, the same day and the same daily PAR, run through the four models
-of `pp_models.hybrid` with their native components. The PSM uses
+of `satpp.hybrid` with their native components. The PSM uses
 $\alpha^B$ = 0.03 and $P^B_m$ = 4 here; the mixed-layer depth affects only CAFE.
 
 ```{ojs}

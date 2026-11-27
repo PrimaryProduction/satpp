@@ -6,9 +6,9 @@ import datetime as dt
 
 import numpy as np
 
-from pp_models.astronomy.solar import daylength_hours
-from pp_models.chlorophyll.profiles import sinusodal_profile
-from pp_models.models import (
+from satpp.astronomy.solar import daylength_hours
+from satpp.chlorophyll.profiles import sinusodal_profile
+from satpp.models import (
     abpm,
     arrigo08,
     arteaga16,
@@ -50,8 +50,8 @@ from pp_models.models import (
     wrm,
     zoffoli18,
 )
-from pp_models.optics.attenuation import kd490_morel_maritorena2001, kdpar_morel2007
-from pp_models.optics.case1 import giop_inputs
+from satpp.optics.attenuation import kd490_morel_maritorena2001, kdpar_morel2007
+from satpp.optics.case1 import giop_inputs
 
 # name, lat, yearday, daily PAR (mol m-2 d-1), Chl (mg m-3), SST (C), MLD (m), nitrate
 # (uM)

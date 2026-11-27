@@ -21,7 +21,7 @@ Choices this module makes where the papers do not give the detail:
     is solved from aph(443). The model can go negative in the red for small aph; values
     are clipped at zero.
   * Eday(0-,l) = PAR * normalised spectrum. Zoffoli et al. use a HydroLight spectrum
-    (their Table A1, 2 nm); here the ASTM G173 PAR spectrum from pp_models.optics,
+    (their Table A1, 2 nm); here the ASTM G173 PAR spectrum from satpp.optics,
     renormalised. No surface loss is applied (none is described); `surface_loss` sets
     one.
   * Kd(l) from total a and bb with Lee et al. (2005) at the mean daylight solar zenith
@@ -29,7 +29,7 @@ Choices this module makes where the papers do not give the detail:
     Lee et al. (2013) form with the bb ratio term (coefficients as commonly cited:
     m1 = 4.259, gamma = 0.265; check against the paper before relying on it).
   * a = aw + aph + adg(443) exp(-S (l - 443)), S = 0.015 nm-1 (QAA default);
-    bb = bbw (Zhang et al. 2009, via pp_models.optics) + bbp(443) (443/l)^eta.
+    bb = bbw (Zhang et al. 2009, via satpp.optics) + bbp(443) (443/l)^eta.
   * Zeu = depth of 1 % of surface PARday (`zeu_frac=0.005` for the 0.5 % Wu et al. 2021
     suggest).
 """

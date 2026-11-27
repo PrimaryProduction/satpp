@@ -12,9 +12,9 @@ The scenarios are those of the regression tests and the component pages
     Subpolar bloom   50 N  day 150  PAR 40  Chl 1.5   SST 11  MLD  20  NO3  8
     Subpolar winter  50 N  day  20  PAR  6  Chl 0.4   SST  9  MLD 250  NO3 12
 
-IOPs come from Chl with the Case-1 relations of `pp_models.optics.case1`, and Kd(490)
-from Chl with Morel & Maritorena (2001). The light fields are those of
-`pp_models.diagnostics.light_fields`, normalised by PAR just below the surface.
+IOPs come from Chl with the Case-1 relations of `satpp.optics.case1`, and
+Kd(490) from Chl with Morel & Maritorena (2001). The light fields are those of
+`satpp.diagnostics.light_fields`, normalised by PAR just below the surface.
 The geostationary models are run in the same scenarios although their parameters are
 for Korean waters, and Dierssen 2000 although its parameters are for Antarctic waters.
 Eppley 1985 has no depth at all; its column total is drawn to the Morel & Berthon (1989)
@@ -207,7 +207,7 @@ def light_field(key, k):
     Returns
     -------
     dict or None
-        Output of the `pp_models.diagnostics.light_fields` function the model maps
+        Output of the `satpp.diagnostics.light_fields` function the model maps
         to, or None for a model without light at depth.
     """
     fname = MODELS[key][1]

@@ -2,7 +2,7 @@
 title: "chlorophyll"
 ---
 
-## `pp_models.chlorophyll`
+## `satpp.chlorophyll`
 
 
 ```text
@@ -18,7 +18,7 @@ uitz2006
     Size-class Chl profiles by trophic class (Uitz et al. 2006).
 ```
 
-## `pp_models.chlorophyll.profiles`
+## `satpp.chlorophyll.profiles`
 
 
 ```text
@@ -107,7 +107,7 @@ The name is kept for compatibility; the profile is Gaussian.
 :   Chl \[mg m-3\] at `depths`, shape ``chl.shape + depths.shape``.
 
 
-## `pp_models.chlorophyll.size_classes`
+## `satpp.chlorophyll.size_classes`
 
 
 ```text
@@ -141,7 +141,7 @@ Chl in pico-, nano- and microphytoplankton (Brewin et al. 2010).
 
 Brewin, R. J. W. et al. (2010). A three-component model of phytoplankton size class for the Atlantic Ocean. Ecological Modelling, 221, 1472-1483.
 
-## `pp_models.chlorophyll.uitz2006`
+## `satpp.chlorophyll.uitz2006`
 
 
 ```text

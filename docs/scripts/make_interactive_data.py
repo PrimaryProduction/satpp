@@ -1,6 +1,6 @@
 """Precompute the model runs behind the interactive pages.
 
-Runs the PSM, CAFE, AbPM and WRM paths of `pp_models.hybrid` over a grid of
+Runs the PSM, CAFE, AbPM and WRM paths of `satpp.hybrid` over a grid of
 locations, surface Chl, daily PAR, mixed-layer depth and (for the PSM) P-I
 parameters, and writes compact JSON files to ``docs/interactive/data``.
 
@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
-from pp_models import hybrid as H
+from satpp import hybrid as H
 
 OUT = Path(__file__).resolve().parents[1] / "interactive" / "data"
 
@@ -80,7 +80,7 @@ def summary(model, r):
         d["sat"] = r4(np.interp(DEPTHS, r["depths"], sat))
     if model == "abpm":
         # quantum yield of the AbPM physiology from the daily dose at depth
-        from pp_models.models import abpm
+        from satpp.models import abpm
         phi = (abpm.PHI_M * abpm.K_PHI / (abpm.K_PHI + par_day)
                * np.exp(-abpm.NU * par_day))
         d["phi"] = r4(np.interp(DEPTHS, r["depths"], phi))

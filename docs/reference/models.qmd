@@ -2,7 +2,7 @@
 title: "models"
 ---
 
-## `pp_models.models`
+## `satpp.models`
 
 
 ```text
@@ -29,7 +29,7 @@ The geostationary (GOCI) models are goci_abpm, asaoka20, son05 and kosc_vgpm.
 Relationships shared between models live in the other subpackages.
 ```
 
-## `pp_models.models.abpm`
+## `satpp.models.abpm`
 
 
 ```text
@@ -56,7 +56,7 @@ Choices this module makes where the papers do not give the detail:
     is solved from aph(443). The model can go negative in the red for small aph; values
     are clipped at zero.
   * Eday(0-,l) = PAR * normalised spectrum. Zoffoli et al. use a HydroLight spectrum
-    (their Table A1, 2 nm); here the ASTM G173 PAR spectrum from pp_models.optics,
+    (their Table A1, 2 nm); here the ASTM G173 PAR spectrum from satpp.optics,
     renormalised. No surface loss is applied (none is described); `surface_loss` sets
     one.
   * Kd(l) from total a and bb with Lee et al. (2005) at the mean daylight solar zenith
@@ -64,7 +64,7 @@ Choices this module makes where the papers do not give the detail:
     Lee et al. (2013) form with the bb ratio term (coefficients as commonly cited:
     m1 = 4.259, gamma = 0.265; check against the paper before relying on it).
   * a = aw + aph + adg(443) exp(-S (l - 443)), S = 0.015 nm-1 (QAA default);
-    bb = bbw (Zhang et al. 2009, via pp_models.optics) + bbp(443) (443/l)^eta.
+    bb = bbw (Zhang et al. 2009, via satpp.optics) + bbp(443) (443/l)^eta.
   * Zeu = depth of 1 % of surface PARday (`zeu_frac=0.005` for the 0.5 % Wu et al. 2021
     suggest).
 ```
@@ -212,7 +212,7 @@ Daily NPP from the absorption-based model.
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and the IOPs, ``Kd``, the light and yield profiles ``par_z``, ``eabs``, ``phi``, ``npp_z`` on ``z``, ``zenith`` and ``zeu``.
 
 
-## `pp_models.models.arrigo08`
+## `satpp.models.arrigo08`
 
 
 ```text
@@ -448,7 +448,7 @@ The parent of `arrigo08`: the same growth-rate formulation (Eqs. 2-11 of Arrigo 
 :   Daily NPP \[mg C m-2 d-1\]; as `arrigo08` with `full_output`.
 
 
-## `pp_models.models.arteaga16`
+## `satpp.models.arteaga16`
 
 
 ```text
@@ -686,7 +686,7 @@ Growth from `growth` in the mixed-layer light, times carbon from Chl and the opt
 :   Daily column NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and the `growth` fields, carbon ``C``, ``Ig``, ``D``, ``h``, ``npp_ml`` and ``zeu``.
 
 
-## `pp_models.models.asanuma`
+## `satpp.models.asanuma`
 
 
 ```text
@@ -884,7 +884,7 @@ Daily column NPP.
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP``, ``z``, ``par_pct``, ``chl_z``, ``pb`` \[mg C (mg Chl)-1 h-1\], ``pp_z`` \[mg C m-3 d-1\], ``hours`` (the effective light hours) and ``zmax``.
 
 
-## `pp_models.models.asaoka20`
+## `satpp.models.asaoka20`
 
 
 ```text
@@ -1027,7 +1027,7 @@ Daily NPP of the Hiroshima Bay model of Asaoka et al. (2020).
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP``, ``pb``, ``chl_daily``, ``chl_used``, ``zeu``, ``I`` and ``light_factor``.
 
 
-## `pp_models.models.balch92`
+## `satpp.models.balch92`
 
 
 ```text
@@ -1165,7 +1165,7 @@ Daily NPP of the Balch et al. (1992) P^B_m / K model.
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP``, ``K``, ``p``, ``Ck``, ``pbm`` and ``zeu`` (4.6 / K) \[m\].
 
 
-## `pp_models.models.barnes14`
+## `satpp.models.barnes14`
 
 
 ```text
@@ -1318,7 +1318,7 @@ Daily column NPP from a_ph(665).
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP``, ``z``, ``E`` \[mol photons m-2 d-1\], ``aph`` \[m-1\] and ``pp_z`` \[mg C m-3 d-1\].
 
 
-## `pp_models.models.belanger13`
+## `satpp.models.belanger13`
 
 
 ```text
@@ -1341,11 +1341,11 @@ complex Arctic waters:
 Substitutions, stated plainly:
   * a_ph(l) from Chl: Matsuoka et al. (2011) Arctic coefficients are not given in the
     paper; Bricaud et al. (1998) is used. a and b_b: Case-1 IOPs from Chl
-    (pp_models.optics.case1) in place of QAA retrievals; Kd from Lee et al. (2005) at
-    the sun angle of each time step.
+    (satpp.optics.case1) in place of QAA retrievals; Kd from Lee et al. (2005)
+    at the sun angle of each time step.
   * E_k: Arrigo-type photoacclimation as in Arrigo et al. 2008
-    (pp_models.physiology.photoacclimation) (E_k'max = 80 umol m-2 s-1, B with log10),
-    applied to the daily-mean PUR at each depth (no mixed-layer averaging).
+    (satpp.physiology.photoacclimation) (E_k'max = 80 umol m-2 s-1, B with
+    log10), applied to the daily-mean PUR at each depth (no mixed-layer averaging).
   * Surface light: daily satellite PAR spread over the day as cos(zenith) and given the
     ASTM spectral shape, instead of the SBDART cloud lookup table.
   * A finer depth grid (dz) instead of 12 optical depths; 8 time steps of 3 h by
@@ -1413,7 +1413,7 @@ Daily NPP of Bélanger et al. (2013) for ice-covered and open Arctic water.
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``z``, ``PAR_z``, ``PUR``, ``Ek``, ``pp_z`` and ``DL``.
 
 
-## `pp_models.models.brewin17`
+## `satpp.models.brewin17`
 
 
 ```text
@@ -1723,7 +1723,7 @@ Daily NPP with the UK shelf parameters of Curran et al. (2018).
 :   Daily NPP \[mg C m-2 d-1\].
 
 
-## `pp_models.models.cafe`
+## `satpp.models.cafe`
 
 
 ```text
@@ -2007,7 +2007,7 @@ The default flags reproduce opp_cafe.c.
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and the IOPs, light fields ``E_tzw``, ``E_tz``, ``AP_tz``, ``Ek_umol``, ``phimax``, ``KPUR``, ``NPP_tz``, ``NPP_z`` on ``zseq`` and ``tseq``, ``kd``, ``kdpar``, ``zeu`` and ``DL``.
 
 
-## `pp_models.models.cbpm`
+## `satpp.models.cbpm`
 
 
 ```text
@@ -2084,7 +2084,7 @@ Daily NPP from the carbon-based model CbPM2 (Westberry et al. 2008).
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``npp`` and the profiles ``ppz``, ``mu``, ``carbon``, ``chl``, ``chl_C``, ``parz`` on ``z``, ``z_eu``, ``par_mld`` and the light and nutrient terms.
 
 
-## `pp_models.models.cbpm05`
+## `satpp.models.cbpm05`
 
 
 ```text
@@ -2239,7 +2239,7 @@ Daily column NPP of the CbPM (Behrenfeld et al. 2005).
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``C``, ``chl_c``, ``chl_c_max``, ``mu``, ``Ig``, ``h``, ``zeu`` and ``DL``.
 
 
-## `pp_models.models.dierssen00`
+## `satpp.models.dierssen00`
 
 
 ```text
@@ -2334,7 +2334,7 @@ Daily NPP of the Antarctic VGPM of Dierssen et al. (2000).
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP``, ``zeu``, ``DL``, ``F`` and ``pbopt``.
 
 
-## `pp_models.models.drpp`
+## `satpp.models.drpp`
 
 
 ```text
@@ -2350,7 +2350,7 @@ vertical shape:
     P^B_opt : M1 = VGPM polynomial (Eq. 5), or the paper's regressions M2-M8 (Table 3);
               M8 ("SSTCP", best in the paper) = (0.1497 SST - 3.3061) + (0.0178 SPAR -
               4.2006) + 10^(-0.0091 SCHL + 0.9598)
-    DIPP    : VGPM (Eq. 4) with P^B_opt from M1 or M8 (see pp_models.models.vgpm)
+    DIPP    : VGPM (Eq. 4) with P^B_opt from M1 or M8 (see satpp.models.vgpm)
 
 Both P^B_rel curves were fitted to medians of 712 OSU/BCO-DMO 14C profiles; they are
 percentages of P^B_opt, which is the maximum over the profile (not the surface value),
@@ -2492,7 +2492,7 @@ Daily NPP of the depth-resolved production model (DRPP).
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``z``, ``pp_z``, ``pbrel``, ``pbopt``, ``kpar``, ``zeu`` and ``DL``.
 
 
-## `pp_models.models.eppley85`
+## `satpp.models.eppley85`
 
 
 ```text
@@ -2545,7 +2545,7 @@ Daily column NPP from surface Chl alone.
 :   Daily NPP \[mg C m-2 d-1\].
 
 
-## `pp_models.models.fox22`
+## `satpp.models.fox22`
 
 
 ```text
@@ -2822,7 +2822,7 @@ Daily column NPP with the photoacclimation carbon of Fox et al. (2020).
 :   Daily NPP \[mg C m-2 d-1\].
 
 
-## `pp_models.models.globcolour`
+## `satpp.models.globcolour`
 
 
 ```text
@@ -2841,9 +2841,10 @@ The documents give no equations, so this module is a reconstruction from the two
 papers, using modules already in the package:
 
     PP      = Morel (1991) spectral model, as adapted by Antoine & Morel (1996)
-              (`pp_models.models.morel91`): P = 12 Chl(z) a*max phi_mu_max KPUR(T) f(x)
+              (`satpp.models.morel91`):
+              P = 12 Chl(z) a*max phi_mu_max KPUR(T) f(x)
     Chl(z)  = Uitz et al. (2006) profile, the sum of the micro-, nano- and pico-
-              phytoplankton profiles of `pp_models.chlorophyll.uitz2006`: shaped on
+              phytoplankton profiles of `satpp.chlorophyll.uitz2006`: shaped on
               z / Zeu in stratified water, uniform where Zeu < MLD
 
 Differences from the operational processor, which is not public:
@@ -2943,7 +2944,7 @@ The Morel (1991) / Antoine & Morel (1996) spectral model run through the Uitz et
 :   Return a dict of intermediate fields instead of the column total.
 
 `**kwargs`
-:   Passed to `pp_models.models.morel91.morel91` (e.g. ``phi_mu_max``, ``kpur20``, ``dz``).
+:   Passed to `satpp.models.morel91.morel91` (e.g. ``phi_mu_max``, ``kpur20``, ``dz``).
 
 
 **Returns**
@@ -2953,7 +2954,7 @@ The Morel (1991) / Antoine & Morel (1996) spectral model run through the Uitz et
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, the dict of `morel91` with ``regime`` and ``zeu`` added.
 
 
-## `pp_models.models.goci_abpm`
+## `satpp.models.goci_abpm`
 
 
 ```text
@@ -2996,7 +2997,7 @@ the version of record before relying on details):
     0.10-0.125. Table 1 is used.
   * aph(l) shape: the paper uses HOPE (Lee et al. 1999) on GIOP aph(443). Here the Lee
     et al.
-    (1998) shape (pp_models.optics.phytoplankton), as in the daily AbPM.
+    (1998) shape (satpp.optics.phytoplankton), as in the daily AbPM.
   * Kd: Lee et al. (2005) from a and bb, evaluated at each hour's solar zenith angle.
   * Zeu: the paper takes it from QAA a and bb (Lee et al. 2007) without stating the
     light level; here the depth of 1 % of that hour's PAR.
@@ -3144,7 +3145,7 @@ The inputs may be scalars or arrays with one value per slot in `hours`; a scalar
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``hours``, ``IPP_t``, ``zeu_t``, ``zenith``, ``sunrise``, ``sunset``, ``phi_m`` and ``K_phi``.
 
 
-## `pp_models.models.hill13`
+## `satpp.models.hill13`
 
 
 ```text
@@ -3238,7 +3239,7 @@ Daily column NPP of ArcPP.
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP``, ``PP`` \[mg C m-3 d-1\], ``z`` \[m\] and ``zeu`` \[m\].
 
 
-## `pp_models.models.hirata09`
+## `satpp.models.hirata09`
 
 
 ```text
@@ -3289,7 +3290,7 @@ Surface production from phytoplankton absorption (Hirata et al. 2009).
 :   Surface production \[mg C m-3 d-1\]. With `full_output`, a dict with ``PR`` and ``abar_ph``.
 
 
-## `pp_models.models.hirawake`
+## `satpp.models.hirawake`
 
 
 ```text
@@ -3404,7 +3405,7 @@ Daily NPP of the absorption-based VGPM of Hirawake et al. (2011).
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``abar_ph``, ``ARA``, ``popt_c``, ``zeu`` and ``DL``.
 
 
-## `pp_models.models.hoepffner94`
+## `satpp.models.hoepffner94`
 
 
 ```text
@@ -3558,7 +3559,7 @@ Daily column NPP in a Mauritanian upwelling province.
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP``, ``z``, ``chl_z``, ``pp_z`` \[mg C m-3 d-1\], ``K`` (noon, nz x nl) and ``zeu``.
 
 
-## `pp_models.models.howard_yoder`
+## `satpp.models.howard_yoder`
 
 
 ```text
@@ -3583,8 +3584,8 @@ as negative (z = -MLD); the signs
 here are for a positive h. The C:Chl ratio of 60 that the ATBD lists is not used in
 any of the equations. E0 is the 24-h mean PAR in W m-2, as for the daily insolation of
 Bishop & Rossow (1991) that Howard used; it is converted here from mol photons m-2 d-1
-with 4.6 umol J-1 (`pp_models.units.W_TO_EINST_H`). Because alpha and Pmax are hourly
-rates times 24, the 24-h mean light is the consistent choice.
+with 4.6 umol J-1 (`satpp.units.W_TO_EINST_H`). Because alpha and Pmax are
+hourly rates times 24, the 24-h mean light is the consistent choice.
 
 `depth="mld"` integrates over the mixed layer, as in the original model (PPARR3 model
 #11; Saba et al. 2011 model 2). `depth="zeu"` is the variant of Carr (2002, Eqs. 1-4;
@@ -3714,7 +3715,7 @@ Daily NPP of the Howard & Yoder (1997) mixed-layer model.
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP``, ``h``, ``kpar``, ``E0`` and ``Ebar`` \[W m-2\], ``pmax``, ``Ek`` \[W m-2\] and ``Ps`` \[mg C m-3 d-1\].
 
 
-## `pp_models.models.kahru09`
+## `satpp.models.kahru09`
 
 
 ```text
@@ -3737,7 +3738,7 @@ statement cannot be reproduced from the published formula.
 The CalCOFI comparison scaled in situ half-day (dawn-to-noon) incubations by 1.8 to
 full-day net production.
 
-Units: as `pp_models.models.vgpm`. Returns mg C m-2 d-1.
+Units: as `satpp.models.vgpm`. Returns mg C m-2 d-1.
 ```
 
 ### `kahru09`
@@ -3777,7 +3778,7 @@ Daily NPP of VGPM-CAL.
 :   Daily NPP \[mg C m-2 d-1\].
 
 
-## `pp_models.models.kameda05`
+## `satpp.models.kameda05`
 
 
 ```text
@@ -3803,10 +3804,10 @@ Sign of the cubic term: Eq. 9 as printed has +8.0e-5 T^3 in the large term, but 
 
 Chl_small: if Chl <= Chl_small all Chl is small (Chl_large = 0). Default Chl_small = 0.2
 mg m-3 (the middle envelope in Fig. 2); the paper requires the user to choose it.
-Zeu from Morel & Berthon (1989) as in the VGPM (pp_models.optics.euphotic). Joo et al.
-(2015) ran the model for the East/Japan Sea with Zeu = 4.6 / Kd(490) from MODIS instead
-(``kd490=``); their Eq. 2 prints the cubic with the minus sign used here. Returns
-mg C m-2 d-1.
+Zeu from Morel & Berthon (1989) as in the VGPM (satpp.optics.euphotic). Joo et
+al. (2015) ran the model for the East/Japan Sea with Zeu = 4.6 / Kd(490) from MODIS
+instead (``kd490=``); their Eq. 2 prints the cubic with the minus sign used here.
+Returns mg C m-2 d-1.
 
 Joo, H., Son, S., Park, J.-W., Kang, J. J., Jeong, J.-Y., Lee, C.-I., Kang, C.-K. &
 Lee, S. H. (2015). Long-term pattern of primary productivity in the East/Japan Sea
@@ -3928,7 +3929,7 @@ Daily NPP of the size-fractionated VGPM of Kameda & Ishizaka (2005).
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``pbopt``, ``pbopt_small``, ``pbopt_large``, ``chl_small``, ``chl_large``, ``NPP_small``, ``NPP_large``, ``zeu`` and ``DL``.
 
 
-## `pp_models.models.kiefer_mitchell`
+## `satpp.models.kiefer_mitchell`
 
 
 ```text
@@ -4040,7 +4041,7 @@ Gross production, or net production if `chl_to_c` is given.
 :   Daily production \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``GPP``, ``z``, ``pp_z``, ``gpp_z``, ``phi``, ``E0``, ``C``, ``kpar`` and ``zeu``.
 
 
-## `pp_models.models.kosc_vgpm`
+## `satpp.models.kosc_vgpm`
 
 
 ```text
@@ -4199,7 +4200,7 @@ Daily PP of the regional VGPM family for Korean waters.
 :   Daily PP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP``, ``pbopt``, ``zeu``, ``column_chl``, ``chl_mean``, ``DL`` and ``kind``.
 
 
-## `pp_models.models.ma14`
+## `satpp.models.ma14`
 
 
 ```text
@@ -4347,7 +4348,7 @@ Daily column NPP.
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP``, ``z``, ``E`` \[mol photons m-2 d-1\], ``phi``, ``phi_max``, ``pp_z`` \[mg C m-3 d-1\], ``aph_mean`` and ``zeu``.
 
 
-## `pp_models.models.marra03`
+## `satpp.models.marra03`
 
 
 ```text
@@ -4540,7 +4541,7 @@ Daily NPP of Marra et al. (2003) on the 2 m, 0-98 m grid of the published code.
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``z``, ``pp_z``, ``chl_z``, ``E``, ``phi``, ``kpar``, ``astar``, ``astar_ps`` and ``nlayers``.
 
 
-## `pp_models.models.morel91`
+## `satpp.models.morel91`
 
 
 ```text
@@ -4671,7 +4672,7 @@ Integration stops at the depth of 0.1 % noon PAR unless `zmax` is given.
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``z``, ``chl_z``, ``PAR_z``, ``PUR``, ``astar``, ``amax``, ``KPUR``, ``pbmax``, ``pp_z`` and ``DL``.
 
 
-## `pp_models.models.morel_berthon89`
+## `satpp.models.morel_berthon89`
 
 
 ```text
@@ -4691,11 +4692,11 @@ with PAR(0+) the daily PAR in J m-2. There is no temperature, no depth coordinat
 no light saturation; light enters linearly. Antoine & Morel (1996) and Antoine et al.
 (1996) keep Eq. 8 but take psi* from look-up tables of the full Morel (1991) model,
 where it falls with increasing light and rises with temperature; with that psi* the
-model is `pp_models.models.morel91`. This module keeps the constant psi* of Morel &
+model is `satpp.models.morel91`. This module keeps the constant psi* of Morel &
 Berthon (1989).
 
 PAR is converted from photons to energy with 4.6 umol J-1
-(`pp_models.units.W_TO_EINST_H`).
+(`satpp.units.W_TO_EINST_H`).
 
 Morel, A. & Berthon, J.-F. (1989). Surface pigments, algal biomass profiles, and
 potential production of the euphotic layer: relationships reinvestigated in view of
@@ -4759,7 +4760,7 @@ Daily NPP of the constant-psi\* model.
 :   Daily NPP \[mg C m-2 d-1\].
 
 
-## `pp_models.models.ondrusek01`
+## `satpp.models.ondrusek01`
 
 
 ```text
@@ -4789,8 +4790,8 @@ E_k options:
 Chl(z): uniform, or the Gaussian of Eq. 5 b(z) = b0 + h/(sigma sqrt(2 pi))
 exp(-(z-zm)^2/(2 sigma^2)) with user parameters (the monthly HOT means are shown only
 graphically in Fig. 6).
-Light and absorption: Bricaud aph and Case-1 Kd (pp_models.optics.case1) in place of the
-5S + two-stream code; E_PAR is downwelling PAR in umol m-2 s-1.
+Light and absorption: Bricaud aph and Case-1 Kd (satpp.optics.case1) in place of
+the 5S + two-stream code; E_PAR is downwelling PAR in umol m-2 s-1.
 Units: PAR mol photons m-2 d-1. Returns mg C m-2 d-1.
 ```
 
@@ -4934,7 +4935,7 @@ Daily NPP of the quantum-yield model of Ondrusek et al. (2001).
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``z``, ``chl_z``, ``pp_z`` and ``DL``.
 
 
-## `pp_models.models.psm`
+## `satpp.models.psm`
 
 
 ```text
@@ -4949,8 +4950,8 @@ in this repository.
 alpha^B units are selected with `alpha_units`:
     "W"    : mg C mg Chl-1 h-1 (W m-2)-1   (legacy PSM Fortran; factor 6022/(2.77*36))
     "umol" : mg C mg Chl-1 h-1 (umol m-2 s-1)-1   (Kulk et al. 2020; factor 1e6/3600)
-Irradiance from pp_models.light.surface is in Einst m-2 h-1 nm-1, production in mg C m-3
-h-1.
+Irradiance from satpp.light.surface is in Einst m-2 h-1 nm-1, production in
+mg C m-3 h-1.
 
 (This file replaces an earlier, unfinished port that referenced undefined names.)
 ```
@@ -5054,7 +5055,7 @@ Midpoint rule over `steps` equal intervals between sunrise and sunset.
 :   ``pp_z`` profile \[mg C m-3 d-1\], ``pp`` column total \[mg C m-2 d-1\], ``pp_tz`` the hourly field, ``times`` and the step ``dt_h`` \[h\].
 
 
-## `pp_models.models.smyth05`
+## `satpp.models.smyth05`
 
 
 ```text
@@ -5105,7 +5106,7 @@ available here:
     term of the paper's own Eq. (9), a*(l) = 0.06 Achl(l) Chl^-0.35, so that the
     photosynthesis and the optics see the same absorption; a*max then reaches
     0.15 m2 (mg Chl)-1 at Chl = 0.07 and saturated rates well above observed ones.
-  * The surface spectrum is the clear-sky model of `pp_models.light.clear_sky`
+  * The surface spectrum is the clear-sky model of `satpp.light.clear_sky`
     (Bird 1984 with the Gregg & Carder 1990 adaptation, as used by the PSM) at the
     zenith angle of noon on day 181 at 50 N, without a surface reflection loss.
 
@@ -5322,7 +5323,7 @@ Daily NPP of the Smyth et al. (2005) model.
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP``, ``z``, ``pp_z`` \[mg C m-3 d-1\], ``PAR_z`` (noon, umol m-2 s-1), ``zeu``, ``kd``, ``astar``, ``KPUR``, ``DL`` and the IOPs.
 
 
-## `pp_models.models.son05`
+## `satpp.models.son05`
 
 
 ```text
@@ -5492,7 +5493,7 @@ The PSM in its Platt & Sathyendranath (1988) form with province parameters and S
 :   Daily production \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``z``, ``pp_z``, ``B``, ``kd``, ``zeu``, ``sd``, ``alpha``, ``pmb`` and ``DL``.
 
 
-## `pp_models.models.tripathy12`
+## `satpp.models.tripathy12`
 
 
 ```text
@@ -5563,7 +5564,7 @@ Daily NPP of VGPM_AB.
 :   Daily NPP \[mg C m-2 d-1\], an array for array input.
 
 
-## `pp_models.models.uitz10`
+## `satpp.models.uitz10`
 
 
 ```text
@@ -5603,8 +5604,8 @@ here.
 This module instead uses the class-specific P-E parameters of the same 2008 paper in a
 broadband exponential P-E curve,
     P_i(z,t) = Chl_i(z) P^B_max,i [1 - exp(-alpha^B_i E0(z,t) / P^B_max,i)],
-with E0 = Ed/0.8 from the spectral Case-1 light field of pp_models.optics.case1 driven
-by the total Chl profile. No temperature dependence (as in Uitz et al. 2010).
+with E0 = Ed/0.8 from the spectral Case-1 light field of satpp.optics.case1
+driven by the total Chl profile. No temperature dependence (as in Uitz et al. 2010).
 Integration to 1.5 Zeu, as in the paper. Units: returns mg C m-2 d-1 (total, and per
 class with full_output).
 ```
@@ -5657,7 +5658,7 @@ Class Chl profiles from Uitz et al. (2006), class P-I parameters from Uitz et al
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and the per-class ``NPP_\*``, ``pp_z_\*`` and ``chl_z_\*``, the totals ``pp_z`` and ``chl_z`` on ``z``, ``regime``, ``zeu`` and ``DL``.
 
 
-## `pp_models.models.vgpm`
+## `satpp.models.vgpm`
 
 
 ```text
@@ -5743,7 +5744,7 @@ Daily NPP of the VGPM (Behrenfeld & Falkowski 1997).
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``pbopt``, ``zeu``, ``DL`` and ``light_factor``.
 
 
-## `pp_models.models.wrm`
+## `satpp.models.wrm`
 
 
 ```text
@@ -5777,9 +5778,9 @@ Choices this module makes where the paper relies on measurements:
     al. 1998, anchored at aph(440); default), "bricaud" (needs chl), or an array on the
     grid.
   * Ed(l,0,t) = pi/2 * PAR/DL * sin(pi t/DL) * normalised ASTM spectrum
-    (pp_models.light.spectra); the paper extrapolates midday measured irradiance with
-    the same sinusoid. No surface loss by default (the measured Ed(0-) is already below
-    the surface).
+    (satpp.light.spectra); the paper extrapolates midday measured irradiance
+    with the same sinusoid. No surface loss by default (the measured Ed(0-) is already
+    below the surface).
   * Kd(l) from Kd(490) with Austin & Petzold (1986) (the satellite version has only
     Kd(490)); `kd_spectrum` overrides it with a measured or modelled Kd(l).
 
@@ -6122,7 +6123,7 @@ Wavelength-integrated, Chl-based comparison model (Eq. 9, WIM-constK).
 :   Daily NPP \[mg C m-2 d-1\]. With `full_output`, a dict with ``NPP`` and ``IPP`` \[mol C m-2 d-1\], ``z`` and ``pp_z``.
 
 
-## `pp_models.models.zoffoli18`
+## `satpp.models.zoffoli18`
 
 
 ```text
@@ -6143,9 +6144,9 @@ Parameter sets (Table / Eqs. 8-11):
 PAR_day(0+) is daily PAR above the surface. Eq. 8 (phi_m from SST at HOT) is printed but
 was not used by the authors (R2 = 0.17), so it is not offered.
 
-The light, absorption and Kd treatment is that of pp_models.models.abpm (Lee et al. 1998
-aph shape from aph(443), Lee et al. 2005 Kd, daily integration to the 1 % light depth)
-with nu = 0. The paper integrated to fixed depths (125 m at HOT, 120 m at BATS);
+The light, absorption and Kd treatment is that of satpp.models.abpm (Lee et al.
+1998 aph shape from aph(443), Lee et al. 2005 Kd, daily integration to the 1 % light
+depth) with nu = 0. The paper integrated to fixed depths (125 m at HOT, 120 m at BATS);
 `zeu_frac` controls the cut-off here. The fits come from two subtropical stations and do
 not transfer elsewhere without refitting.
 ```

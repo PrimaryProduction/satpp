@@ -24,8 +24,8 @@ E_k options:
 Chl(z): uniform, or the Gaussian of Eq. 5 b(z) = b0 + h/(sigma sqrt(2 pi))
 exp(-(z-zm)^2/(2 sigma^2)) with user parameters (the monthly HOT means are shown only
 graphically in Fig. 6).
-Light and absorption: Bricaud aph and Case-1 Kd (pp_models.optics.case1) in place of the
-5S + two-stream code; E_PAR is downwelling PAR in umol m-2 s-1.
+Light and absorption: Bricaud aph and Case-1 Kd (satpp.optics.case1) in place of
+the 5S + two-stream code; E_PAR is downwelling PAR in umol m-2 s-1.
 Units: PAR mol photons m-2 d-1. Returns mg C m-2 d-1.
 """
 import numpy as np
