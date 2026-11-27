@@ -178,3 +178,6 @@ notebooks/.jupyter/
 # Quarto
 _site/
 .quarto/
+
+/.quarto/
+**/*.quarto_ipynb
