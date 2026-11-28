@@ -56,8 +56,8 @@ from .. import config
 from ..astronomy import daylight
 from ..light import surface
 from ..optics import water
-from . import smyth05
 from .psm import ALPHA_FACTOR
+from .smyth05 import _WL5, ACHL
 
 PROVINCES = {
     1: dict(pbm=1.5, alpha=0.03, profile=None),
@@ -113,7 +113,7 @@ def iops(B, wavelengths):
     wl = np.asarray(wavelengths, float)
     B = np.atleast_1d(np.asarray(B, float))[:, None]
     w = water.all(wavelengths=wl)
-    shape = np.interp(wl, smyth05._WL5, smyth05.ACHL)
+    shape = np.interp(wl, _WL5, ACHL)
     aph = B * 0.355 / (6.103 + B) * shape
     i440 = np.argmin(np.abs(wl - 440.0))
     ay440 = 0.25 * (w["aw"][i440] + aph[:, i440])          # a_y = 0.2 a_t at 440 nm

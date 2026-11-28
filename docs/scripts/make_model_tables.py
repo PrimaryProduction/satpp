@@ -2,18 +2,19 @@
 
 The models are listed in four groups (global depth-integrated, global
 depth-resolved, regional and geostationary). Each row links the model function to
-its entry in the API reference and gives the model type, the input features and
-the reference. The input features are the required parameters of the function,
-so they follow the code. The tables replace the text between the markers
+its entry in the API reference and gives the model type, the input features and a
+link to the model notebook. The input features are the required parameters of
+the function, so they follow the code. The tables replace the text between the markers
 ``<!-- model-tables:start -->`` and ``<!-- model-tables:end -->`` in ``index.qmd``
 and ``README.md``. Run from the repository root::
 
     uv run python docs/scripts/make_model_tables.py
 """
-import importlib
 import inspect
 import re
 from pathlib import Path
+
+from satpp import models
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE_URL = "https://primaryproduction.github.io/satpp/"
@@ -26,58 +27,58 @@ ABS = "Chl × absorbed light"
 YIELD = "Absorption × yield"
 CARBON = "Carbon × growth"
 
-# Group: [(function in satpp.models, model type, reference), ...]
+# Group: [(function in satpp.models, model type, notebook in model_notebooks/)]
 GROUPS = {
     "Global depth-integrated models": [
-        ("eppley85.eppley85", CHL, "Eppley et al. 1985; Berger 1989"),
-        ("morel_berthon89.morel_berthon89", ABS, "Morel & Berthon 1989"),
-        ("vgpm.vgpm", PE, "Behrenfeld & Falkowski 1997"),
-        ("kameda05.kameda05", PE, "Kameda & Ishizaka 2005"),
-        ("howard_yoder.howard_yoder", PE, "Howard & Yoder 1997; Carr 2002"),
-        ("balch92.balch92", PE, "Balch et al. 1992"),
-        ("hirawake.hirawake", YIELD, "Hirawake et al. 2011"),
-        ("hirata09.hirata09", YIELD, "Hirata et al. 2009"),
-        ("cbpm05.cbpm05", CARBON, "Behrenfeld et al. 2005"),
-        ("arteaga16.arteaga16", CARBON, "Arteaga et al. 2016"),
+        ("eppley85", CHL, "eppley85"),
+        ("morel_berthon89", ABS, "morel_berthon89"),
+        ("vgpm", PE, "vgpm"),
+        ("kameda05", PE, "kameda05"),
+        ("howard_yoder", PE, "howard_yoder"),
+        ("balch92", PE, "balch92"),
+        ("hirawake", YIELD, "hirawake"),
+        ("hirata09", YIELD, "hirata09"),
+        ("cbpm05", CARBON, "cbpm05"),
+        ("arteaga16", CARBON, "arteaga16"),
     ],
     "Global depth-resolved models": [
-        ("psm.daily", PE, "Platt & Sathyendranath 1988; Kulk et al. 2020"),
-        ("morel91.morel91", ABS, "Morel 1991; Antoine & Morel 1996"),
-        ("globcolour.globcolour", ABS, "Antoine & Morel 1996; Uitz et al. 2006"),
-        ("smyth05.smyth05", ABS, "Smyth, Tilstone & Groom 2005"),
-        ("uitz10.uitz10", ABS, "Uitz et al. 2010"),
-        ("kiefer_mitchell.kiefer_mitchell", YIELD, "Kiefer & Mitchell 1983"),
-        ("marra03.marra03", YIELD, "Marra, Ho & Trees 2003"),
-        ("abpm.abpm", YIELD, "Lee et al. 1996; Wu et al. 2024"),
-        ("ma14.ma14", YIELD, "Ma et al. 2014"),
-        ("cafe.cafe", YIELD, "Silsbe et al. 2016"),
-        ("drpp.drpp", PE, "Sundararaman & Shanmugam 2023"),
-        ("asanuma.asanuma", PE, "Asanuma et al. 2000"),
-        ("cbpm.cbpm2", CARBON, "Westberry et al. 2008"),
-        ("fox22.fox20", CARBON, "Fox et al. 2020"),
-        ("fox22.fox22", CARBON, "Fox et al. 2022"),
+        ("psm", PE, "light_field"),
+        ("morel91", ABS, "morel91"),
+        ("globcolour", ABS, "globcolour"),
+        ("smyth05", ABS, "smyth05"),
+        ("uitz10", ABS, "uitz10"),
+        ("kiefer_mitchell", YIELD, "kiefer_mitchell"),
+        ("marra03", YIELD, "marra03"),
+        ("abpm", YIELD, "abpm"),
+        ("ma14", YIELD, "ma14"),
+        ("cafe", YIELD, "cafe"),
+        ("drpp", PE, "drpp"),
+        ("asanuma", PE, "asanuma"),
+        ("cbpm2", CARBON, "cbpm2"),
+        ("fox20", CARBON, "fox22"),
+        ("fox22", CARBON, "fox22"),
     ],
     "Regional models": [
-        ("dierssen00.dierssen00", PE, "Dierssen, Vernet & Smith 2000"),
-        ("tripathy12.tripathy12", PE, "Tripathy et al. 2012"),
-        ("hoepffner94.hoepffner94", PE, "Hoepffner et al. 1994"),
-        ("kahru09.kahru09", PE, "Kahru et al. 2009"),
-        ("arrigo08.arrigo98", CARBON, "Arrigo et al. 1998"),
-        ("brewin17.brewin17", PE, "Brewin et al. 2017"),
-        ("brewin17.curran18", PE, "Curran et al. 2018"),
-        ("barnes14.barnes14", YIELD, "Barnes et al. 2014"),
-        ("arrigo08.arrigo08", CARBON, "Arrigo et al. 2008"),
-        ("belanger13.belanger13", ABS, "Bélanger et al. 2013"),
-        ("hill13.hill13", CHL, "Hill & Zimmerman 2010; Hill et al. 2013"),
-        ("ondrusek01.ondrusek01", YIELD, "Ondrusek et al. 2001"),
-        ("zoffoli18.zoffoli18", YIELD, "Zoffoli, Lee & Marra 2018"),
-        ("wrm.wrm", YIELD, "Mili, Lohrenz et al. 2026"),
+        ("dierssen00", PE, "dierssen00"),
+        ("tripathy12", PE, "tripathy12"),
+        ("hoepffner94", PE, "hoepffner94"),
+        ("kahru09", PE, "kahru09"),
+        ("arrigo98", CARBON, "arrigo98"),
+        ("brewin17", PE, "brewin17"),
+        ("curran18", PE, "brewin17"),
+        ("barnes14", YIELD, "barnes14"),
+        ("arrigo08", CARBON, "arrigo08"),
+        ("belanger13", ABS, "belanger13"),
+        ("hill13", CHL, "hill13"),
+        ("ondrusek01", YIELD, "ondrusek01"),
+        ("zoffoli18", YIELD, "zoffoli18"),
+        ("wrm", YIELD, "wrm"),
     ],
     "Geostationary models": [
-        ("son05.son05", PE, "Son et al. 2005"),
-        ("goci_abpm.goci_abpm", YIELD, "Wu et al. 2022"),
-        ("asaoka20.asaoka20", PE, "Asaoka et al. 2020"),
-        ("kosc_vgpm.kosc_vgpm", PE, "KOSC/KIOST; Yoon et al. 2012"),
+        ("son05", PE, "geostationary/son05"),
+        ("goci_abpm", YIELD, "geostationary/goci_abpm"),
+        ("asaoka20", PE, "geostationary/asaoka20"),
+        ("kosc_vgpm", PE, "geostationary/kosc_vgpm"),
     ],
 }
 
@@ -97,13 +98,13 @@ LABELS = {
 }
 
 
-def inputs(path):
+def inputs(func):
     """List the input features of a model function.
 
     Parameters
     ----------
-    path : str
-        Function in `satpp.models`, as ``"module.function"``.
+    func : callable
+        Model function.
 
     Returns
     -------
@@ -111,8 +112,6 @@ def inputs(path):
         The required parameters of the function, labelled with `LABELS` and
         separated by commas.
     """
-    module, name = path.split(".")
-    func = getattr(importlib.import_module(f"satpp.models.{module}"), name)
     params = [p for p in inspect.signature(func).parameters.values()
               if p.default is inspect.Parameter.empty
               and p.kind not in (p.VAR_POSITIONAL, p.VAR_KEYWORD)]
@@ -123,14 +122,14 @@ def inputs(path):
     return ", ".join(out)
 
 
-def tables(link_base, heading="###"):
+def tables(base, heading="###"):
     """Write the four tables as Markdown.
 
     Parameters
     ----------
-    link_base : str
-        Start of the link to the reference page, either relative (site) or
-        absolute (README), without the extension.
+    base : str
+        Start of the links, ``""`` for the site (relative links to the sources)
+        or the site URL for the README (links to the rendered pages).
     heading : str, optional
         Markdown heading level of each group. Default ``"###"``.
 
@@ -139,15 +138,19 @@ def tables(link_base, heading="###"):
     str
         Markdown with one heading and table per group.
     """
-    ext = ".qmd" if not link_base.startswith("http") else ".html"
+    ref_page, nb_ext = ((REFERENCE_PAGE + ".html", ".html") if base
+                        else (REFERENCE_PAGE + ".qmd", ".ipynb"))
     out = []
     for group, rows in GROUPS.items():
         out += [f"{heading} {group}", "",
-                "| Model | Type | Input features | Reference |",
+                "| Model | Type | Input features | Notebook |",
                 "|---|---|---|---|"]
-        for path, kind, ref in rows:
-            link = f"{link_base}{ext}#satpp.models.{path}"
-            out.append(f"| [`{path}`]({link}) | {kind} | {inputs(path)} | {ref} |")
+        for name, kind, notebook in rows:
+            func = getattr(models, name)
+            ref = f"{base}{ref_page}#{func.__module__}.{func.__name__}"
+            nb = f"{base}model_notebooks/{notebook}{nb_ext}"
+            out.append(f"| [`{name}`]({ref}) | {kind} | {inputs(func)} "
+                       f"| [{notebook.split('/')[-1]}]({nb}) |")
         out.append("")
     return "\n".join(out)
 
@@ -177,12 +180,14 @@ def replace_between_markers(path, text):
 
 def main():
     """Write the tables into ``index.qmd`` and ``README.md``."""
-    note = ("Each model links to its entry in the API reference. The input features "
-            "are the required arguments of the function; *lat, day* are the latitude "
-            "and day of year, used for day length and the sun angle.\n\n")
-    replace_between_markers(ROOT / "index.qmd", note + tables(REFERENCE_PAGE))
-    replace_between_markers(ROOT / "README.md",
-                            note + tables(SITE_URL + REFERENCE_PAGE))
+    note = ("Every model is a function in `satpp.models`, imported by the name in the "
+            "Model column:\n\n"
+            "```python\nfrom satpp.models import eppley85, vgpm, cafe\n```\n\n"
+            "The name links to its entry in the API reference. The input features are "
+            "the required arguments of the function; *lat, day* are the latitude and "
+            "day of year, used for day length and the sun angle.\n\n")
+    replace_between_markers(ROOT / "index.qmd", note + tables(""))
+    replace_between_markers(ROOT / "README.md", note + tables(SITE_URL))
 
 
 if __name__ == "__main__":

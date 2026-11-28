@@ -49,7 +49,7 @@ Units: PAR mol photons m-2 d-1, Chl mg m-3, SST degrees C, MLD m. Returns mg C m
 import numpy as np
 
 from ..chlorophyll.uitz2006 import class_profiles
-from . import morel91 as _morel91
+from .morel91 import morel91
 
 CHL_FLOOR = 1e-4    # mg m-3; keeps the Case-1 optics finite where the profile is zero
 
@@ -112,10 +112,10 @@ def globcolour(PAR, chl, lat, yd, sst, mld, full_output=False, **kwargs):
         ``regime`` and ``zeu`` added.
     """
     regime, zeu = chl_profile(chl, mld, np.zeros(1))[1:]
-    o = _morel91.morel91(PAR, chl, lat, yd, sst,
-                         chl_profile=lambda z: np.maximum(chl_profile(chl, mld, z)[0],
-                                                          CHL_FLOOR),
-                         full_output=True, **kwargs)
+    o = morel91(PAR, chl, lat, yd, sst,
+                chl_profile=lambda z: np.maximum(chl_profile(chl, mld, z)[0],
+                                                 CHL_FLOOR),
+                full_output=True, **kwargs)
     if not full_output:
         return o["NPP"]
     return dict(o, regime=regime, zeu=zeu)

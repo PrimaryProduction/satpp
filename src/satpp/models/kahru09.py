@@ -19,7 +19,7 @@ full-day net production.
 
 Units: as `satpp.models.vgpm`. Returns mg C m-2 d-1.
 """
-from . import vgpm as _vgpm
+from .vgpm import vgpm
 
 LOG_OFFSET = -0.1924
 
@@ -47,7 +47,7 @@ def kahru09(PAR, chl, sst, lat, yd, full_output=False):
     float or dict
         Daily NPP [mg C m-2 d-1].
     """
-    o = _vgpm.vgpm(PAR, chl, sst, lat, yd, full_output=True)
+    o = vgpm(PAR, chl, sst, lat, yd, full_output=True)
     npp = o["NPP"] * 10 ** LOG_OFFSET
     if not full_output:
         return npp

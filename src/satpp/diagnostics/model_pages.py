@@ -37,6 +37,7 @@ from ..light import diurnal, spectra, surface
 from ..models import (
     abpm,
     arrigo08,
+    arrigo98,
     arteaga16,
     asanuma,
     asaoka20,
@@ -45,8 +46,8 @@ from ..models import (
     belanger13,
     brewin17,
     cafe,
-    cbpm,
     cbpm05,
+    cbpm2,
     dierssen00,
     drpp,
     eppley85,
@@ -76,6 +77,10 @@ from ..models import (
     wrm,
     zoffoli18,
 )
+from ..models.asaoka20 import CHL_FACTOR
+from ..models.barnes14 import aph665_bricaud
+from ..models.goci_abpm import GOCI_HOURS, hourly_ipp
+from ..models.marra03 import astar_ps, chl_profile
 from ..optics import attenuation
 from ..optics.case1 import giop_inputs
 from ..optics.euphotic import zeu_morel_berthon1989
@@ -322,137 +327,137 @@ def production(key, k):
 
     if key == "psm":
         date = dt.datetime(2020, 1, 1, 12) + dt.timedelta(days=int(yd) - 1)
-        d = psm.daily(sinusodal_profile(chl), date, lat, par, 0.03, 4.0,
-                      alpha_units="umol")
+        d = psm(sinusodal_profile(chl), date, lat, par, 0.03, 4.0,
+                alpha_units="umol")
         return prof(PSM_DEPTHS, d["pp_z"], d["pp"])
     if key == "morel91":
-        o = morel91.morel91(par, chl, lat, yd, sst, full_output=True)
+        o = morel91(par, chl, lat, yd, sst, full_output=True)
         return prof(o["z"], o["pp_z"])
     if key == "smyth05":
-        o = smyth05.smyth05(par, chl, lat, yd, sst, full_output=True)
+        o = smyth05(par, chl, lat, yd, sst, full_output=True)
         return prof(o["z"], o["pp_z"])
     if key == "globcolour":
-        o = globcolour.globcolour(par, chl, lat, yd, sst, mld, full_output=True)
+        o = globcolour(par, chl, lat, yd, sst, mld, full_output=True)
         return prof(o["z"], o["pp_z"])
     if key == "uitz10":
-        o = uitz10.uitz10(par, chl, lat, yd, mld, sst, full_output=True)
+        o = uitz10(par, chl, lat, yd, mld, sst, full_output=True)
         return prof(o["z"], o["pp_z"])
     if key == "ondrusek01":
-        o = ondrusek01.ondrusek01(par, chl, lat, yd, sst=sst, full_output=True)
+        o = ondrusek01(par, chl, lat, yd, sst=sst, full_output=True)
         return prof(o["z"], o["pp_z"])
     if key == "belanger13":
-        o = belanger13.belanger13(par, chl, lat, yd, sst=sst, full_output=True)
+        o = belanger13(par, chl, lat, yd, sst=sst, full_output=True)
         return prof(o["z"], o["pp_z"])
     if key == "arrigo08":
-        o = arrigo08.arrigo08(par, chl, lat, yd, sst, mld, full_output=True)
+        o = arrigo08(par, chl, lat, yd, sst, mld, full_output=True)
         return prof(o["z"], o["pp_z"])
     if key == "arrigo98":
-        o = arrigo08.arrigo98(par, chl, lat, yd, sst, full_output=True)
+        o = arrigo98(par, chl, lat, yd, sst, full_output=True)
         return prof(o["z"], o["pp_z"])
     if key in ("brewin17", "curran18"):
-        o = brewin17.brewin17(par, chl, lat, yd, mld, version=key, full_output=True)
+        o = brewin17(par, chl, lat, yd, mld, version=key, full_output=True)
         return prof(o["z"], o["pp_z"].sum(0), o["NPP"])
     if key == "asanuma":
-        o = asanuma.asanuma(par, chl, sst, lat, yd, full_output=True)
+        o = asanuma(par, chl, sst, lat, yd, full_output=True)
         return prof(o["z"], o["pp_z"], o["NPP"])
     if key == "hoepffner94":
-        o = hoepffner94.hoepffner94(par, chl, lat, yd, full_output=True)
+        o = hoepffner94(par, chl, lat, yd, full_output=True)
         return prof(o["z"], o["pp_z"], o["NPP"])
     if key == "tripathy12":
         zeu = 4.6 / x["kpar"]
-        return col(tripathy12.tripathy12(par, chl, zeu), zeu)
+        return col(tripathy12(par, chl, zeu), zeu)
     if key in ("fox22", "fox20"):
         b470 = iop["bbp_443"] * (443.0 / 470.0) ** iop["bbp_s"]
-        o = fox22.fox22(par, chl, mld, lat, yd, b470,
-                        method="var" if key == "fox22" else "mod", full_output=True)
+        o = fox22(par, chl, mld, lat, yd, b470,
+                  method="var" if key == "fox22" else "mod", full_output=True)
         return prof(o["z"], o["pp_z"], o["NPP"])
     if key == "ma14":
-        o = ma14.ma14(par, iop["aph_443"], kd, nitracline(x["no3"]), full_output=True)
+        o = ma14(par, iop["aph_443"], kd, nitracline(x["no3"]), full_output=True)
         return prof(o["z"][o["z"] <= o["zeu"]], o["pp_z"][o["z"] <= o["zeu"]], o["NPP"])
     if key == "barnes14":
-        o = barnes14.barnes14(par, float(barnes14.aph665_bricaud(chl)), x["kpar"],
-                              full_output=True)
+        o = barnes14(par, float(aph665_bricaud(chl)), x["kpar"],
+                     full_output=True)
         return prof(o["z"], o["pp_z"], o["NPP"])
     if key == "kahru09":
-        o = kahru09.kahru09(par, chl, sst, lat, yd, full_output=True)
+        o = kahru09(par, chl, sst, lat, yd, full_output=True)
         return col(o["NPP"], o["zeu"])
     if key == "morel_berthon89":
-        return col(morel_berthon89.morel_berthon89(par, chl),
+        return col(morel_berthon89(par, chl),
                    zeu_morel_berthon1989(chl))
     if key == "wrm":
-        o = wrm.wrm(par, iop["aph_443"], kd, lat, yd, full_output=True)
+        o = wrm(par, iop["aph_443"], kd, lat, yd, full_output=True)
         return prof(o["z"], o["pp_z"] * 12000)
     if key == "cafe":
-        o = cafe.cafe(par, chl, mld, lat, yd, **iop, sst=sst, full_output=True)
+        o = cafe(par, chl, mld, lat, yd, **iop, sst=sst, full_output=True)
         return prof(o["zseq"], o["NPP_z"])
     if key == "abpm":
-        o = abpm.abpm(par, **iop, lat=lat, yd=yd, sst=sst, full_output=True)
+        o = abpm(par, **iop, lat=lat, yd=yd, sst=sst, full_output=True)
         m = o["z"] <= o["zeu"]
         return prof(o["z"][m], o["npp_z"][m])
     if key == "zoffoli18":
-        o = zoffoli18.zoffoli18(par, **iop, lat=lat, yd=yd, sst=sst, full_output=True)
+        o = zoffoli18(par, **iop, lat=lat, yd=yd, sst=sst, full_output=True)
         m = o["z"] <= o["zeu"]
         return prof(o["z"][m], np.maximum(o["pp_z"][m], 0.0))
     if key == "goci_abpm":
         return _goci_profile(x)
     if key == "kiefer_mitchell":
-        o = kiefer_mitchell.kiefer_mitchell(par, chl, kd490=kd, full_output=True)
+        o = kiefer_mitchell(par, chl, kd490=kd, full_output=True)
         return prof(o["z"], o["pp_z"])
     if key == "marra03":
-        o = marra03.marra03(par, chl, sst, full_output=True)
+        o = marra03(par, chl, sst, full_output=True)
         return prof(o["z"], o["pp_z"])
     if key == "drpp":
-        o = drpp.drpp(par, chl, sst, lat, yd, full_output=True)
+        o = drpp(par, chl, sst, lat, yd, full_output=True)
         return prof(o["z"], o["pp_z"])
     if key == "son05":
-        o = son05.son05(par, chl, "MYS", 5, lat, yd, kd=x["kpar"], full_output=True)
+        o = son05(par, chl, "MYS", 5, lat, yd, kd=x["kpar"], full_output=True)
         return prof(o["z"], o["pp_z"], o["NPP"])
     if key == "hirata09":
-        o = hirata09.hirata09(iop["aph_443"], full_output=True)
+        o = hirata09(iop["aph_443"], full_output=True)
         return np.array([0.0]), np.array([float(o["PR"])]), "surface", np.nan
     if key == "hirawake":
-        o = hirawake.hirawake(par, iop["aph_443"], lat, yd, kd490=kd, full_output=True)
+        o = hirawake(par, iop["aph_443"], lat, yd, kd490=kd, full_output=True)
         return col(o["NPP"], o["zeu"])
     if key == "vgpm":
-        o = vgpm.vgpm(par, chl, sst, lat, yd, full_output=True)
+        o = vgpm(par, chl, sst, lat, yd, full_output=True)
         return col(o["NPP"], o["zeu"])
     if key == "kameda05":
-        o = kameda05.kameda05(par, chl, sst, lat, yd, full_output=True)
+        o = kameda05(par, chl, sst, lat, yd, full_output=True)
         return col(o["NPP"], o["zeu"])
     if key == "kosc_vgpm":
-        o = kosc_vgpm.kosc_vgpm(par, chl, sst, lat, yd, full_output=True)
+        o = kosc_vgpm(par, chl, sst, lat, yd, full_output=True)
         return col(o["NPP"], o["zeu"])
     if key == "dierssen00":
-        o = dierssen00.dierssen00(par, chl, lat, yd, full_output=True)
+        o = dierssen00(par, chl, lat, yd, full_output=True)
         return col(o["NPP"], o["zeu"])
     if key == "eppley85":
         # no depth in the model: drawn to the Morel & Berthon (1989) Zeu for display
-        return col(eppley85.eppley85(chl), zeu_morel_berthon1989(chl))
+        return col(eppley85(chl), zeu_morel_berthon1989(chl))
     if key in ("howard_yoder", "carr02"):
-        o = howard_yoder.howard_yoder(par, chl, sst, mld,
-                                      depth="mld" if key == "howard_yoder" else "zeu",
-                                      full_output=True)
+        o = howard_yoder(par, chl, sst, mld,
+                         depth="mld" if key == "howard_yoder" else "zeu",
+                         full_output=True)
         return col(o["NPP"], o["h"])
     if key == "balch92":
-        o = balch92.balch92(chl, sst, full_output=True)
+        o = balch92(chl, sst, full_output=True)
         return col(o["NPP"], o["zeu"])
     if key == "hill13":
-        o = hill13.hill13(chl, kd, mld, full_output=True)
+        o = hill13(chl, kd, mld, full_output=True)
         return col(o["NPP"], o["z"])
     if key == "asaoka20":
-        o = asaoka20.asaoka20(par, chl / asaoka20.CHL_FACTOR, x["kpar"],
-                              full_output=True)
+        o = asaoka20(par, chl / CHL_FACTOR, x["kpar"],
+                     full_output=True)
         return col(o["NPP"], o["zeu"])
     if key == "cbpm05":
-        o = cbpm05.cbpm05(chl, iop["bbp_443"], par, kd, mld, lat, yd, full_output=True)
+        o = cbpm05(chl, iop["bbp_443"], par, kd, mld, lat, yd, full_output=True)
         return col(o["NPP"], o["zeu"])
     if key == "cbpm2":
         dl = daylength_hours(lat, yd)
-        o = cbpm.cbpm2(chl, iop["bbp_443"], par, kd, mld, 0.0, dl, full_output=True)
+        o = cbpm2(chl, iop["bbp_443"], par, kd, mld, 0.0, dl, full_output=True)
         return prof(np.r_[0.0, o["z"]], np.r_[o["ppz"][0], o["ppz"]], o["npp"])
     if key == "arteaga16":
-        o = arteaga16.arteaga16(par, chl, sst, x["no3"], mld, kd, lat, yd,
-                                full_output=True)
+        o = arteaga16(par, chl, sst, x["no3"], mld, kd, lat, yd,
+                      full_output=True)
         if not o["NPP"] > 0:
             return np.array([0.0]), np.array([0.0]), "column", 0.0
         return col(o["NPP"], o["zeu"])
@@ -474,14 +479,14 @@ def _goci_profile(x):
     """
     lat, yd = x["lat"], x["yd"]
     rise, sets = sun_times(lat, yd)
-    hours = goci_abpm.GOCI_HOURS
+    hours = GOCI_HOURS
     hours = hours[(hours > rise) & (hours < sets)]
     pt = diurnal.diurnal_par(x["PAR"], lat, yd, hours)
     zen = solar_zenith_deg(lat, yd, hours)
     iop = {n: x[n] for n in ("aph_443", "adg_443", "bbp_443", "bbp_s")}
     z = np.arange(0.0, 200.5, 1.0)
-    outs = [goci_abpm.hourly_ipp(p, **iop, zenith_deg=zz, sst=x["sst"],
-                                 full_output=True)
+    outs = [hourly_ipp(p, **iop, zenith_deg=zz, sst=x["sst"],
+                       full_output=True)
             for p, zz in zip(pt, zen)]
     prof = [np.interp(z, o["z"], o["npp_z"], right=0.0) for o in outs]
     tt = np.r_[rise, hours, sets]
@@ -489,7 +494,7 @@ def _goci_profile(x):
                         axis=0)
     zeu = max(o["zeu"] for o in outs)
     m = z <= zeu
-    npp = goci_abpm.goci_abpm(pt, **iop, lat=lat, yd=yd, hours=hours, sst=x["sst"])
+    npp = goci_abpm(pt, **iop, lat=lat, yd=yd, hours=hours, sst=x["sst"])
     return z[m], pp_z[m], "profile", float(npp)
 
 
@@ -518,7 +523,7 @@ def absorption_profile(key, k):
     if kind == "km":
         return z, np.full(z.size, 0.017 * x["chl"])
     if kind == "marra":
-        return z, marra03.astar_ps(x["sst"]) * marra03.chl_profile(x["chl"], z)
+        return z, astar_ps(x["sst"]) * chl_profile(x["chl"], z)
     if kind == "aph443":
         return z, np.full(z.size, x["aph_443"])
     if kind == "surface443":
@@ -561,7 +566,7 @@ def diurnal_course(key, k, n=200):
         e = np.ones_like(h)
     e = e / np.trapezoid(e, h)
     if day == "goci":
-        keep = (h >= goci_abpm.GOCI_HOURS[0]) & (h <= goci_abpm.GOCI_HOURS[-1])
+        keep = (h >= GOCI_HOURS[0]) & (h <= GOCI_HOURS[-1])
         e = np.where(keep, e, np.nan)
     return h, e
 

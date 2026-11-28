@@ -72,7 +72,11 @@ from .astronomy.solar import mean_daylight_zenith_deg, noon_zenith_deg
 from .chlorophyll import profiles
 from .light import surface
 from .light.spectra import PAR_SPECTRUM, WAVELENGTHS_10NM, par_spectrum
-from .models import abpm, cafe, cbpm, wrm
+from .models import cbpm2
+from .models.abpm import K_PHI, NU, PHI_M, quantum_yield
+from .models.cafe import aphi_factor, ek_profile, phimax_from_ek
+from .models.cafe import iops as cafe_iops
+from .models.wrm import MU, euphotic_depth, kd_from_kd490, phi_max_est, pmax_aph440_est
 from .optics import water
 from .optics.attenuation import kd490_morel_maritorena2001, kd_lee2005, kdpar_morel2007
 from .optics.case1 import giop_inputs
@@ -324,13 +328,13 @@ def optics_cafe(s, wl, depths, ek_umol=None, zeu=None):
     dict
         ``aphi``, ``a`` and ``bb`` [m-1], ``chl`` and the factor ``aphi_fact``.
     """
-    o = cafe.iops(s["aph_443"], s["adg_443"], s["bbp_443"], s["bbp_s"], s["chl"],
+    o = cafe_iops(s["aph_443"], s["adg_443"], s["bbp_443"], s["bbp_s"], s["chl"],
                   s["sst"], wl)
     if ek_umol is None:
         ek_umol, zeu, _ = cafe_photoacclimation(s,
                                                 dict(a=o["a"][None], bb=o["bb"][None]),
                                                 wl, depths)
-    fact = cafe.aphi_factor(ek_umol, depths, s["mld"], zeu)
+    fact = aphi_factor(ek_umol, depths, s["mld"], zeu)
     aphi = o["aphi"][None, :] * fact[:, None]
     a = o["aw"] + o["adg"] + aphi
     bb = np.broadcast_to(o["bb"], aphi.shape).copy()
@@ -394,7 +398,7 @@ def cafe_photoacclimation(s, optics, wl, depths):
     kd = kd_lee2005(optics["a"][0], optics["bb"][0], solzen)
     kdpar = kdpar_morel2007(np.interp(490, wl, kd))
     zeu = -np.log(0.1 / (s["PAR"] * 0.95)) / kdpar
-    ek = cafe.ek_profile(s["PAR"], daylength_days(s), kdpar, s["mld"], zeu, depths)
+    ek = ek_profile(s["PAR"], daylength_days(s), kdpar, s["mld"], zeu, depths)
     return ek, zeu, kdpar
 
 
@@ -599,10 +603,10 @@ def light_wrm(s, optics, wl, depths, nt):
     DLh = daylight.daylength_hours(s["date"], s["lat"])
     ps = par_spectrum(wl)
     ps = ps / np.sum(ps * wl_weights(wl))
-    kd = wrm.kd_from_kd490(kd490_surface(s, optics, wl), wl)
+    kd = kd_from_kd490(kd490_surface(s, optics, wl), wl)
     Ed_shape = ps * np.exp(-np.outer(depths, kd))
     E_surf = np.pi / 2 * s["PAR"] / DLh * np.sin(np.pi * frac) * EINST_H_TO_UMOL_S
-    return E_surf[:, None, None] * Ed_shape[None] / wrm.MU, frac, dt_h
+    return E_surf[:, None, None] * Ed_shape[None] / MU, frac, dt_h
 
 
 # --------------------------------------------------------------------------------------
@@ -673,7 +677,7 @@ def physiology_cafe(s, optics, E0, w, ek_umol, spectral_factor=1.0,
     aphi = optics["aphi"]
     abar = np.sum(aphi * w, axis=1) / np.sum(w)
     Q = np.sum(aphi * E0 * w, axis=-1)                          # umol photons m-3 s-1
-    phimax = cafe.phimax_from_ek(ek_umol)
+    phimax = phimax_from_ek(ek_umol)
     ek_eff = ek_umol * spectral_factor / (daylength_days(s) if osu_daylength else 1.0)
     S = MGC_H_PER_UMOLC_S * phimax * Q
     Pmax = MGC_H_PER_UMOLC_S * phimax * abar * ek_eff
@@ -716,8 +720,8 @@ def physiology_wrm(s, optics, E0, w, wl, pmax_aph=None, phi_max=None):
         Kd(490) [m-1].
     """
     kd490 = kd490_surface(s, optics, wl)
-    P = wrm.pmax_aph440_est(kd490) if pmax_aph is None else pmax_aph
-    phi = wrm.phi_max_est(P) if phi_max is None else phi_max
+    P = pmax_aph440_est(kd490) if pmax_aph is None else pmax_aph
+    phi = phi_max_est(P) if phi_max is None else phi_max
     aph = optics["aphi"]
     aph440 = np.array([np.interp(440, wl, row) for row in aph])
     # umol photons m-3 s-1
@@ -727,8 +731,8 @@ def physiology_wrm(s, optics, E0, w, wl, pmax_aph=None, phi_max=None):
     return S, np.broadcast_to(Pmax, S.shape), phi, P, kd490
 
 
-def physiology_abpm(s, optics, E0, w, dt_h, phi_m=abpm.PHI_M, K_phi=abpm.K_PHI,
-                    nu=abpm.NU):
+def physiology_abpm(s, optics, E0, w, dt_h, phi_m=PHI_M, K_phi=K_PHI,
+                    nu=NU):
     """AbPM physiology: production from the daily light dose at each depth.
 
     Parameters
@@ -763,7 +767,7 @@ def physiology_abpm(s, optics, E0, w, dt_h, phi_m=abpm.PHI_M, K_phi=abpm.K_PHI,
     Q = np.sum(optics["aphi"] * E0 * w, axis=-1)
     # mol photons m-2 d-1
     par_day = np.sum(E0 * w, axis=-1).sum(axis=0) * dt_h * 3600e-6
-    phi = abpm.quantum_yield(par_day, phi_m, K_phi, nu)
+    phi = quantum_yield(par_day, phi_m, K_phi, nu)
     return MGC_H_PER_UMOLC_S * phi * Q, phi, par_day
 
 
@@ -788,8 +792,8 @@ def nutrient_factor(s, depths, mode="cbpm"):
     dlh = daylight.daylength_hours(s["date"], s["lat"])
     k490 = kd490_morel_maritorena2001(s["chl"])
     zno3 = s.get("zno3") or 0.0
-    out = cbpm.cbpm2(s["chl"], s["bbp_443"], s["PAR"], k490, s["mld"], zno3, dlh,
-                     full_output=True)
+    out = cbpm2(s["chl"], s["bbp_443"], s["PAR"], k490, s["mld"], zno3, dlh,
+                full_output=True)
     f0 = float(np.clip(out.get("nutTempFunc", 1.0), 0.0, 1.0))
     if mode == "cbpm":
         return np.full(depths.size, f0)
@@ -865,7 +869,7 @@ def run(s, optics="psm", light="psm", physiology="psm", shape=None, nt=24,
         opt = optics_psm(s, wl, depths)
         ek, zeu, kdpar = cafe_photoacclimation(s, opt, wl, depths)
     elif optics == "cafe":
-        o0 = cafe.iops(s["aph_443"], s["adg_443"], s["bbp_443"], s["bbp_s"], s["chl"],
+        o0 = cafe_iops(s["aph_443"], s["adg_443"], s["bbp_443"], s["bbp_s"], s["chl"],
                        s["sst"], wl)
         ek, zeu, kdpar = cafe_photoacclimation(s,
                                                dict(a=o0["a"][None], bb=o0["bb"][None]),
@@ -915,7 +919,7 @@ def run(s, optics="psm", light="psm", physiology="psm", shape=None, nt=24,
     if zmax == "zeu":
         zmax = zeu
     elif zmax == "zeu490":     # WRM, Eq. 12: -ln(0.01)/Kd(490)
-        zmax = wrm.euphotic_depth(kd490_surface(s, opt, wl))
+        zmax = euphotic_depth(kd490_surface(s, opt, wl))
     elif zmax == "zeu1":       # 1 % of surface daily PAR (AbPM, PSM convention)
         pd_ = E_par.sum(axis=0)
         zmax = float(np.interp(-np.log(0.01), -np.log(pd_ / pd_[0]), depths))

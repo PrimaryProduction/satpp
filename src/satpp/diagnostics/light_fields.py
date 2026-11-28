@@ -31,23 +31,36 @@ from ..chlorophyll import profiles, uitz2006
 from ..light import surface, underwater
 from ..light.spectra import PAR_SPECTRUM, par_spectrum
 from ..light.underwater import propagate, refracted_mu
-from ..models import (
-    abpm,
-    balch92,
-    brewin17,
-    cafe,
-    cbpm,
-    dierssen00,
-    fox22,
-    globcolour,
-    hoepffner94,
-    howard_yoder,
-    ma14,
-    marra03,
-    smyth05,
-    wrm,
-)
-from ..models import arrigo08 as _arrigo
+from ..models import cafe, ma14
+from ..models.abpm import WAVELENGTHS as abpm_WAVELENGTHS
+from ..models.abpm import kd as abpm_kd
+from ..models.arrigo08 import chl_profile as arrigo08_chl_profile
+from ..models.arrigo08 import kd_spectrum
+from ..models.balch92 import k_balch
+from ..models.brewin17 import CHL_KC
+from ..models.brewin17 import chl_profile as brewin17_chl_profile
+from ..models.brewin17 import kpar as brewin17_kpar
+from ..models.brewin17 import zeu as brewin17_zeu
+from ..models.cafe import trapz_w
+from ..models.cbpm import KW, LAMBDA, PAR_FRACTION, SURFACE_TRANSMISSION, E, X
+from ..models.cbpm import cbpm2 as cbpm2_model
+from ..models.dierssen00 import zeu_dierssen2000
+from ..models.fox22 import kd_par
+from ..models.globcolour import CHL_FLOOR
+from ..models.globcolour import chl_profile as globcolour_chl_profile
+from ..models.hoepffner94 import chl_profile as hoepffner94_chl_profile
+from ..models.hoepffner94 import iops as hoepffner94_iops
+from ..models.howard_yoder import kpar_nelson_smith
+from ..models.ma14 import WAVELENGTHS as ma14_WAVELENGTHS
+from ..models.marra03 import K_W, K_X, astar_total
+from ..models.marra03 import chl_profile as marra03_chl_profile
+from ..models.smyth05 import WAVELENGTHS as smyth05_WAVELENGTHS
+from ..models.smyth05 import ed_shape
+from ..models.smyth05 import iops as smyth05_iops
+from ..models.smyth05 import kd as smyth05_kd
+from ..models.wrm import WAVELENGTHS as wrm_WAVELENGTHS
+from ..models.wrm import aph_relative, kd_from_kd490
+from ..models.wrm import euphotic_depth as wrm_euphotic_depth
 from ..optics import case1, water
 from ..optics.attenuation import austin_petzold_1986, kd_lee2005, kdpar_morel2007
 from ..optics.case1 import WAVELENGTHS
@@ -221,11 +234,11 @@ def smyth05_(chl, dz=0.5, zmax=250.0, **_):
     dict
         Light field (see the module docstring).
     """
-    wl = smyth05.WAVELENGTHS
+    wl = smyth05_WAVELENGTHS
     z = np.arange(int(zmax / dz) + 1) * dz
-    iop = smyth05.iops(chl, wl)
-    k = smyth05.kd(chl, wl)
-    Ed = smyth05.ed_shape(wl) * np.exp(-np.outer(z, k))
+    iop = smyth05_iops(chl, wl)
+    k = smyth05_kd(chl, wl)
+    Ed = ed_shape(wl) * np.exp(-np.outer(z, k))
     aph = np.broadcast_to(chl * iop["astar"], (z.size, wl.size))
     return _finish("Smyth 2005",
                    "Lee 2005 Kd from the Smyth 2005 IOPs, CDOM tied to Chl",
@@ -291,10 +304,10 @@ def globcolour_(chl, lat, yd, sst, mld, dz=0.5, zmax=250.0, **_):
         Light field (see the module docstring).
     """
     z = np.arange(int(zmax / dz) + 1) * dz
-    cz = globcolour.chl_profile(chl, mld, z)[0]
+    cz = globcolour_chl_profile(chl, mld, z)[0]
     return _case1("CMEMS GlobColour",
                   "Case-1 Lee 2005 Kd from the Uitz 2006 Chl profile",
-                  np.maximum(cz, globcolour.CHL_FLOOR), lat, yd, sst, dz)
+                  np.maximum(cz, CHL_FLOOR), lat, yd, sst, dz)
 
 
 def ondrusek01(chl, lat, yd, sst, dz=0.5, zmax=250.0, **_):
@@ -431,9 +444,9 @@ def arrigo08(chl, lat, yd, sst, mld, dz=1.0, zmax=250.0, **_):
     """
     wl = WAVELENGTHS
     z = np.arange(0, zmax + dz / 2, dz)
-    cz = _arrigo.chl_profile(chl, z, mld)
+    cz = arrigo08_chl_profile(chl, z, mld)
     _, mu = _noon_mu(lat, yd)
-    kd = _arrigo.kd_spectrum(cz, mu, wl, sst)
+    kd = kd_spectrum(cz, mu, wl, sst)
     Ed = _norm(propagate(par_spectrum(wl), kd, dz), wl)
     aph = cz[:, None] * bricaud_astar(cz, wl)
     return _finish("Arrigo 2008",
@@ -496,12 +509,12 @@ def ma14_(aph_443, kd490, PAR, dz=0.5, zmax=250.0, **_):
     dict
         Light field (see the module docstring).
     """
-    wl = ma14.WAVELENGTHS
+    wl = ma14_WAVELENGTHS
     z = np.arange(0, zmax + dz / 2, dz)
     aph = aph_spectrum_lee1998(aph_443, wl)
     Kd = austin_petzold_1986(wl, kd490)
     Ed = _norm(par_spectrum(wl) * np.exp(-np.outer(z, Kd)), wl)
-    zeu = ma14.ma14(PAR, aph_443, kd490, full_output=True)["zeu"]
+    zeu = ma14(PAR, aph_443, kd490, full_output=True)["zeu"]
     return _finish("Ma 2014", "Austin & Petzold Kd(l) scaled from Kd(490)", z, wl,
                    np.broadcast_to(aph, (z.size, wl.size)),
                    np.broadcast_to(Kd, (z.size, wl.size)),
@@ -531,16 +544,16 @@ def wrm_(chl, aph_443, kd490, dz=0.5, zmax=250.0, **_):
     dict
         Light field (see the module docstring).
     """
-    wl = wrm.WAVELENGTHS
+    wl = wrm_WAVELENGTHS
     z = np.arange(0, zmax + dz / 2, dz)
     aph440 = float(aph440_from_aph443(aph_443))
-    aph = aph440 * wrm.aph_relative(aph440, wl)
-    Kd = wrm.kd_from_kd490(kd490, wl)
+    aph = aph440 * aph_relative(aph440, wl)
+    Kd = kd_from_kd490(kd490, wl)
     Ed = _norm(par_spectrum(wl) * np.exp(-np.outer(z, Kd)), wl)
     return _finish("WRMe", "Austin & Petzold Kd(l) scaled from Kd(490)", z, wl,
                    np.broadcast_to(aph, (z.size, wl.size)),
                    np.broadcast_to(Kd, (z.size, wl.size)),
-                   Ed, np.trapezoid(Ed, wl, axis=1), float(wrm.euphotic_depth(kd490)))
+                   Ed, np.trapezoid(Ed, wl, axis=1), float(wrm_euphotic_depth(kd490)))
 
 
 def cafe_(chl, lat, yd, sst, mld, PAR, aph_443, adg_443, bbp_443, bbp_s, **_):
@@ -570,8 +583,8 @@ def cafe_(chl, lat, yd, sst, mld, PAR, aph_443, adg_443, bbp_443, bbp_s, **_):
     dict
         Light field (see the module docstring).
     """
-    o = cafe.cafe(PAR, chl, mld, lat, yd, aph_443, adg_443, bbp_443, bbp_s, sst,
-                  full_output=True)
+    o = cafe(PAR, chl, mld, lat, yd, aph_443, adg_443, bbp_443, bbp_s, sst,
+             full_output=True)
     wl, z = o["wavelengths"], o["zseq"]
     fact = o["aphi_fact"]
     aph = o["aphi"][None, :] * fact[:, None]
@@ -580,8 +593,8 @@ def cafe_(chl, lat, yd, sst, mld, PAR, aph_443, adg_443, bbp_443, bbp_s, **_):
     att = np.ones((z.size, wl.size))
     att[1:] = np.cumprod(np.exp(-kd[1:] * dz), axis=0)
     Ed = PAR_SPECTRUM[None, :] * att
-    Ed = Ed / cafe.trapz_w(Ed[0])
-    par = cafe.trapz_w(Ed)
+    Ed = Ed / trapz_w(Ed[0])
+    par = trapz_w(Ed)
     return _finish("CAFE",
                    "GIOP IOPs, Lee 2005 Kd at noon zenith, a_ph raised below the MLD",
                    z, wl, aph, kd, Ed, par, o["zeu"])
@@ -612,7 +625,7 @@ def abpm_(lat, yd, sst, aph_443, adg_443, bbp_443, bbp_s, dz=0.25, zmax=250.0, *
     dict
         Light field (see the module docstring).
     """
-    wl = abpm.WAVELENGTHS
+    wl = abpm_WAVELENGTHS
     z = np.arange(0, zmax + dz / 2, dz)
     aw = water.calc_aw(wl)
     aph = aph_spectrum_lee1998(aph_443, wl)
@@ -620,7 +633,7 @@ def abpm_(lat, yd, sst, aph_443, adg_443, bbp_443, bbp_s, dz=0.25, zmax=250.0, *
     bbw = betasw_ZHH2009(wl, 35.0, sst) / 2
     bb = bbw + bbp_443 * (443 / wl) ** bbp_s
     zen = mean_daylight_zenith_deg(lat, yd)
-    Kd = abpm.kd(aw + aph + adg, bb, bbw, zen, "lee2005")
+    Kd = abpm_kd(aw + aph + adg, bb, bbw, zen, "lee2005")
     Ed = _norm(par_spectrum(wl) * np.exp(-np.outer(z, Kd)), wl)
     return _finish("AbPM / Zoffoli",
                    "GIOP IOPs, Lee 2005 Kd at the mean daylight zenith", z, wl,
@@ -657,14 +670,14 @@ def cbpm2(chl, lat, yd, mld, kd490, bbp_443, PAR, **_):
         Light field (see the module docstring).
     """
     DL = daylength_hours(lat, yd)
-    o = cbpm.cbpm2(chl, bbp_443, PAR, kd490, mld, 0.0, DL, full_output=True)
-    wl, z = cbpm.LAMBDA, o["z"]
+    o = cbpm2_model(chl, bbp_443, PAR, kd490, mld, 0.0, DL, full_output=True)
+    wl, z = LAMBDA, o["z"]
     Kl = austin_petzold_1986(wl, kd490)
-    Kdif = Kl - (cbpm.KW + cbpm.X * chl ** cbpm.E)
+    Kdif = Kl - (KW + X * chl ** E)
     Ez = np.empty((z.size, wl.size))
     kd = np.empty((z.size, wl.size))
     chlz = o["chl"]
-    E0 = cbpm.PAR_FRACTION * cbpm.SURFACE_TRANSMISSION
+    E0 = PAR_FRACTION * SURFACE_TRANSMISSION
     for m in range(z.size):
         if z[m] <= mld:
             kd[m] = Kl
@@ -672,7 +685,7 @@ def cbpm2(chl, lat, yd, mld, kd490, bbp_443, PAR, **_):
         else:
             prev_chl = chlz[m - 1] if m else chl
             prev_E = Ez[m - 1] if m else E0
-            kd[m] = cbpm.KW + cbpm.X * prev_chl ** cbpm.E + Kdif
+            kd[m] = KW + X * prev_chl ** E + Kdif
             Ez[m] = prev_E * np.exp(-kd[m])
     Ez = np.vstack([E0[None, :], Ez])
     kd = np.vstack([Kl[None, :], kd])
@@ -753,8 +766,8 @@ def marra(chl, sst, **_):
         Light field (see the module docstring).
     """
     z = np.arange(50) * 2.0
-    cz = marra03.chl_profile(chl, z)
-    k = marra03.K_W + float(marra03.astar_total(sst)) * cz + marra03.K_X
+    cz = marra03_chl_profile(chl, z)
+    k = K_W + float(astar_total(sst)) * cz + K_X
     zf = np.arange(0, 98.0 + 0.25, 0.5)
     return _broad("Marra 2003", "K_PAR = Kw + a*(T) Chl(z) + Kx per 2 m layer",
                   np.interp(zf, z, k), zmax=98.0)
@@ -796,7 +809,7 @@ def dierssen(chl, **_):
     dict
         Light field (see the module docstring).
     """
-    zeu = float(dierssen00.zeu_dierssen2000(chl))
+    zeu = float(zeu_dierssen2000(chl))
     return _broad("Dierssen 2000 (implied)",
                   "only Zeu = 48.8 Chl^-0.36 (Dierssen 2000); K = 4.6/Zeu implied",
                   4.6 / zeu, zeu=zeu)
@@ -819,7 +832,7 @@ def nelson_smith(chl, **_):
     """
     return _broad("Howard & Yoder (Nelson & Smith K_PAR)",
                   "K_PAR = 0.04 + 0.0088 Chl + 0.054 Chl^0.66 (Nelson & Smith 1991)",
-                  float(howard_yoder.kpar_nelson_smith(chl)))
+                  float(kpar_nelson_smith(chl)))
 
 
 def balch(chl, **_):
@@ -838,7 +851,7 @@ def balch(chl, **_):
         Light field (see the module docstring).
     """
     return _broad("Balch 1992", "K = 10^(0.39 log10 Csat - 0.80) (Balch et al. 1992)",
-                  float(balch92.k_balch(chl)))
+                  float(k_balch(chl)))
 
 
 def brewin17_(chl, mld, version="brewin17", dz=0.5, zmax=250.0, **_):
@@ -865,11 +878,11 @@ def brewin17_(chl, mld, version="brewin17", dz=0.5, zmax=250.0, **_):
         Light field (see the module docstring). Below 1.5 Zp, where the model
         stops, K is the clear-water value K_c.
     """
-    zp = float(brewin17.zeu(chl))
+    zp = float(brewin17_zeu(chl))
     z = np.arange(0, zmax + dz / 2, dz)
-    b = brewin17.chl_profile(chl, z, zp, None if version == "curran18" else mld)
-    k = brewin17.kpar(b, z, zp)
-    k = np.where(z <= 1.5 * zp, k, 4.6 / brewin17.zeu(brewin17.CHL_KC))
+    b = brewin17_chl_profile(chl, z, zp, None if version == "curran18" else mld)
+    k = brewin17_kpar(b, z, zp)
+    k = np.where(z <= 1.5 * zp, k, 4.6 / brewin17_zeu(CHL_KC))
     label = "Curran 2018" if version == "curran18" else "Brewin 2017"
     return _broad(label, "K_PAR = 4.6/Zp(Chl), scaled by the Chl profile", k,
                   zmax, dz, zeu=zp)
@@ -912,7 +925,7 @@ def fox_(chl, **_):
     dict
         Light field (see the module docstring).
     """
-    k = float(fox22.kd_par(chl))
+    k = float(kd_par(chl))
     return _broad("Fox 2022", "K_PAR = 0.0166 + 0.0773 Chl^0.6715 (Morel et al. 2007)",
                   k, zeu=4.6 / k)
 
@@ -965,8 +978,8 @@ def hoepffner94_(chl, lat, yd, province=5, dz=0.5, zmax=250.0, **_):
     """
     wl = np.asarray(config.wavelengths, float)
     z = np.arange(0, zmax + dz / 2, dz)
-    B = hoepffner94.chl_profile(chl, z, province)
-    aph, at, bbt = hoepffner94.iops(B, wl)
+    B = hoepffner94_chl_profile(chl, z, province)
+    aph, at, bbt = hoepffner94_iops(B, wl)
     mu = float(refracted_mu(solar_cosine(lat, yd, 0.5)))
     K = (at + bbt) / mu
     tau = np.vstack([np.zeros(wl.size), np.cumsum(K[:-1] * dz, axis=0)])

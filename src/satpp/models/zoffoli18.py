@@ -21,7 +21,7 @@ depth) with nu = 0. The paper integrated to fixed depths (125 m at HOT, 120 m at
 `zeu_frac` controls the cut-off here. The fits come from two subtropical stations and do
 not transfer elsewhere without refitting.
 """
-from . import abpm
+from .abpm import abpm
 
 SETS = ("hot", "bats", "hot_static", "bats_static")
 
@@ -95,9 +95,9 @@ def zoffoli18(PAR, aph_443, adg_443, bbp_443, bbp_s, lat, yd, sst, region="bats"
         the AbPM fields, ``phi_m``, ``K_phi``, ``region`` and ``pp_z``.
     """
     phi_m, k_phi = parameters(region, PAR, sst)
-    out = abpm.abpm(PAR, aph_443, adg_443, bbp_443, bbp_s, lat, yd, sst=sst,
-                    phi_m=phi_m, K_phi=k_phi, nu=0.0, zeu_frac=zeu_frac,
-                    full_output=full_output)
+    out = abpm(PAR, aph_443, adg_443, bbp_443, bbp_s, lat, yd, sst=sst,
+               phi_m=phi_m, K_phi=k_phi, nu=0.0, zeu_frac=zeu_frac,
+               full_output=full_output)
     if not full_output:
         return out
     out.update(phi_m=phi_m, K_phi=k_phi, region=region, pp_z=out.get("npp_z"))

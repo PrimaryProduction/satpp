@@ -44,7 +44,7 @@ from ..astronomy.solar import daylength_days
 from ..light.spectra import par_spectrum
 from ..optics import phytoplankton
 from ..optics.attenuation import austin_petzold_1986
-from . import cafe
+from .cafe import aphi_spectrum
 
 WAVELENGTHS = np.arange(400, 701, 5.0)
 MU = 0.8
@@ -199,7 +199,7 @@ def aph_relative(aph440, wavelengths=WAVELENGTHS, shape="lee", chl=None):
     if isinstance(shape, str) and shape == "bricaud":
         if chl is None:
             raise ValueError("aph_shape='bricaud' needs chl")
-        s = cafe.aphi_spectrum(1.0, chl, wl)
+        s = aphi_spectrum(1.0, chl, wl)
         return s / np.interp(440, wl, s)
     shp = np.asarray(shape, float)
     return shp / np.interp(440, wl, shp)

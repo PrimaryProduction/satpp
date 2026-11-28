@@ -80,9 +80,9 @@ def summary(model, r):
         d["sat"] = r4(np.interp(DEPTHS, r["depths"], sat))
     if model == "abpm":
         # quantum yield of the AbPM physiology from the daily dose at depth
-        from satpp.models import abpm
-        phi = (abpm.PHI_M * abpm.K_PHI / (abpm.K_PHI + par_day)
-               * np.exp(-abpm.NU * par_day))
+        from satpp.models.abpm import K_PHI, NU, PHI_M
+        phi = (PHI_M * K_PHI / (K_PHI + par_day)
+               * np.exp(-NU * par_day))
         d["phi"] = r4(np.interp(DEPTHS, r["depths"], phi))
     return d
 

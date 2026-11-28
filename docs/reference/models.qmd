@@ -8,12 +8,22 @@ title: "models"
 ```text
 Primary production models, one module per model.
 
+Each model function is available directly from this package::
+
+    from satpp.models import vgpm, cafe
+    vgpm(40.0, 0.5, 15.0, 45.0, 150)
+
+The function shadows the module of the same name, so the helpers and constants of
+a model are imported from its module, e.g.
+``from satpp.models.vgpm import pbopt``. (``import satpp.models.vgpm as m`` gives
+the function, not the module.)
+
 Chl x P-I curve
-    psm (Platt & Sathyendranath 1988; Kulk et al. 2020), vgpm, kameda05, drpp,
-    son05, kosc_vgpm (YSVGPM), asaoka20, dierssen00, howard_yoder (and the Carr 2002
-    variant), balch92, kahru09 (VGPM-CAL), brewin17 (size classes; with the
-    Curran 2018 shelf version), asanuma, hoepffner94 (JRC, Mauritanian upwelling),
-    tripathy12 (Ariake Bay).
+    psm (Platt & Sathyendranath 1988; Kulk et al. 2020; `psm.daily`), vgpm,
+    kameda05, drpp, son05, kosc_vgpm (YSVGPM), asaoka20, dierssen00, howard_yoder
+    (and the Carr 2002 variant), balch92, kahru09 (VGPM-CAL), brewin17 (size
+    classes) and curran18 (its shelf version), asanuma, hoepffner94 (JRC,
+    Mauritanian upwelling), tripathy12 (Ariake Bay).
 Chl only
     eppley85 (Eppley et al. 1985; Berger 1989), hill13 (ArcPP).
 Chl x absorbed light
@@ -23,7 +33,8 @@ Absorption x quantum yield
     kiefer_mitchell, marra03, ondrusek01, abpm, zoffoli18, cafe, wrm, hirawake,
     hirata09, goci_abpm, barnes14 (absorption at 665 nm), ma14.
 Carbon x growth rate
-    arrigo08 (with arrigo98), cbpm05, cbpm (CbPM2), arteaga16, fox22 (with fox20).
+    arrigo08 and arrigo98 (module `arrigo08`), cbpm05, cbpm2 (module `cbpm`),
+    arteaga16, fox20 and fox22 (module `fox22`).
 
 The geostationary (GOCI) models are goci_abpm, asaoka20, son05 and kosc_vgpm.
 Relationships shared between models live in the other subpackages.

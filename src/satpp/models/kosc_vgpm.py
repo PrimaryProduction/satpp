@@ -46,7 +46,8 @@ import numpy as np
 
 from ..astronomy.solar import daylength_hours
 from ..optics.euphotic import zeu_morel_berthon1989
-from . import kameda05, vgpm
+from .kameda05 import pbopt as kameda05_pbopt
+from .vgpm import pbopt as vgpm_pbopt
 
 YS_MAX_SST = 27.2
 
@@ -94,9 +95,9 @@ def pbopt(sst, chl, variant="ysvgpm", clip_sst=True):
     if variant == "ysvgpm":
         return pbopt_ysvgpm(sst, clip_sst)
     if variant == "kameda05":
-        return kameda05.pbopt(sst, chl)
+        return kameda05_pbopt(sst, chl)
     if variant == "vgpm":
-        return vgpm.pbopt(sst)
+        return vgpm_pbopt(sst)
     raise ValueError(variant)
 
 

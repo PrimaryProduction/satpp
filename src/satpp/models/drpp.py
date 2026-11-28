@@ -28,7 +28,7 @@ import numpy as np
 
 from ..astronomy.solar import daylength_hours
 from ..optics.attenuation import kd490_morel_maritorena2001, kdpar_morel2007
-from . import vgpm
+from .vgpm import pbopt as vgpm_pbopt
 
 
 def pbopt(sst, chl, par, model="M8"):
@@ -52,7 +52,7 @@ def pbopt(sst, chl, par, model="M8"):
     """
     T, C, E = float(sst), float(chl), float(par)
     forms = {
-        "M1": lambda: float(vgpm.pbopt(T)),
+        "M1": lambda: float(vgpm_pbopt(T)),
         "M2": lambda: 0.1688 * T + 1.7340,
         "M3": lambda: 10 ** (-0.2508 * C + 0.8269),
         "M4": lambda: 0.1106 * E + 0.8395,

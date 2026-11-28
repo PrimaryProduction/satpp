@@ -8,6 +8,12 @@
   `chlorophyll` and `physiology`.
 - Each primary production model is one module in `satpp/models/`, and it imports
   the shared relationships rather than copying them.
+- `satpp/models/__init__.py` exports every model function by name
+  (`from satpp.models import vgpm`), which shadows the module of the same name. A
+  new model function goes into its imports and `__all__`. Import helpers and
+  constants from the model module (`from satpp.models.vgpm import pbopt`), and
+  inside `models/` import from the submodule (`from .vgpm import vgpm`), never
+  `from . import vgpm`.
 - `satpp/hybrid.py` combines the PSM, CAFE, AbPM and WRM components.
 - `satpp/diagnostics/` holds analysis helpers.
 - Notebooks import from `satpp`. They never manipulate `sys.path`.

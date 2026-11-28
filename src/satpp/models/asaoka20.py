@@ -45,7 +45,7 @@ Units: E0 mol photons m-2 d-1, Chl mg m-3, k_sat m-1.
 """
 import numpy as np
 
-from . import kameda05
+from .kameda05 import pbopt
 
 COEF, CHL_FACTOR, DIRR = 0.1362, 3.46, 12.0
 P_SLOPE, P_INTERCEPT = 0.0109, 0.388
@@ -129,7 +129,7 @@ def asaoka20(PAR, chl_hourly, k_sat, sst=None, I=None, variant="asaoka", coef=CO
     elif variant == "original":
         if sst is None:
             raise ValueError("variant='original' needs sst")
-        pb = float(kameda05.pbopt(sst, chl))
+        pb = float(pbopt(sst, chl))
         chl_used = chl
         npp = 0.66125 * pb * light * zeu * chl_used * dirr
     else:
