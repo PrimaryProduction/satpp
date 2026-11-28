@@ -56,11 +56,16 @@ The code follows NumPy's guidelines (PEP 8 and numpydoc), enforced with ruff
 - Component and experiment pages in `docs/` are notebooks rendered with their stored
   outputs. Re-execute them after changing a model, and check that the numbers quoted
   in their text still hold.
-- Every model page in `model_notebooks/` starts with the same four sections from
+- Every model page in `model_notebooks/` starts with an introduction and a "Using the
+  model" section (the import, a short example call with the value it returns, and
+  links to the API reference), then the same four sections from
   `satpp.diagnostics.model_pages` (absorption, surface light, light with depth,
   production with depth), followed by the model-specific analysis. A new model needs
   an entry in `model_pages.MODELS`, the same sections on its page, and a row in
   `GROUPS` in `docs/scripts/make_model_tables.py`.
+- In the text of the pages, refer to code by its import name (`satpp.models.vgpm`),
+  not by its file path. If a model's numbers change, update the value quoted in its
+  "Using the model" section.
 - After changing a model, regenerate the interactive data
   (`uv run python docs/scripts/make_interactive_data.py`), the API reference
   (`uv run python docs/scripts/make_reference.py`) and the model tables in
