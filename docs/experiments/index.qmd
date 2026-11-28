@@ -12,7 +12,6 @@ models the same component and see how much of their disagreement it removes.
 | [Experiment 1: the same light](same_light.ipynb) | the light module | optics and physiology |
 | [Experiment 2: the same light and optics](same_light_optics.ipynb) | light and optics | physiology only |
 | [Experiment 3: median-type or mean-type?](median_mean.ipynb) | nothing; inputs and parameters are perturbed | where each model's output sits between the median and the mean of PP |
-| [Experiment 4: error budget](error_budget.ipynb) | nothing; input, parameter and structural errors are separated | how much of each model's error comes from which source |
 
 ## Main result
 

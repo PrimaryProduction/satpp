@@ -5,6 +5,7 @@ project:
     - index.qmd
     - docs/**/*.qmd
     - docs/**/*.ipynb
+    - "!docs/experiments/error_budget.ipynb"  # unpublished for now
     - hybrid.ipynb
     - model_notebooks/*.ipynb
     - model_notebooks/geostationary/*.ipynb
@@ -126,7 +127,6 @@ website:
           - docs/experiments/same_light.ipynb
           - docs/experiments/same_light_optics.ipynb
           - docs/experiments/median_mean.ipynb
-          - docs/experiments/error_budget.ipynb
       - section: "Reference"
         href: docs/reference/index.qmd
         contents:
