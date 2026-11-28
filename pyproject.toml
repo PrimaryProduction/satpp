@@ -1,6 +1,6 @@
 [project]
 name = "satpp"
-version = "0.2.0"
+version = "0.3.0"
 description = "Satellite primary production models (PSM, VGPM, CbPM, CAFE, AbPM and others) with shared optics, light and physiology"
 readme = "README.md"
 license = "MIT"
