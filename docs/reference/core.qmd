@@ -33,6 +33,8 @@ config
     Default wavelength and depth grids of the PSM.
 units
     Unit conversions.
+figure_settings
+    Colormaps and colour limits shared by the figures.
 ```
 
 ## `satpp.config` {#satpp.config}
@@ -74,3 +76,75 @@ MG_C_PER_MOL_C : float
 W_TO_EINST_H : float
     W m-2 of PAR to Einst m-2 h-1 (legacy PSM factor).
 ```
+
+## `satpp.figure_settings` {#satpp.figure_settings}
+
+
+```text
+Colormaps and colour limits shared by the figures.
+
+Every colour-mapped field of one kind (absorption, irradiance, attenuation,
+production, ratios, correlations) uses the same `ColourScale`, so that a colour
+means the same on every page. The limits set here are the defaults; a figure that
+needs other limits, e.g. because its field is in other units, passes ``vmin`` and
+``vmax`` to the methods::
+
+    from satpp.figure_settings import ABSORPTION
+    ax.pcolormesh(wl, z, aph, **ABSORPTION.kwargs())
+    ABSORPTION.contourf(ax, wl, z, aph)
+    ax.pcolormesh(wl, z, E, **IRRADIANCE.kwargs(vmin=1e-3, vmax=10))
+    IRRADIANCE.colorbar(IRRADIANCE.contourf(ax, wl, z, E, **decade_limits(E)))
+
+To change a default for every figure, change it here.
+```
+
+### `ColourScale` {#satpp.figure_settings.ColourScale}
+
+```python
+class ColourScale(cmap: str, vmin: float | None, vmax: float | None, log: bool = False, label: str = '') -> None
+```
+
+Colormap, colour limits and scale of one kind of field.
+
+**Parameters**
+
+
+`cmap` : *str*
+:   Matplotlib colormap name.
+
+`vmin, vmax` : *float or None*
+:   Default colour limits. None takes the limit from the data.
+
+`log` : *bool, optional*
+:   Logarithmic colour scale. Default False.
+
+`label` : *str, optional*
+:   Default colourbar label.
+
+
+### `decade_limits` {#satpp.figure_settings.decade_limits}
+
+```python
+def decade_limits(data, decades=4)
+```
+
+Return colour limits of whole decades for a field in its own units.
+
+Use for a logarithmic field whose units differ from those of the default limits, e.g. irradiance that is not normalised by the surface PAR.
+
+**Parameters**
+
+
+`data` : *array_like*
+:   Field to plot.
+
+`decades` : *int, optional*
+:   Number of decades below the maximum. Default 4, as in `IRRADIANCE`.
+
+
+**Returns**
+
+
+`dict`
+:   ``vmin`` and ``vmax``, to pass on as keyword arguments.
+

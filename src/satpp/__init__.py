@@ -25,5 +25,7 @@ config
     Default wavelength and depth grids of the PSM.
 units
     Unit conversions.
+figure_settings
+    Colormaps and colour limits shared by the figures.
 """
 __version__ = "0.3.0"

@@ -6,7 +6,7 @@ Every module and public function in `satpp`, generated from the numpydoc docstri
 
 | Page | Modules |
 |---|---|
-| [Package, configuration and units](core.qmd) | `satpp`, `satpp.config`, `satpp.units` |
+| [Package, configuration and units](core.qmd) | `satpp`, `satpp.config`, `satpp.units`, `satpp.figure_settings` |
 | [astronomy](astronomy.qmd) | `satpp.astronomy`, `satpp.astronomy.daylight`, `satpp.astronomy.solar` |
 | [light](light.qmd) | `satpp.light`, `satpp.light.clear_sky`, `satpp.light.diurnal`, `satpp.light.spectra`, `satpp.light.surface`, `satpp.light.underwater` |
 | [optics](optics.qmd) | `satpp.optics`, `satpp.optics.attenuation`, `satpp.optics.case1`, `satpp.optics.cdom`, `satpp.optics.euphotic`, `satpp.optics.phytoplankton`, `satpp.optics.retrieval`, `satpp.optics.water` |

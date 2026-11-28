@@ -63,6 +63,10 @@ The code follows NumPy's guidelines (PEP 8 and numpydoc), enforced with ruff
   production with depth), followed by the model-specific analysis. A new model needs
   an entry in `model_pages.MODELS`, the same sections on its page, and a row in
   `GROUPS` in `docs/scripts/make_model_tables.py`.
+- Colour-mapped fields take their colormap and limits from `satpp.figure_settings`
+  (`ABSORPTION`, `IRRADIANCE`, `ATTENUATION`, `PRODUCTION`, `RATIO`, `CORRELATION`).
+  Do not set `cmap`, `vmin` or `vmax` in a figure; pass `vmin`/`vmax` to the scale
+  when a figure needs other limits, e.g. a field in other units (`decade_limits`).
 - In the text of the pages, refer to code by its import name (`satpp.models.vgpm`),
   not by its file path. If a model's numbers change, update the value quoted in its
   "Using the model" section.

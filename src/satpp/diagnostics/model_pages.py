@@ -28,11 +28,11 @@ from functools import lru_cache
 
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.colors import LogNorm
 
 from ..astronomy.solar import daylength_hours, solar_cosine, solar_zenith_deg, sun_times
 from ..chlorophyll.profiles import sinusodal_profile
 from ..config import depths as PSM_DEPTHS
+from ..figure_settings import ABSORPTION, IRRADIANCE
 from ..light import diurnal, spectra, surface
 from ..models import (
     abpm,
@@ -105,8 +105,6 @@ FAMILIES = {
 }
 SCENARIO_COLORS = ["#2a78d6", "#eb6834", "#1baf7a"]
 ZMAX = 150.0
-APH_NORM = LogNorm(1e-4, 1e-1)
-ED_NORM = LogNorm(1e-6, 1e-2)
 
 # key: (label, light field, absorption, day, production)
 #   light field: name of the light_fields function, or None
@@ -698,7 +696,7 @@ def plot_absorption(key):
         if spectral:
             f = light_field(key, k)
             mesh = a.pcolormesh(f["wl"], f["z"], np.clip(f["aph"], 1e-5, None),
-                                norm=APH_NORM, cmap="viridis", shading="auto")
+                                shading="auto", **ABSORPTION.kwargs())
             a.set(ylim=(ZMAX, 0))
         else:
             _note(a, "No spectral absorption")
@@ -721,7 +719,7 @@ def plot_absorption(key):
     ax[0, 0].set_ylabel("Depth (m)")
     ax[1, 0].set_ylabel("Depth (m)")
     if mesh is not None:
-        fig.colorbar(mesh, ax=list(ax[0, :]), label="$a_{ph}$ (m$^{-1}$)", shrink=0.9)
+        fig.colorbar(mesh, ax=list(ax[0, :]), label=ABSORPTION.label, shrink=0.9)
     return fig
 
 
@@ -797,7 +795,7 @@ def plot_light(key):
         a = ax[0, k]
         if f is not None and f["Ed"] is not None:
             mesh = a.pcolormesh(f["wl"], f["z"], np.clip(f["Ed"], 1e-9, None),
-                                norm=ED_NORM, cmap="magma", shading="auto")
+                                shading="auto", **IRRADIANCE.kwargs())
             a.axhline(f["zeu"], color="w", ls=":", lw=1.2)
         else:
             _note(a, "No spectral light field")
@@ -818,7 +816,7 @@ def plot_light(key):
     ax[1, 0].set_ylabel("Depth (m)")
     if mesh is not None:
         fig.colorbar(mesh, ax=list(ax[0, :]),
-                     label="$E(z,\\lambda)$ / PAR$(0^-)$ (nm$^{-1}$)", shrink=0.9)
+                     label=IRRADIANCE.label, shrink=0.9)
     return fig
 
 

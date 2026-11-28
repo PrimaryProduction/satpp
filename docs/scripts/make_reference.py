@@ -18,7 +18,8 @@ SECTIONS = ("Parameters", "Returns", "Yields", "Raises", "Attributes", "See Also
             "Notes", "References", "Examples")
 PAGES = {
     "core": ("Package, configuration and units",
-             ["satpp", "satpp.config", "satpp.units"]),
+             ["satpp", "satpp.config", "satpp.units",
+              "satpp.figure_settings"]),
     "astronomy": ("astronomy", None),
     "light": ("light", None),
     "optics": ("optics", None),
