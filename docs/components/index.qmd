@@ -35,4 +35,4 @@ All component pages use the same three scenarios as the model notebooks.
 
 IOPs for the satellite-based models ($a_{ph}(443)$, $a_{dg}(443)$, $b_{bp}(443)$) are
 derived from Chl with the Case-1 relations in `satpp.optics.case1`, and $K_d(490)$
-from Chl with Morel & Maritorena (2001), so every model sees the same water.
+from Chl with Morel & Maritorena [-@morel2001], so every model sees the same water.

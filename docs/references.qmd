@@ -1,0 +1,13 @@
+---
+title: "References"
+nocite: |
+  @*
+---
+
+Every paper, report and book cited on this site, the Code Description included. The
+entries are in `references.bib` at the root of the repository; a page that cites a
+paper also lists it at the bottom of the page. The citation style is that of
+*Limnology and Oceanography*.
+
+::: {#refs}
+:::

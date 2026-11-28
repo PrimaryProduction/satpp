@@ -2,7 +2,7 @@
 title: "CAFE: the Carbon, Absorption and Fluorescence Euphotic-resolving model"
 ---
 
-CAFE (Silsbe et al. 2016) works with absorbed light and a quantum yield instead of
+CAFE [@silsbe2016] works with absorbed light and a quantum yield instead of
 Chl and a P–I curve:
 
 $$
@@ -16,7 +16,7 @@ $E_k$. Written in the form shared with the PSM, $P = P_{max} f(S/P_{max})$ with
 $f(x) = x\tanh(1/x)$, $x = E/E_k$, and $P_{max} = 43.2\,\phi_{max}\,\bar a_\phi\,E_k$.
 
 What makes CAFE different is that $E_k$ and $\phi_{max}$ are not parameters. They
-come from **photoacclimation** (Behrenfeld et al. 2016):
+come from **photoacclimation** [@behrenfeld2016]:
 
 * In the mixed layer, $E_k$ follows the daylight-mean surface light,
   $E_k = 19\exp(0.038\,PAR_h^{0.45}/K_{PAR})$ (at least 10 µmol m⁻² s⁻¹), adjusted
@@ -32,9 +32,9 @@ come from **photoacclimation** (Behrenfeld et al. 2016):
   floor.
 
 The light is a sine-shaped day with the ASTM solar spectrum, 5 % surface loss,
-$K_d(\lambda)$ from Lee et al. (2005) at the noon sun angle, and a scalar-irradiance
+$K_d(\lambda)$ from Lee et al. [-@lee2005] at the noon sun angle, and a scalar-irradiance
 factor from the PAR attenuation (Eq. 11). The absorption $a_\phi(\lambda)$ is the
-satellite (GIOP) value at 443 nm with the Bricaud et al. (1998) spectral shape.
+satellite (GIOP) value at 443 nm with the Bricaud et al. [-@bricaud1998] spectral shape.
 
 ```{ojs}
 //| echo: false

@@ -104,7 +104,7 @@ treats depth and where it was made to work:
 
 * **Global depth-integrated models.** No depth coordinate anywhere in the equations;
   depth enters at most as the thickness of a uniform layer (Zeu, the MLD or 2.3/K).
-  Eppley 1985, Morel & Berthon 1989, the VGPM, Kameda–Ishizaka, Howard–Yoder and its
+  Eppley 1985, Morel & Berthon [-@morel1989], the VGPM, Kameda–Ishizaka, Howard–Yoder and its
   Carr 2002 variant, Balch 1992, Hirawake, Hirata (a surface rate only), CbPM 2005 and Arteaga.
 * **Global depth-resolved models.** Light and production are computed at each depth
   and integrated: the PSM, Morel, Smyth 2005, the CMEMS GlobColour product, Uitz,
@@ -132,4 +132,4 @@ so the models differ only where they really differ.
 | `chlorophyll` | Chl profiles, size classes, Uitz 2006 profiles | PSM, Uitz, GlobColour, Marra, Son |
 | `physiology` | P–I curves, quantum yields, photoacclimation, temperature | PSM, Morel, Arrigo, Bélanger, AbPM, Marra, Kiefer–Mitchell, CAFE |
 
-The [reference](../reference/index.qmd) lists every function with its docstring.
+The [code description](../code/index.qmd) lists every function with its docstring.

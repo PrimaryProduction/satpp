@@ -43,7 +43,7 @@ The grid:
 * **Mixed-layer depth** (CAFE only). 10 to 200 m.
 * **PSM P–I parameters.** $\alpha^B$ = 0.015, 0.03, 0.06 mg C (mg Chl)⁻¹ h⁻¹
   (µmol m⁻² s⁻¹)⁻¹ and $P^B_m$ = 2, 4, 8 mg C (mg Chl)⁻¹ h⁻¹. The PSM normally
-  takes these from a province and season table (Kulk et al. 2020).
+  takes these from a province and season table [@kulk2020].
 
 To regenerate the data after changing a model:
 

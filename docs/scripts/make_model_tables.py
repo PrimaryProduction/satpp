@@ -2,7 +2,7 @@
 
 The models are listed in four groups (global depth-integrated, global
 depth-resolved, regional and geostationary). Each row links the model function to
-its entry in the API reference and gives the model type, the input features and a
+its entry in the code description and gives the model type, the input features and a
 link to the model notebook. The input features are the required parameters of
 the function, so they follow the code. The tables replace the text between the markers
 ``<!-- model-tables:start -->`` and ``<!-- model-tables:end -->`` in ``index.qmd``
@@ -18,7 +18,7 @@ from satpp import models
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE_URL = "https://primaryproduction.github.io/satpp/"
-REFERENCE_PAGE = "docs/reference/models"
+REFERENCE_PAGE = "docs/code/models"
 START, END = "<!-- model-tables:start -->", "<!-- model-tables:end -->"
 
 CHL = "Chl only"
@@ -183,9 +183,9 @@ def main():
     note = ("Every model is a function in `satpp.models`, imported by the name in the "
             "Model column:\n\n"
             "```python\nfrom satpp.models import eppley85, vgpm, cafe\n```\n\n"
-            "The name links to its entry in the API reference. The input features are "
-            "the required arguments of the function; *lat, day* are the latitude and "
-            "day of year, used for day length and the sun angle.\n\n")
+            "The name links to its entry in the code description. The input features "
+            "are the required arguments of the function; *lat, day* are the latitude "
+            "and day of year, used for day length and the sun angle.\n\n")
     replace_between_markers(ROOT / "index.qmd", note + tables(""))
     replace_between_markers(ROOT / "README.md", note + tables(SITE_URL))
 

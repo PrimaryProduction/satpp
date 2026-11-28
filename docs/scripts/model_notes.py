@@ -10,12 +10,15 @@ Run from the repository root after editing a note or rebuilding a model page::
     uv run python docs/scripts/model_notes.py
 
 The Notes cell of each notebook is tagged ``notes`` and is replaced on every run, so
-the script can be run any number of times. No notebook is re-executed.
+the script can be run any number of times. No notebook is re-executed. Author-year
+citations in the notes are written as Quarto citations (see ``citations.py``).
 """
 
 import json
 import re
 from pathlib import Path
+
+from citations import cite
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -692,7 +695,7 @@ def bullets(notes, level="###"):
         if notes.get(kind):
             out.append(f"{level} {label}" if level else f"**{label}**")
             out.append("")
-            out += [f"- {n}" for n in notes[kind]]
+            out += [f"- {cite(n)}" for n in notes[kind]]
             out.append("")
     return "\n".join(out).rstrip() + "\n"
 
@@ -769,7 +772,7 @@ def write_page(pages):
         out += [f"### {label}", ""]
         for _, path in pages:
             for n in NOTES[path].get(kind, []):
-                out.append(f"- **[{title(path)}](../../{path}).** {n}")
+                out.append(f"- **[{title(path)}](../../{path}).** {cite(n)}")
         out.append("")
     out += [":::", ""]
     (ROOT / "docs/models/notes.qmd").write_text("\n".join(out))

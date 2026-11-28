@@ -1,5 +1,5 @@
 ---
-title: "Reference"
+title: "Code Description"
 ---
 
 Every module and public function in `satpp`, generated from the numpydoc docstrings by `docs/scripts/make_reference.py`.

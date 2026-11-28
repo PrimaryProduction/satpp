@@ -1,7 +1,7 @@
-"""Write the API reference pages of the documentation from the numpydoc docstrings.
+"""Write the Code Description pages of the documentation from the numpydoc docstrings.
 
 One page per subpackage (and one for the top-level modules) is written to
-``docs/reference``. Run from the repository root::
+``docs/code``. Run from the repository root::
 
     uv run python docs/scripts/make_reference.py
 """
@@ -13,7 +13,7 @@ from pathlib import Path
 
 import satpp
 
-OUT = Path(__file__).resolve().parents[1] / "reference"
+OUT = Path(__file__).resolve().parents[1] / "code"
 SECTIONS = ("Parameters", "Returns", "Yields", "Raises", "Attributes", "See Also",
             "Notes", "References", "Examples")
 PAGES = {
@@ -208,7 +208,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     all_mods = [m.name for m in pkgutil.walk_packages(satpp.__path__,
                                                       "satpp.")]
-    index = ["---", 'title: "Reference"', "---", "",
+    index = ["---", 'title: "Code Description"', "---", "",
              "Every module and public function in `satpp`, generated from the "
              "numpydoc docstrings by `docs/scripts/make_reference.py`.", "",
              "| Page | Modules |", "|---|---|"]

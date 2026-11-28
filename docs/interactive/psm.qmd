@@ -2,16 +2,16 @@
 title: "PSM: the Platt–Sathyendranath model"
 ---
 
-The PSM (Platt & Sathyendranath 1988; Kulk et al. 2020) computes production at
+The PSM [@platt1988; @kulk2020] computes production at
 every depth and time step from three things:
 
 1. **Biomass.** A Chl profile built from the surface Chl, a shifted Gaussian on a
    background ($B_0$, peak height, width $\sigma$ and depth $z_m$). Here
    $\sigma$ = 24 m, $z_m$ = 60 m and $\rho$ = 0.1, a weak deep maximum.
-2. **Light.** Clear-sky direct and diffuse spectra (Bird 1984) scaled to the daily
+2. **Light.** Clear-sky direct and diffuse spectra [@bird1984] scaled to the daily
    PAR, reflected at the surface (Fresnel) and attenuated layer by layer with
    $K = (a + b_b)/\bar\mu_d$. The absorption follows the Chl profile, split into
-   pico-, nano- and microphytoplankton (Brewin et al. 2010), each with its own
+   pico-, nano- and microphytoplankton [@brewin2010], each with its own
    specific absorption $a^*(\lambda)$.
 3. **Physiology.** The P–I curve without photoinhibition,
 

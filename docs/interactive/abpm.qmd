@@ -16,12 +16,12 @@ $$
 $$
 
 with $\phi_m$ = 0.06 mol C (mol photons)⁻¹, $K_\phi$ = 10 mol m⁻² d⁻¹ and
-$\nu$ = 0.01 (mol m⁻² d⁻¹)⁻¹. The yield is the Kiefer & Mitchell (1983) form plus a
+$\nu$ = 0.01 (mol m⁻² d⁻¹)⁻¹. The yield is the Kiefer & Mitchell [-@kiefer1983] form plus a
 photoinhibition term.
 
 The optics are as simple as the physiology. One absorption spectrum, $a_{ph}(443)$
-with the Lee et al. (1998) spectral shape, applies at all depths, so the water is
-uniform. $K_d(\lambda)$ comes from the IOPs with Lee et al. (2005) at the mean
+with the Lee et al. [-@lee1998] spectral shape, applies at all depths, so the water is
+uniform. $K_d(\lambda)$ comes from the IOPs with Lee et al. [-@lee2005] at the mean
 daylight sun angle. The light is downwelling irradiance, with no scalar-irradiance
 factor and no surface loss.
 

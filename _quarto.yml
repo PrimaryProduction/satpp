@@ -32,8 +32,10 @@ website:
         href: docs/components/index.qmd
       - text: Experiments
         href: docs/experiments/index.qmd
-      - text: Reference
-        href: docs/reference/index.qmd
+      - text: Code Description
+        href: docs/code/index.qmd
+      - text: References
+        href: docs/references.qmd
   sidebar:
     style: docked
     search: true
@@ -127,21 +129,27 @@ website:
           - docs/experiments/same_light.ipynb
           - docs/experiments/same_light_optics.ipynb
           - docs/experiments/median_mean.ipynb
-      - section: "Reference"
-        href: docs/reference/index.qmd
+      - section: "Code Description"
+        href: docs/code/index.qmd
         contents:
-          - docs/reference/core.qmd
-          - docs/reference/astronomy.qmd
-          - docs/reference/light.qmd
-          - docs/reference/optics.qmd
-          - docs/reference/chlorophyll.qmd
-          - docs/reference/physiology.qmd
-          - docs/reference/models.qmd
-          - docs/reference/hybrid.qmd
-          - docs/reference/diagnostics.qmd
+          - docs/code/core.qmd
+          - docs/code/astronomy.qmd
+          - docs/code/light.qmd
+          - docs/code/optics.qmd
+          - docs/code/chlorophyll.qmd
+          - docs/code/physiology.qmd
+          - docs/code/models.qmd
+          - docs/code/hybrid.qmd
+          - docs/code/diagnostics.qmd
+      - docs/references.qmd
+
+bibliography: references.bib
+csl: limnology-and-oceanography.csl
+link-citations: true
 
 format:
   html:
+    citations-hover: true
     theme:
       light: cosmo
       dark: darkly

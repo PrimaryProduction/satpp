@@ -58,7 +58,7 @@ The code follows NumPy's guidelines (PEP 8 and numpydoc), enforced with ruff
   in their text still hold.
 - Every model page in `model_notebooks/` starts with an introduction and a "Using the
   model" section (the import, a short example call with the value it returns, and
-  links to the API reference), then the same four sections from
+  links to the code description), then the same four sections from
   `satpp.diagnostics.model_pages` (absorption, surface light, light with depth,
   production with depth), followed by the model-specific analysis. A new model needs
   an entry in `model_pages.MODELS`, the same sections on its page, and a row in
@@ -70,8 +70,19 @@ The code follows NumPy's guidelines (PEP 8 and numpydoc), enforced with ruff
 - In the text of the pages, refer to code by its import name (`satpp.models.vgpm`),
   not by its file path. If a model's numbers change, update the value quoted in its
   "Using the model" section.
+- Papers are cited with Quarto citations from `references.bib` (style
+  `limnology-and-oceanography.csl`): `Morel & Berthon [-@morel1989]` in the text,
+  `[@lee2002; @lee2007]` in parentheses. A key is the first author's surname and the
+  year, with a letter for a second paper of the same year (`arrigo1998b`). Add a new
+  paper to `references.bib` with its DOI, and brace proper names in its title
+  (`{Southern Ocean}`), because titles are set in sentence case. Every entry appears
+  on the References page (`docs/references.qmd`); each page lists the papers it
+  cites. Notes in `docs/scripts/model_notes.py` may use plain author-year citations,
+  which `docs/scripts/citations.py` converts when the notes are written.
+- The Code Description pages in `docs/code/` are generated from the docstrings.
+  Docstrings cite papers in plain text.
 - After changing a model, regenerate the interactive data
-  (`uv run python docs/scripts/make_interactive_data.py`), the API reference
+  (`uv run python docs/scripts/make_interactive_data.py`), the Code Description
   (`uv run python docs/scripts/make_reference.py`) and the model tables in
   `index.qmd` and `README.md` (`uv run python docs/scripts/make_model_tables.py`).
 
