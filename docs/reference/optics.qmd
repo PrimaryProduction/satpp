@@ -2,7 +2,7 @@
 title: "optics"
 ---
 
-## `satpp.optics`
+## `satpp.optics` {#satpp.optics}
 
 
 ```text
@@ -26,7 +26,7 @@ retrieval
     Forward Rrs, OC4 Chl, QAA IOPs and Kd(490) from Rrs.
 ```
 
-## `satpp.optics.attenuation`
+## `satpp.optics.attenuation` {#satpp.optics.attenuation}
 
 
 ```text
@@ -48,7 +48,7 @@ kd_from_secchi
     K_PAR = 1.44 / Secchi depth (Holmes 1970; Kirk 1994).
 ```
 
-### `kd_lee2005`
+### `kd_lee2005` {#satpp.optics.attenuation.kd_lee2005}
 
 ```python
 def kd_lee2005(a, bb, solzen_deg)
@@ -78,7 +78,7 @@ Diffuse attenuation from IOPs (Lee et al. 2005).
 :   Kd \[m-1\].
 
 
-### `kd_lee2013`
+### `kd_lee2013` {#satpp.optics.attenuation.kd_lee2013}
 
 ```python
 def kd_lee2013(a, bb, bbw, solzen_deg)
@@ -111,7 +111,7 @@ Separates water and particle backscattering.
 :   Kd \[m-1\].
 
 
-### `kdpar_morel2007`
+### `kdpar_morel2007` {#satpp.optics.attenuation.kdpar_morel2007}
 
 ```python
 def kdpar_morel2007(kd490)
@@ -133,7 +133,7 @@ K_PAR from Kd(490) (Morel et al. 2007, Eq. 9').
 :   K_PAR \[m-1\].
 
 
-### `kd_morel_maritorena2001`
+### `kd_morel_maritorena2001` {#satpp.optics.attenuation.kd_morel_maritorena2001}
 
 ```python
 def kd_morel_maritorena2001(chl)
@@ -155,7 +155,7 @@ Kd at nine bands from Chl (Morel & Maritorena 2001).
 :   Kd \[m-1\] at ``MM01_WL``, shape ``chl.shape + (9,)``.
 
 
-### `kd490_morel_maritorena2001`
+### `kd490_morel_maritorena2001` {#satpp.optics.attenuation.kd490_morel_maritorena2001}
 
 ```python
 def kd490_morel_maritorena2001(chl)
@@ -177,7 +177,7 @@ Kd(490) from Chl (Morel & Maritorena 2001).
 :   Kd(490) \[m-1\].
 
 
-### `austin_petzold_1986`
+### `austin_petzold_1986` {#satpp.optics.attenuation.austin_petzold_1986}
 
 ```python
 def austin_petzold_1986(lam, k490)
@@ -202,7 +202,7 @@ Spectral Kd scaled from Kd(490) (Austin & Petzold 1986).
 :   Kd \[m-1\].
 
 
-### `kd_from_secchi`
+### `kd_from_secchi` {#satpp.optics.attenuation.kd_from_secchi}
 
 ```python
 def kd_from_secchi(sd)
@@ -224,7 +224,7 @@ K_PAR from Secchi depth, ``1.44 / SD`` (Holmes 1970; Kirk 1994).
 :   K_PAR \[m-1\].
 
 
-## `satpp.optics.case1`
+## `satpp.optics.case1` {#satpp.optics.case1}
 
 
 ```text
@@ -240,7 +240,7 @@ kd
     Spectral Kd from `iops` with Lee et al. (2005).
 ```
 
-### `iops`
+### `iops` {#satpp.optics.case1.iops}
 
 ```python
 def iops(chl, wavelengths=array([...]), yellow_substance=0.3, sst=20.0)
@@ -273,7 +273,7 @@ Phytoplankton absorption follows Bricaud et al. (1998), CDOM and detritus are a 
 :   ``aw``, ``aph``, ``adg``, total ``a``, ``bbw``, ``bbp`` and total ``bb`` \[m-1\].
 
 
-### `giop_inputs`
+### `giop_inputs` {#satpp.optics.case1.giop_inputs}
 
 ```python
 def giop_inputs(chl, yellow_substance=0.3)
@@ -300,7 +300,7 @@ aph(443) follows the CAFE/Bricaud normalisation and backscatter the PSM Case-1 r
 :   ``aph_443``, ``adg_443``, ``bbp_443`` \[m-1\] and the backscatter slope ``bbp_s``.
 
 
-### `kd`
+### `kd` {#satpp.optics.case1.kd}
 
 ```python
 def kd(chl, cosz_w, wavelengths=array([...]), sst=20.0)
@@ -331,14 +331,14 @@ Spectral Kd of Case-1 water with Lee et al. (2005).
 :   Kd \[m-1\], shape ``chl.shape + (nl,)``.
 
 
-## `satpp.optics.cdom`
+## `satpp.optics.cdom` {#satpp.optics.cdom}
 
 
 ```text
 Absorption by CDOM and detritus.
 ```
 
-### `calc_ay`
+### `calc_ay` {#satpp.optics.cdom.calc_ay}
 
 ```python
 def calc_ay(wavelengths=None)
@@ -360,7 +360,7 @@ Normalised CDOM absorption shape used by the PSM.
 :   ``exp(-0.014 (l - 440))``, equal to 1 at 440 nm.
 
 
-### `adg_spectrum`
+### `adg_spectrum` {#satpp.optics.cdom.adg_spectrum}
 
 ```python
 def adg_spectrum(adg_443, wavelengths, slope=0.015, ref=443.0)
@@ -391,7 +391,7 @@ Absorption by CDOM and detritus from its value at a reference wavelength.
 :   Absorption coefficient \[m-1\].
 
 
-## `satpp.optics.euphotic`
+## `satpp.optics.euphotic` {#satpp.optics.euphotic}
 
 
 ```text
@@ -405,7 +405,7 @@ zeu_morel_maritorena2001
     From the Chl content of the euphotic layer (Morel & Maritorena 2001).
 ```
 
-### `zeu_morel_berthon1989`
+### `zeu_morel_berthon1989` {#satpp.optics.euphotic.zeu_morel_berthon1989}
 
 ```python
 def zeu_morel_berthon1989(chl)
@@ -427,7 +427,7 @@ Euphotic depth from surface Chl (Morel & Berthon 1989, as in the VGPM).
 :   Euphotic depth \[m\].
 
 
-### `zeu_morel_maritorena2001`
+### `zeu_morel_maritorena2001` {#satpp.optics.euphotic.zeu_morel_maritorena2001}
 
 ```python
 def zeu_morel_maritorena2001(ctot)
@@ -449,7 +449,7 @@ Euphotic depth from the Chl content of the euphotic layer.
 :   Euphotic depth \[m\] (Morel & Maritorena 2001).
 
 
-## `satpp.optics.phytoplankton`
+## `satpp.optics.phytoplankton` {#satpp.optics.phytoplankton}
 
 
 ```text
@@ -466,7 +466,7 @@ Three parameterisations are provided.
   (`aph_spectrum_lee1998`).
 ```
 
-### `calc_ac`
+### `calc_ac` {#satpp.optics.phytoplankton.calc_ac}
 
 ```python
 def calc_ac(chl, wavelengths=None, size_class='all')
@@ -497,7 +497,7 @@ Phytoplankton absorption from Chl split into size classes.
 :   Spectral mean of `absorption`.
 
 
-### `bricaud_astar`
+### `bricaud_astar` {#satpp.optics.phytoplankton.bricaud_astar}
 
 ```python
 def bricaud_astar(chl, wavelengths=array([...]))
@@ -522,7 +522,7 @@ Chl-specific phytoplankton absorption of Bricaud et al. (1998).
 :   a\*(l) \[m2 (mg Chl)-1\], shape ``chl.shape + (nl,)``.
 
 
-### `aph440_from_aph443`
+### `aph440_from_aph443` {#satpp.optics.phytoplankton.aph440_from_aph443}
 
 ```python
 def aph440_from_aph443(aph443)
@@ -546,7 +546,7 @@ Solves ``aph443 = \[a0(443) + a1(443) ln P\] P`` for ``P = aph(440)`` by fixed-p
 :   Absorption at 440 nm \[m-1\].
 
 
-### `aph_spectrum_lee1998`
+### `aph_spectrum_lee1998` {#satpp.optics.phytoplankton.aph_spectrum_lee1998}
 
 ```python
 def aph_spectrum_lee1998(aph443, wavelengths)
@@ -571,7 +571,7 @@ Phytoplankton absorption spectrum of Lee et al. (1998).
 :   Absorption coefficient \[m-1\], clipped at zero.
 
 
-## `satpp.optics.retrieval`
+## `satpp.optics.retrieval` {#satpp.optics.retrieval}
 
 
 ```text
@@ -600,7 +600,7 @@ O'Reilly, J. E. et al. (2000). Ocean color chlorophyll a algorithms for SeaWiFS,
 and OC4: version 4. SeaWiFS Postlaunch Calibration and Validation Analyses, Part 3.
 ```
 
-### `rrs_forward`
+### `rrs_forward` {#satpp.optics.retrieval.rrs_forward}
 
 ```python
 def rrs_forward(chl, bands=array([...]))
@@ -625,7 +625,7 @@ Remote-sensing reflectance of Case-1 water.
 :   Rrs just above the surface \[sr-1\].
 
 
-### `oc4`
+### `oc4` {#satpp.optics.retrieval.oc4}
 
 ```python
 def oc4(Rrs, coef=(0.3272, -2.994, 2.7218, -1.2259, -0.5683))
@@ -650,7 +650,7 @@ Chl from the OC4 maximum band ratio.
 :   Chl \[mg m-3\].
 
 
-### `qaa`
+### `qaa` {#satpp.optics.retrieval.qaa}
 
 ```python
 def qaa(Rrs, bands=array([...]))
@@ -675,7 +675,7 @@ IOPs from Rrs with the quasi-analytical algorithm (v6, 555 nm reference).
 :   ``a`` and ``bb`` at the bands \[m-1\], ``bbp443``, ``aph443`` and ``adg443`` \[m-1\], and the backscatter slope ``eta``.
 
 
-### `retrieve`
+### `retrieve` {#satpp.optics.retrieval.retrieve}
 
 ```python
 def retrieve(Rrs, solzen=30.0)
@@ -700,7 +700,7 @@ All satellite inputs of the production models from one Rrs spectrum.
 :   ``chl`` (OC4) \[mg m-3\], ``aph``, ``adg`` and ``bbp`` at 443 nm (QAA) \[m-1\] and ``kd490`` (Lee et al. 2005 from the QAA IOPs) \[m-1\].
 
 
-## `satpp.optics.water`
+## `satpp.optics.water` {#satpp.optics.water}
 
 
 ```text
@@ -712,7 +712,7 @@ The OSU/CAFE 10 nm Pope & Fry table and the Zhang, Hu & He (2009) seawater
 scattering are used by the satellite models.
 ```
 
-### `all`
+### `all` {#satpp.optics.water.all}
 
 ```python
 def all(wavelengths=None)
@@ -734,7 +734,7 @@ Water and CDOM spectra used by the PSM bio-optics.
 :   ``ay`` CDOM shape, ``bbr`` Raman scattering, ``bw`` water scattering, ``aw`` water absorption \[m-1\] and ``d_lambda`` band widths \[nm\].
 
 
-### `calc_bw`
+### `calc_bw` {#satpp.optics.water.calc_bw}
 
 ```python
 def calc_bw(wavelengths=None)
@@ -756,7 +756,7 @@ Scattering by pure seawater, ``0.00288 (l / 500)^-4.3``.
 :   Scattering coefficient \[m-1\].
 
 
-### `calc_bbr`
+### `calc_bbr` {#satpp.optics.water.calc_bbr}
 
 ```python
 def calc_bbr(wavelengths=None)
@@ -778,7 +778,7 @@ Raman scattering in pure seawater.
 :   Raman backscattering coefficient \[m-1\], ``0.5 \* 0.00027 (l / 488)^-5.3``.
 
 
-### `calc_aw`
+### `calc_aw` {#satpp.optics.water.calc_aw}
 
 ```python
 def calc_aw(wavelengths=None)
@@ -805,7 +805,7 @@ Absorption by pure water (Pope & Fry 1997) on the PSM grid.
 
 Pope, R. M. & Fry, E. S. (1997). Absorption spectrum (380-700 nm) of pure water. II. Integrating cavity measurements. Applied Optics, 36, 8710-8723.
 
-### `aw_10nm`
+### `aw_10nm` {#satpp.optics.water.aw_10nm}
 
 ```python
 def aw_10nm(wavelengths=array([...]))
@@ -827,7 +827,7 @@ Absorption by pure water from the 10 nm OSU/CAFE table.
 :   Absorption coefficient \[m-1\].
 
 
-### `betasw_ZHH2009`
+### `betasw_ZHH2009` {#satpp.optics.water.betasw_ZHH2009}
 
 ```python
 def betasw_ZHH2009(lam, S=32.5, Tc=20.0)

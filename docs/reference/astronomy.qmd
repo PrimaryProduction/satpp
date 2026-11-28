@@ -2,7 +2,7 @@
 title: "astronomy"
 ---
 
-## `satpp.astronomy`
+## `satpp.astronomy` {#satpp.astronomy}
 
 
 ```text
@@ -16,7 +16,7 @@ daylight
     Datetime-based geometry and top-of-atmosphere irradiance, used by the PSM.
 ```
 
-## `satpp.astronomy.daylight`
+## `satpp.astronomy.daylight` {#satpp.astronomy.daylight}
 
 
 ```text
@@ -27,7 +27,7 @@ Thekaekara (1973), and ``daylength`` uses the Brock model (Forsythe et al. 1995)
 Times are local solar time taken from the datetime.
 ```
 
-### `all`
+### `all` {#satpp.astronomy.daylight.all}
 
 ```python
 def all(dtm, lat)
@@ -52,7 +52,7 @@ Top-of-atmosphere irradiance, sunrise, day length and zenith angle.
 :   ``TOA_Irr`` \[W m-2\], ``sunrise`` (Timestamp), ``daylength`` \[h, Brock model\] and ``zenith_rad`` \[rad\] at `dtm`.
 
 
-### `time_of_day`
+### `time_of_day` {#satpp.astronomy.daylight.time_of_day}
 
 ```python
 def time_of_day(dtm)
@@ -74,7 +74,7 @@ Decimal hour of a datetime.
 :   Hour of the day \[h\].
 
 
-### `thekaekara`
+### `thekaekara` {#satpp.astronomy.daylight.thekaekara}
 
 ```python
 def thekaekara(dtm)
@@ -98,7 +98,7 @@ Linear interpolation in the Thekaekara (1973) table.
 :   Solar irradiance \[W m-2\].
 
 
-### `delta`
+### `delta` {#satpp.astronomy.daylight.delta}
 
 ```python
 def delta(dtm)
@@ -120,7 +120,7 @@ Solar declination (Spencer 1971).
 :   Declination \[rad\].
 
 
-### `zenith`
+### `zenith` {#satpp.astronomy.daylight.zenith}
 
 ```python
 def zenith(dtm, lat)
@@ -145,7 +145,7 @@ Solar zenith angle at a given date and local solar time.
 :   Zenith angle \[rad\].
 
 
-### `zenith_time`
+### `zenith_time` {#satpp.astronomy.daylight.zenith_time}
 
 ```python
 def zenith_time(dtm, lat, zenith_deg, return_dtm=True)
@@ -176,7 +176,7 @@ Morning time at which the sun reaches a given zenith angle.
 :   Time before noon at which the zenith angle is `zenith_deg`. For a scalar angle the sun never reaches, None (or -1.0 if `return_dtm` is False). For an array, decimal hours with -1 where the angle is never reached and 0 where the sun never sets.
 
 
-### `decimal_hour_to_dtm`
+### `decimal_hour_to_dtm` {#satpp.astronomy.daylight.decimal_hour_to_dtm}
 
 ```python
 def decimal_hour_to_dtm(dtm, hour)
@@ -201,7 +201,7 @@ Combine a date and a decimal hour into a Timestamp.
 :   Date at the given hour, to the second.
 
 
-### `sunrise`
+### `sunrise` {#satpp.astronomy.daylight.sunrise}
 
 ```python
 def sunrise(dtm, lat, return_dtm=True, return_all=False)
@@ -238,7 +238,7 @@ Time of sunrise.
 :   Latitude \[rad\], only if `return_all` is True.
 
 
-### `time_range`
+### `time_range` {#satpp.astronomy.daylight.time_range}
 
 ```python
 def time_range(dtm, lat, steps=12, zenith_deg=None)
@@ -269,7 +269,7 @@ Equally spaced times between sunrise and the symmetric afternoon time.
 :   Times from the start to its mirror image about noon.
 
 
-### `daylength_hours`
+### `daylength_hours` {#satpp.astronomy.daylight.daylength_hours}
 
 ```python
 def daylength_hours(dtm, lat)
@@ -294,7 +294,7 @@ Day length consistent with `sunrise`.
 :   Day length \[h\], ``2 (12 - sunrise)``.
 
 
-### `time_midpoints`
+### `time_midpoints` {#satpp.astronomy.daylight.time_midpoints}
 
 ```python
 def time_midpoints(dtm, lat, steps=12)
@@ -327,7 +327,7 @@ Integrating a rate over these times with the midpoint rule gives a daily total, 
 :   Interval length \[h\].
 
 
-### `daylength`
+### `daylength` {#satpp.astronomy.daylight.daylength}
 
 ```python
 def daylength(dtm, lat)
@@ -357,7 +357,7 @@ Day length with the Brock model.
 
 Forsythe, W. C. et al. (1995). A model comparison for daylength as a function of latitude and day of year. Ecological Modelling, 80, 87-95.
 
-## `satpp.astronomy.solar`
+## `satpp.astronomy.solar` {#satpp.astronomy.solar}
 
 
 ```text
@@ -370,7 +370,7 @@ Thekaekara top-of-atmosphere irradiance, used by the PSM surface-light model, se
 `satpp.astronomy.daylight`.
 ```
 
-### `declination_rad`
+### `declination_rad` {#satpp.astronomy.solar.declination_rad}
 
 ```python
 def declination_rad(yd)
@@ -392,7 +392,7 @@ Solar declination with the OSU/CAFE formula.
 :   Declination \[rad\].
 
 
-### `daylength_days`
+### `daylength_days` {#satpp.astronomy.solar.daylength_days}
 
 ```python
 def daylength_days(lat, yd)
@@ -417,7 +417,7 @@ Day length as a fraction of a day.
 :   Day length \[d\], between 0 (polar night) and 1 (midnight sun).
 
 
-### `daylength_hours`
+### `daylength_hours` {#satpp.astronomy.solar.daylength_hours}
 
 ```python
 def daylength_hours(lat, yd)
@@ -442,7 +442,7 @@ Day length in hours.
 :   Day length \[h\].
 
 
-### `sun_times`
+### `sun_times` {#satpp.astronomy.solar.sun_times}
 
 ```python
 def sun_times(lat, yd)
@@ -467,7 +467,7 @@ Sunrise and sunset in local solar time.
 :   Times \[h\], symmetric about noon.
 
 
-### `noon_zenith_deg`
+### `noon_zenith_deg` {#satpp.astronomy.solar.noon_zenith_deg}
 
 ```python
 def noon_zenith_deg(lat, yd)
@@ -494,7 +494,7 @@ The C code's construction with ``cos(pi)`` reduces to ``|lat - declination|``.
 :   Zenith angle \[degrees\].
 
 
-### `solar_zenith_deg`
+### `solar_zenith_deg` {#satpp.astronomy.solar.solar_zenith_deg}
 
 ```python
 def solar_zenith_deg(lat, yd, hour)
@@ -522,7 +522,7 @@ Solar zenith angle at a given local solar time.
 :   Zenith angle \[degrees\]; values above 90 mean the sun is below the horizon.
 
 
-### `solar_cosine`
+### `solar_cosine` {#satpp.astronomy.solar.solar_cosine}
 
 ```python
 def solar_cosine(lat, yd, frac)
@@ -550,7 +550,7 @@ Cosine of the solar zenith angle at fractions of the photoperiod.
 :   Cosine of the zenith angle, clipped to \[0, 1\].
 
 
-### `mean_daylight_zenith_deg`
+### `mean_daylight_zenith_deg` {#satpp.astronomy.solar.mean_daylight_zenith_deg}
 
 ```python
 def mean_daylight_zenith_deg(lat, yd, n=200)

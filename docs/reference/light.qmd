@@ -2,7 +2,7 @@
 title: "light"
 ---
 
-## `satpp.light`
+## `satpp.light` {#satpp.light}
 
 
 ```text
@@ -22,7 +22,7 @@ underwater
     Propagation with depth: PSM bio-optics, generic Kd propagation, refraction.
 ```
 
-## `satpp.light.clear_sky`
+## `satpp.light.clear_sky` {#satpp.light.clear_sky}
 
 
 ```text
@@ -32,7 +32,7 @@ The Bird (1984) model with the Gregg & Carder (1990) adaptation, as in the PSM
 code. Coefficients are tabulated on 24 bands and interpolated to the model grid.
 ```
 
-### `interpolate_lut`
+### `interpolate_lut` {#satpp.light.clear_sky.interpolate_lut}
 
 ```python
 def interpolate_lut(wavelengths)
@@ -54,7 +54,7 @@ Diffuse-light correction factors interpolated to the model wavelengths.
 :   Correction factors for the zenith angles in ``Irradiance.cd``.
 
 
-### `coefficients`
+### `coefficients` {#satpp.light.clear_sky.coefficients}
 
 ```python
 def coefficients(wavelengths=None)
@@ -76,7 +76,7 @@ Atmospheric coefficients on the model wavelengths.
 :   Ozone (``ao``) and water vapour (``av``) absorption coefficients, band weights, the extraterrestrial irradiance ``extspir`` \[W m-2 um-1\], the ``wavelengths`` and the diffuse correction table ``correction_lut``.
 
 
-### `Irradiance`
+### `Irradiance` {#satpp.light.clear_sky.Irradiance}
 
 ```python
 class Irradiance(zenith_deg, wavelengths=None)
@@ -110,7 +110,7 @@ Clear-sky surface irradiance for given solar zenith angles.
 :   Both spectra, keyed ``direct`` and ``diffuse``.
 
 
-### `all`
+### `all` {#satpp.light.clear_sky.all}
 
 ```python
 def all(zenith_deg, wavelengths=None)
@@ -135,14 +135,14 @@ Clear-sky direct and diffuse irradiance for a zenith angle.
 :   ``direct`` and ``diffuse`` spectra \[W m-2 um-1\].
 
 
-## `satpp.light.diurnal`
+## `satpp.light.diurnal` {#satpp.light.diurnal}
 
 
 ```text
 Distribution of daily PAR over the day.
 ```
 
-### `diurnal_par`
+### `diurnal_par` {#satpp.light.diurnal.diurnal_par}
 
 ```python
 def diurnal_par(PAR_day, lat, yd, hours)
@@ -175,7 +175,7 @@ The shape is cos(zenith) between sunrise and sunset, scaled so that the day inte
 :   PAR \[mol photons m-2 h-1\] at `hours`, zero outside daylight.
 
 
-### `sine_day`
+### `sine_day` {#satpp.light.diurnal.sine_day}
 
 ```python
 def sine_day(PAR_day, daylength_h, t_since_sunrise)
@@ -205,7 +205,7 @@ PAR over a sine-shaped day.
 :   PAR \[mol photons m-2 h-1\].
 
 
-## `satpp.light.spectra`
+## `satpp.light.spectra` {#satpp.light.spectra}
 
 
 ```text
@@ -214,7 +214,7 @@ Spectral shape of surface PAR.
 The ASTM G173 shape on 400-700 nm at 10 nm, as used by the OSU/CAFE C code.
 ```
 
-### `par_spectrum`
+### `par_spectrum` {#satpp.light.spectra.par_spectrum}
 
 ```python
 def par_spectrum(wavelengths=array([...]))
@@ -236,7 +236,7 @@ Normalised spectral shape of PAR.
 :   Spectral shape \[nm-1\] that integrates to 1 over `wavelengths` (trapezoid rule).
 
 
-## `satpp.light.surface`
+## `satpp.light.surface` {#satpp.light.surface}
 
 
 ```text
@@ -247,7 +247,7 @@ direct and diffuse spectra, cloud and albedo corrections, Fresnel reflection, an
 scaling so that the day integrates to the given daily PAR with a sine-shaped day.
 ```
 
-### `instant`
+### `instant` {#satpp.light.surface.instant}
 
 ```python
 def instant(dtm, lat, par, wavelengths=None, cloud=0, verbose=False)
@@ -286,7 +286,7 @@ Clear-sky direct and diffuse spectra (Bird 1984) are corrected for the top-of-at
 :   ``direct``, ``diffuse`` and ``total`` spectra \[Einst m-2 h-1 nm-1\] just below the surface, and ``i_zero``, their integral \[Einst m-2 h-1\]. All zero when the sun is below the horizon.
 
 
-## `satpp.light.underwater`
+## `satpp.light.underwater` {#satpp.light.underwater}
 
 
 ```text
@@ -302,7 +302,7 @@ refracted_mu
     Cosine of the in-water solar zenith angle.
 ```
 
-### `refracted_mu`
+### `refracted_mu` {#satpp.light.underwater.refracted_mu}
 
 ```python
 def refracted_mu(cosz, n=1.341)
@@ -327,7 +327,7 @@ Cosine of the refracted (in-water) solar zenith angle.
 :   Cosine of the in-water zenith angle (Snell's law).
 
 
-### `propagate`
+### `propagate` {#satpp.light.underwater.propagate}
 
 ```python
 def propagate(Ed0, kd, dz)
@@ -357,7 +357,7 @@ Kd is integrated layer by layer with the trapezoid rule.
 :   Irradiance in the units of `Ed0`, equal to `Ed0` at the surface.
 
 
-### `compute_profile`
+### `compute_profile` {#satpp.light.underwater.compute_profile}
 
 ```python
 def compute_profile(chl_profile, zenith_deg, direct, diffuse, yellow_substance=0.3, wavelengths=None, depths=None)

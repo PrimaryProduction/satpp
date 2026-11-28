@@ -2,7 +2,7 @@
 title: "diagnostics"
 ---
 
-## `satpp.diagnostics`
+## `satpp.diagnostics` {#satpp.diagnostics}
 
 
 ```text
@@ -16,7 +16,7 @@ model_pages
     The standard figures of the model pages (imported on demand, needs matplotlib).
 ```
 
-## `satpp.diagnostics.light_fields`
+## `satpp.diagnostics.light_fields` {#satpp.diagnostics.light_fields}
 
 
 ```text
@@ -42,7 +42,7 @@ Inputs follow the catalogue notebooks: surface Chl [mg m-3], SST, MLD, latitude,
 yearday, GIOP-style IOPs (aph_443, adg_443, bbp_443, bbp_s) and Kd(490).
 ```
 
-### `psm`
+### `psm` {#satpp.diagnostics.light_fields.psm}
 
 ```python
 def psm(chl, lat, yd, **_)
@@ -73,7 +73,7 @@ PSM: layer-by-layer optics from the Chl profile, direct and diffuse light.
 :   Light field (see the module docstring).
 
 
-### `smyth05_`
+### `smyth05_` {#satpp.diagnostics.light_fields.smyth05_}
 
 ```python
 def smyth05_(chl, dz=0.5, zmax=250.0, **_)
@@ -104,7 +104,7 @@ Smyth et al. (2005): Lee 2005 Kd from the paper's IOPs, with Chl-linked CDOM.
 :   Light field (see the module docstring).
 
 
-### `morel91`
+### `morel91` {#satpp.diagnostics.light_fields.morel91}
 
 ```python
 def morel91(chl, lat, yd, sst, dz=0.5, zmax=250.0, **_)
@@ -144,7 +144,7 @@ Morel (1991): Case-1 Kd from uniform Chl.
 :   Light field (see the module docstring).
 
 
-### `globcolour_`
+### `globcolour_` {#satpp.diagnostics.light_fields.globcolour_}
 
 ```python
 def globcolour_(chl, lat, yd, sst, mld, dz=0.5, zmax=250.0, **_)
@@ -187,7 +187,7 @@ CMEMS / GlobColour: Case-1 Kd through the Uitz et al. (2006) Chl profile.
 :   Light field (see the module docstring).
 
 
-### `ondrusek01`
+### `ondrusek01` {#satpp.diagnostics.light_fields.ondrusek01}
 
 ```python
 def ondrusek01(chl, lat, yd, sst, dz=0.5, zmax=250.0, **_)
@@ -227,7 +227,7 @@ Ondrusek et al. (2001): Case-1 Kd from uniform Chl.
 :   Light field (see the module docstring).
 
 
-### `uitz10`
+### `uitz10` {#satpp.diagnostics.light_fields.uitz10}
 
 ```python
 def uitz10(chl, lat, yd, sst, mld, dz=0.5, **_)
@@ -267,7 +267,7 @@ Uitz et al. (2010): Case-1 Kd through the Uitz (2006) Chl profile.
 :   Light field (see the module docstring).
 
 
-### `belanger13`
+### `belanger13` {#satpp.diagnostics.light_fields.belanger13}
 
 ```python
 def belanger13(chl, lat, yd, sst, dz=0.5, zmax=250.0, **_)
@@ -307,7 +307,7 @@ Bélanger et al. (2013): Case-1 IOPs with one Lee (2005) Kd for the column.
 :   Light field (see the module docstring).
 
 
-### `arrigo08`
+### `arrigo08` {#satpp.diagnostics.light_fields.arrigo08}
 
 ```python
 def arrigo08(chl, lat, yd, sst, mld, dz=1.0, zmax=250.0, **_)
@@ -350,7 +350,7 @@ Arrigo et al. (2008): its own Kd, with Chl decaying below the MLD.
 :   Light field (see the module docstring).
 
 
-### `arrigo98`
+### `arrigo98` {#satpp.diagnostics.light_fields.arrigo98}
 
 ```python
 def arrigo98(chl, lat, yd, sst, dz=1.0, zmax=250.0, **_)
@@ -390,7 +390,7 @@ Arrigo et al. (1998): the Arrigo 2008 Kd with Chl uniform with depth.
 :   Light field (see the module docstring).
 
 
-### `ma14_`
+### `ma14_` {#satpp.diagnostics.light_fields.ma14_}
 
 ```python
 def ma14_(aph_443, kd490, PAR, dz=0.5, zmax=250.0, **_)
@@ -427,7 +427,7 @@ Ma et al. (2014): Austin & Petzold Kd(l) from Kd(490), Lee 1998 a_ph.
 :   Light field (see the module docstring).
 
 
-### `wrm_`
+### `wrm_` {#satpp.diagnostics.light_fields.wrm_}
 
 ```python
 def wrm_(chl, aph_443, kd490, dz=0.5, zmax=250.0, **_)
@@ -464,7 +464,7 @@ WRMe: Austin & Petzold Kd(l) scaled from Kd(490).
 :   Light field (see the module docstring).
 
 
-### `cafe_`
+### `cafe_` {#satpp.diagnostics.light_fields.cafe_}
 
 ```python
 def cafe_(chl, lat, yd, sst, mld, PAR, aph_443, adg_443, bbp_443, bbp_s, **_)
@@ -507,7 +507,7 @@ CAFE: Lee (2005) Kd at the noon zenith, aph raised below the MLD (Step 9).
 :   Light field (see the module docstring).
 
 
-### `abpm_`
+### `abpm_` {#satpp.diagnostics.light_fields.abpm_}
 
 ```python
 def abpm_(lat, yd, sst, aph_443, adg_443, bbp_443, bbp_s, dz=0.25, zmax=250.0, **_)
@@ -547,7 +547,7 @@ AbPM and Zoffoli (same optics): Lee (2005) Kd at the mean daylight zenith.
 :   Light field (see the module docstring).
 
 
-### `cbpm2`
+### `cbpm2` {#satpp.diagnostics.light_fields.cbpm2}
 
 ```python
 def cbpm2(chl, lat, yd, mld, kd490, bbp_443, PAR, **_)
@@ -590,7 +590,7 @@ CbPM2: nine bands, Austin & Petzold Kd in the mixed layer, Chl-dependent below.
 :   Light field (see the module docstring).
 
 
-### `kpar_morel`
+### `kpar_morel` {#satpp.diagnostics.light_fields.kpar_morel}
 
 ```python
 def kpar_morel(kd490, **_)
@@ -615,7 +615,7 @@ K_PAR from Kd(490) (Morel et al. 2007): Kiefer & Mitchell, Hirawake, DRPP.
 :   Light field (see the module docstring).
 
 
-### `marra`
+### `marra` {#satpp.diagnostics.light_fields.marra}
 
 ```python
 def marra(chl, sst, **_)
@@ -643,7 +643,7 @@ Marra et al. (2003): K_PAR = Kw + a\*(T) Chl(z) + Kx per 2 m layer.
 :   Light field (see the module docstring).
 
 
-### `vgpm_family`
+### `vgpm_family` {#satpp.diagnostics.light_fields.vgpm_family}
 
 ```python
 def vgpm_family(chl, **_)
@@ -668,7 +668,7 @@ VGPM family: only Zeu (Morel & Berthon 1989), with K = 4.6 / Zeu implied.
 :   Light field (see the module docstring).
 
 
-### `dierssen`
+### `dierssen` {#satpp.diagnostics.light_fields.dierssen}
 
 ```python
 def dierssen(chl, **_)
@@ -693,7 +693,7 @@ Dierssen et al. (2000): only Zeu = 48.8 Chl^-0.36, with K = 4.6 / Zeu implied.
 :   Light field (see the module docstring).
 
 
-### `nelson_smith`
+### `nelson_smith` {#satpp.diagnostics.light_fields.nelson_smith}
 
 ```python
 def nelson_smith(chl, **_)
@@ -718,7 +718,7 @@ Howard & Yoder: K_PAR = 0.04 + 0.0088 Chl + 0.054 Chl^0.66 (Nelson & Smith 1991)
 :   Light field (see the module docstring).
 
 
-### `balch`
+### `balch` {#satpp.diagnostics.light_fields.balch}
 
 ```python
 def balch(chl, **_)
@@ -743,7 +743,7 @@ Balch et al. (1992): K = 10^(0.39 log10 Csat - 0.80), with Chl as Csat.
 :   Light field (see the module docstring).
 
 
-### `brewin17_`
+### `brewin17_` {#satpp.diagnostics.light_fields.brewin17_}
 
 ```python
 def brewin17_(chl, mld, version='brewin17', dz=0.5, zmax=250.0, **_)
@@ -780,7 +780,7 @@ Brewin et al. (2017): K_PAR from Zeu, weighted by the Chl profile.
 :   Light field (see the module docstring). Below 1.5 Zp, where the model stops, K is the clear-water value K_c.
 
 
-### `curran18_`
+### `curran18_` {#satpp.diagnostics.light_fields.curran18_}
 
 ```python
 def curran18_(chl, dz=0.5, zmax=250.0, **_)
@@ -811,7 +811,7 @@ Curran et al. (2018): as Brewin et al. (2017), always the stratified profile.
 :   Light field (see the module docstring).
 
 
-### `fox_`
+### `fox_` {#satpp.diagnostics.light_fields.fox_}
 
 ```python
 def fox_(chl, **_)
@@ -836,7 +836,7 @@ Fox et al. (2020, 2022): K_PAR from Chl (Morel et al. 2007), Zeu = 4.6 / K.
 :   Light field (see the module docstring).
 
 
-### `asanuma_`
+### `asanuma_` {#satpp.diagnostics.light_fields.asanuma_}
 
 ```python
 def asanuma_(chl, **_)
@@ -861,7 +861,7 @@ Asanuma et al. (2000): PAR% = 10^\[(-0.025 Chl - 0.017) z + 2\].
 :   Light field (see the module docstring).
 
 
-### `hoepffner94_`
+### `hoepffner94_` {#satpp.diagnostics.light_fields.hoepffner94_}
 
 ```python
 def hoepffner94_(chl, lat, yd, province=5, dz=0.5, zmax=250.0, **_)
@@ -901,7 +901,7 @@ Hoepffner et al. (1994): Prieur & Sathyendranath optics at noon.
 :   Light field (see the module docstring). The mean cosine is that of direct noon light after refraction.
 
 
-### `k490_zeu`
+### `k490_zeu` {#satpp.diagnostics.light_fields.k490_zeu}
 
 ```python
 def k490_zeu(kd490, **_)
@@ -926,7 +926,7 @@ Hill et al. (2013): Kd(490) as K_PAR, with Zeu = 4.6 / Kd(490).
 :   Light field (see the module docstring).
 
 
-### `k490_only`
+### `k490_only` {#satpp.diagnostics.light_fields.k490_only}
 
 ```python
 def k490_only(kd490, **_)
@@ -951,7 +951,7 @@ CbPM 2005 and Arteaga: Kd(490) used as K_PAR for the mixed-layer light.
 :   Light field (see the module docstring).
 
 
-### `all_fields`
+### `all_fields` {#satpp.diagnostics.light_fields.all_fields}
 
 ```python
 def all_fields(**scenario)
@@ -973,7 +973,7 @@ Light fields of every model for one scenario.
 :   Spectral models first, then broadband ones.
 
 
-## `satpp.diagnostics.model_pages`
+## `satpp.diagnostics.model_pages` {#satpp.diagnostics.model_pages}
 
 
 ```text
@@ -1003,7 +1003,7 @@ whose model has only K. Hill 2013 has parameters for the Arctic. CbPM2 is run
 without a nitracline (zno3 = 0).
 ```
 
-### `nitracline`
+### `nitracline` {#satpp.diagnostics.model_pages.nitracline}
 
 ```python
 def nitracline(no3)
@@ -1025,7 +1025,7 @@ Nitracline depth for the scenarios, for Ma et al. (2014).
 :   0 m where surface nitrate is at least 0.5 µM (the paper's threshold), else 100 m, a typical subtropical nitracline (an assumption of these pages).
 
 
-### `light_field_at`
+### `light_field_at` {#satpp.diagnostics.model_pages.light_field_at}
 
 ```python
 def light_field_at(key, lat, yd, PAR, chl, sst, mld, no3=1.0)
@@ -1068,7 +1068,7 @@ Light field of a model for arbitrary inputs.
 :   As `light_field`; the Case-1 IOPs and Kd(490) are derived from `chl`.
 
 
-### `absorption_profile`
+### `absorption_profile` {#satpp.diagnostics.model_pages.absorption_profile}
 
 ```python
 def absorption_profile(key, k)
@@ -1093,7 +1093,7 @@ Phytoplankton absorption at 443 nm against depth, as the model uses it.
 :   Depths \[m\] and absorption at 443 nm (or the broadband value) \[m-1\]; None for a model without an absorption term.
 
 
-### `diurnal_course`
+### `diurnal_course` {#satpp.diagnostics.model_pages.diurnal_course}
 
 ```python
 def diurnal_course(key, k, n=200)
@@ -1124,7 +1124,7 @@ Surface PAR through the day as the model distributes it.
 :   Share of the daily PAR per hour \[h-1\]; for a daily model, the daylight mean (the model itself has no diel cycle).
 
 
-### `plot_absorption`
+### `plot_absorption` {#satpp.diagnostics.model_pages.plot_absorption}
 
 ```python
 def plot_absorption(key)
@@ -1146,7 +1146,7 @@ Phytoplankton absorption a_ph(z, lambda) and a_ph(443) against depth.
 :   Top row: a_ph(z, lambda) per scenario on a common log colour scale. Bottom row: a_ph(443) against depth, the other models in grey.
 
 
-### `plot_surface_light`
+### `plot_surface_light` {#satpp.diagnostics.model_pages.plot_surface_light}
 
 ```python
 def plot_surface_light(key)
@@ -1168,7 +1168,7 @@ Spectrum just below the surface and the course of surface PAR over the day.
 :   Left: E(0-, lambda) / PAR(0-) at noon with the ASTM G173 shape in grey. Right: share of the daily PAR per hour against solar time.
 
 
-### `plot_light`
+### `plot_light` {#satpp.diagnostics.model_pages.plot_light}
 
 ```python
 def plot_light(key)
@@ -1190,7 +1190,7 @@ Spectral irradiance and PAR against depth.
 :   Top row: E(z, lambda) / PAR(0-) per scenario on a common log colour scale, with the model's euphotic depth (white). Bottom row: PAR(z) / PAR(0-), the other models in grey.
 
 
-### `plot_production`
+### `plot_production` {#satpp.diagnostics.model_pages.plot_production}
 
 ```python
 def plot_production(key)
@@ -1212,7 +1212,7 @@ Daily production against depth in the three scenarios.
 :   One panel per scenario; column models are drawn as a uniform layer to their euphotic depth, and the other models are shown in grey.
 
 
-### `plot_npp_summary`
+### `plot_npp_summary` {#satpp.diagnostics.model_pages.plot_npp_summary}
 
 ```python
 def plot_npp_summary(keys, families=None)
@@ -1237,7 +1237,7 @@ Column NPP of many models in the three scenarios, as a dot plot.
 :   One row per model, sorted by the gyre-summer value from lowest (top) to highest, with the column NPP on a log axis. Values below the axis are drawn at its edge as open triangles.
 
 
-### `plot_absorption_uniform`
+### `plot_absorption_uniform` {#satpp.diagnostics.model_pages.plot_absorption_uniform}
 
 ```python
 def plot_absorption_uniform(groups)
@@ -1259,7 +1259,7 @@ Absorption of the models whose a_ph does not change with depth.
 :   Top row: the surface a_ph(lambda) of the spectral models per scenario. Bottom row: a_ph(443) per model (a dot for each scenario panel).
 
 
-### `euphotic_depths`
+### `euphotic_depths` {#satpp.diagnostics.model_pages.euphotic_depths}
 
 ```python
 def euphotic_depths(key)
@@ -1281,7 +1281,7 @@ Euphotic depth of a model and the 1 % depth of its light field.
 :   For the three scenarios: the euphotic depth the model uses \[m\], and the depth where its PAR falls to 1 % of the surface value \[m\] (NaN if deeper than the light field). None for a model without light at depth.
 
 
-### `plot_zeu_summary`
+### `plot_zeu_summary` {#satpp.diagnostics.model_pages.plot_zeu_summary}
 
 ```python
 def plot_zeu_summary(groups)
@@ -1303,7 +1303,7 @@ Euphotic depths of many models in the three scenarios, as a dot plot.
 :   One row per group, sorted by the gyre-summer euphotic depth from shallowest (top) to deepest. Filled dots: the euphotic depth the model uses. Open circles: the 1 % PAR depth of its light field, where it differs by more than 1 m.
 
 
-### `zeu_table`
+### `zeu_table` {#satpp.diagnostics.model_pages.zeu_table}
 
 ```python
 def zeu_table(groups)

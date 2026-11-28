@@ -2,7 +2,7 @@
 title: "physiology"
 ---
 
-## `satpp.physiology`
+## `satpp.physiology` {#satpp.physiology}
 
 
 ```text
@@ -20,7 +20,7 @@ temperature
     Eppley-type maximum growth rate.
 ```
 
-## `satpp.physiology.photoacclimation`
+## `satpp.physiology.photoacclimation` {#satpp.physiology.photoacclimation}
 
 
 ```text
@@ -30,7 +30,7 @@ Photoacclimation of the light-saturation parameter.
 (2013).
 ```
 
-### `ek_prime`
+### `ek_prime` {#satpp.physiology.photoacclimation.ek_prime}
 
 ```python
 def ek_prime(pur_star_umol, ekmax=80.0)
@@ -55,7 +55,7 @@ Photoacclimated saturation irradiance Ek' (Arrigo et al. 2008, Eqs. 13-14).
 :   Ek' \[umol photons m-2 s-1\].
 
 
-## `satpp.physiology.pi_curves`
+## `satpp.physiology.pi_curves` {#satpp.physiology.pi_curves}
 
 
 ```text
@@ -65,7 +65,7 @@ Each function returns P(E) for an initial slope alpha and a maximum Pm, in the
 units those carry.
 ```
 
-### `exponential`
+### `exponential` {#satpp.physiology.pi_curves.exponential}
 
 ```python
 def exponential(E, alpha, pm)
@@ -95,7 +95,7 @@ Webb et al. (1974); Platt et al. (1980) without photoinhibition.
 :   Rate in the units of `pm`.
 
 
-### `smith`
+### `smith` {#satpp.physiology.pi_curves.smith}
 
 ```python
 def smith(E, alpha, pm)
@@ -123,7 +123,7 @@ Smith (1936) P-I curve, ``alpha E / sqrt(1 + (alpha E / Pm)^2)``.
 :   Rate in the units of `pm`.
 
 
-### `tanh`
+### `tanh` {#satpp.physiology.pi_curves.tanh}
 
 ```python
 def tanh(E, alpha, pm)
@@ -151,7 +151,7 @@ Hyperbolic-tangent P-I curve, ``Pm tanh(alpha E / Pm)`` (Jassby & Platt 1976).
 :   Rate in the units of `pm`.
 
 
-## `satpp.physiology.quantum_yield`
+## `satpp.physiology.quantum_yield` {#satpp.physiology.quantum_yield}
 
 
 ```text
@@ -160,7 +160,7 @@ Quantum yield of carbon fixation as a function of light.
 E and K must share units; the models use daily, hourly or instantaneous light.
 ```
 
-### `kiefer_mitchell`
+### `kiefer_mitchell` {#satpp.physiology.quantum_yield.kiefer_mitchell}
 
 ```python
 def kiefer_mitchell(E, phi_m, K, nu=0.0)
@@ -193,7 +193,7 @@ Quantum yield of Kiefer & Mitchell (1983), optionally with photoinhibition.
 :   Quantum yield \[mol C (mol photons)-1\].
 
 
-### `tanh_yield`
+### `tanh_yield` {#satpp.physiology.quantum_yield.tanh_yield}
 
 ```python
 def tanh_yield(E, phi_m, K)
@@ -221,14 +221,14 @@ Quantum yield implied by a tanh P-I curve, ``phi_m tanh(K / E)``.
 :   Quantum yield \[mol C (mol photons)-1\].
 
 
-## `satpp.physiology.temperature`
+## `satpp.physiology.temperature` {#satpp.physiology.temperature}
 
 
 ```text
 Temperature dependence of maximum growth.
 ```
 
-### `eppley_gmax`
+### `eppley_gmax` {#satpp.physiology.temperature.eppley_gmax}
 
 ```python
 def eppley_gmax(sst, g0=0.59, r=0.0633)

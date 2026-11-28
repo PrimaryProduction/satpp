@@ -183,7 +183,7 @@ def module_md(name):
         Markdown.
     """
     mod = importlib.import_module(name)
-    out = [f"## `{name}`\n",
+    out = [f"## `{name}` {{#{name}}}\n",
            "```text\n" + inspect.cleandoc(mod.__doc__ or "") + "\n```"]
     for obj_name, obj in vars(mod).items():
         if obj_name.startswith("_") or getattr(obj, "__module__", None) != name:
@@ -196,7 +196,8 @@ def module_md(name):
             sig = re.sub(r"array\(\[[^\]]*\]\)", "array([...])", sig.replace("\n", " "))
             sig = re.sub(r"\s+", " ", sig)
             kind = "class" if inspect.isclass(obj) else "def"
-            out.append(f"### `{obj_name}`\n\n```python\n{kind} {obj_name}{sig}\n```\n\n"
+            out.append(f"### `{obj_name}` {{#{name}.{obj_name}}}\n\n"
+                       f"```python\n{kind} {obj_name}{sig}\n```\n\n"
                        + doc_md(obj.__doc__))
     return "\n\n".join(out)
 

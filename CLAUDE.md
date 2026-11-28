@@ -53,10 +53,12 @@ The code follows NumPy's guidelines (PEP 8 and numpydoc), enforced with ruff
 - Every model page in `model_notebooks/` starts with the same four sections from
   `satpp.diagnostics.model_pages` (absorption, surface light, light with depth,
   production with depth), followed by the model-specific analysis. A new model needs
-  an entry in `model_pages.MODELS` and the same sections on its page.
+  an entry in `model_pages.MODELS`, the same sections on its page, and a row in
+  `GROUPS` in `docs/scripts/make_model_tables.py`.
 - After changing a model, regenerate the interactive data
-  (`uv run python docs/scripts/make_interactive_data.py`) and the API reference
-  (`uv run python docs/scripts/make_reference.py`).
+  (`uv run python docs/scripts/make_interactive_data.py`), the API reference
+  (`uv run python docs/scripts/make_reference.py`) and the model tables in
+  `index.qmd` and `README.md` (`uv run python docs/scripts/make_model_tables.py`).
 
 ## Before committing
 

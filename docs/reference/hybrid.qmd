@@ -2,7 +2,7 @@
 title: "hybrid"
 ---
 
-## `satpp.hybrid`
+## `satpp.hybrid` {#satpp.hybrid}
 
 
 ```text
@@ -70,7 +70,7 @@ Exact links between the two parameterisations (43.2 = 12 mg C/mmol * 3600 s/h / 
     alpha^B = 43.2 * phi * abar*              P^B_m = alpha^B * Ek
 ```
 
-### `scenario`
+### `scenario` {#satpp.hybrid.scenario}
 
 ```python
 def scenario(date, lat, PAR, chl, mld, sst=15.0, sigma=24.0, rho=0.1, z_m=60.0, yellow_substance=0.3, alpha_b=0.03, pbm=4.0, iops=None, zno3=None, name='')
@@ -128,7 +128,7 @@ Bundle the inputs that all components need.
 :   The inputs, with the date as a Timestamp and the GIOP-style IOPs.
 
 
-### `case1_iops`
+### `case1_iops` {#satpp.hybrid.case1_iops}
 
 ```python
 def case1_iops(chl, yellow_substance=0.3)
@@ -155,7 +155,7 @@ Wrapper of `satpp.optics.case1.giop_inputs`.
 :   ``aph_443``, ``adg_443``, ``bbp_443`` and ``bbp_s``.
 
 
-### `daylength_days`
+### `daylength_days` {#satpp.hybrid.daylength_days}
 
 ```python
 def daylength_days(s)
@@ -177,7 +177,7 @@ Day length of a scenario.
 :   Day length \[d\].
 
 
-### `time_grid`
+### `time_grid` {#satpp.hybrid.time_grid}
 
 ```python
 def time_grid(s, nt)
@@ -210,7 +210,7 @@ Mid-points of `nt` equal intervals between sunrise and sunset.
 :   Interval length \[h\].
 
 
-### `wl_weights`
+### `wl_weights` {#satpp.hybrid.wl_weights}
 
 ```python
 def wl_weights(wl, rule='trapz')
@@ -235,7 +235,7 @@ Weights for integrating over wavelength.
 :   Weights \[nm\].
 
 
-### `psm_to_cafe`
+### `psm_to_cafe` {#satpp.hybrid.psm_to_cafe}
 
 ```python
 def psm_to_cafe(alpha_b, pbm, abar_star)
@@ -265,7 +265,7 @@ Convert PSM P-I parameters to a quantum yield and Ek.
 :   ``phi`` \[mol C (mol photons)-1\] and ``Ek`` \[umol photons m-2 s-1\].
 
 
-### `cafe_to_psm`
+### `cafe_to_psm` {#satpp.hybrid.cafe_to_psm}
 
 ```python
 def cafe_to_psm(phi, Ek, abar_star)
@@ -295,7 +295,7 @@ Convert a quantum yield and Ek to PSM P-I parameters.
 :   ``alpha_b`` and ``pbm``.
 
 
-### `optics_psm`
+### `optics_psm` {#satpp.hybrid.optics_psm}
 
 ```python
 def optics_psm(s, wl, depths)
@@ -323,7 +323,7 @@ PSM optics: Gaussian Chl profile, size-class absorption and Chl backscatter.
 :   ``aphi``, ``a`` and ``bb`` \[m-1\], shape (nz, nl), and ``chl`` \[mg m-3\].
 
 
-### `optics_cafe`
+### `optics_cafe` {#satpp.hybrid.optics_cafe}
 
 ```python
 def optics_cafe(s, wl, depths, ek_umol=None, zeu=None)
@@ -359,7 +359,7 @@ Below the MLD aph follows Eq. 18 with the CAFE Ek(z).
 :   ``aphi``, ``a`` and ``bb`` \[m-1\], ``chl`` and the factor ``aphi_fact``.
 
 
-### `optics_abpm`
+### `optics_abpm` {#satpp.hybrid.optics_abpm}
 
 ```python
 def optics_abpm(s, wl, depths)
@@ -387,7 +387,7 @@ AbPM optics: one aph spectrum (Lee et al. 1998 shape) at all depths.
 :   ``aphi``, ``a`` and ``bb`` \[m-1\], shape (nz, nl), and ``chl``.
 
 
-### `cafe_photoacclimation`
+### `cafe_photoacclimation` {#satpp.hybrid.cafe_photoacclimation}
 
 ```python
 def cafe_photoacclimation(s, optics, wl, depths)
@@ -426,7 +426,7 @@ Kd(490) from Lee et al. (2005) at the noon zenith, K_PAR from Morel et al. (2007
 :   K_PAR \[m-1\].
 
 
-### `light_psm`
+### `light_psm` {#satpp.hybrid.light_psm}
 
 ```python
 def light_psm(s, optics, wl, depths, nt)
@@ -466,7 +466,7 @@ PSM light: clear-sky spectra scaled to daily PAR at the true zenith of each step
 :   Time step \[h\].
 
 
-### `light_cafe`
+### `light_cafe` {#satpp.hybrid.light_cafe}
 
 ```python
 def light_cafe(s, optics, wl, depths, nt)
@@ -508,7 +508,7 @@ Includes the 0.95 surface loss and the scalar factor Eu from Q_PAR (Eq. 11).
 :   Time step \[h\].
 
 
-### `light_abpm`
+### `light_abpm` {#satpp.hybrid.light_abpm}
 
 ```python
 def light_abpm(s, optics, wl, depths, nt)
@@ -550,7 +550,7 @@ AbPM itself is daily and its physiology only uses daily totals.
 :   Time step \[h\].
 
 
-### `kd490_surface`
+### `kd490_surface` {#satpp.hybrid.kd490_surface}
 
 ```python
 def kd490_surface(s, optics, wl)
@@ -580,7 +580,7 @@ Lee et al. (2005) at the mean daylight zenith.
 :   Kd(490) \[m-1\].
 
 
-### `light_wrm`
+### `light_wrm` {#satpp.hybrid.light_wrm}
 
 ```python
 def light_wrm(s, optics, wl, depths, nt)
@@ -620,7 +620,7 @@ WRM light: Kd(l) from Kd(490), constant with depth, scalar irradiance Ed / 0.8.
 :   Time step \[h\].
 
 
-### `physiology_psm`
+### `physiology_psm` {#satpp.hybrid.physiology_psm}
 
 ```python
 def physiology_psm(s, optics, E0, w, alpha_units='umol')
@@ -657,7 +657,7 @@ PSM physiology: spectral alpha^B(l) and P^B_m per unit Chl.
 :   Light-saturated rate \[mg C m-3 h-1\].
 
 
-### `physiology_cafe`
+### `physiology_cafe` {#satpp.hybrid.physiology_cafe}
 
 ```python
 def physiology_cafe(s, optics, E0, w, ek_umol, spectral_factor=1.0, osu_daylength=False)
@@ -700,7 +700,7 @@ CAFE physiology: phi_max(Ek) and saturation against PUR.
 :   Light-saturated rate \[mg C m-3 h-1\].
 
 
-### `physiology_wrm`
+### `physiology_wrm` {#satpp.hybrid.physiology_wrm}
 
 ```python
 def physiology_wrm(s, optics, E0, w, wl, pmax_aph=None, phi_max=None)
@@ -754,7 +754,7 @@ WRMe physiology from Kd(490).
 :   Kd(490) \[m-1\].
 
 
-### `physiology_abpm`
+### `physiology_abpm` {#satpp.hybrid.physiology_abpm}
 
 ```python
 def physiology_abpm(s, optics, E0, w, dt_h, phi_m=0.06, K_phi=10.0, nu=0.01)
@@ -803,7 +803,7 @@ AbPM physiology: production from the daily light dose at each depth.
 :   Daily PAR at depth \[mol photons m-2 d-1\].
 
 
-### `nutrient_factor`
+### `nutrient_factor` {#satpp.hybrid.nutrient_factor}
 
 ```python
 def nutrient_factor(s, depths, mode='cbpm')
@@ -831,7 +831,7 @@ Nutrient (and temperature) stress factor that multiplies production.
 :   Factor in \[0, 1\] at `depths`.
 
 
-### `run`
+### `run` {#satpp.hybrid.run}
 
 ```python
 def run(s, optics='psm', light='psm', physiology='psm', shape=None, nt=24, wavelengths=None, depths=None, zmax=None, spectral_factor=1.0, osu_daylength=False, alpha_units='umol', wl_rule='trapz', nutrient=None, nutrient_models=('cafe', 'abpm'))
@@ -895,7 +895,7 @@ Daily, depth-integrated production from a combination of components.
 :   ``PP`` \[mg C m-2 d-1\], the profiles ``P_z``, ``P_tz``, ``S``, ``Pmax``, ``E_par``, ``E0``, the optics, ``ek_umol``, ``zeu``, ``kdpar``, ``f_nut``, ``depths``, ``wavelengths``, ``shape`` and the ``settings`` used.
 
 
-### `factorial`
+### `factorial` {#satpp.hybrid.factorial}
 
 ```python
 def factorial(s, models=('psm', 'cafe'), optics_models=None, light_models=None, physiology_models=None, **kw)

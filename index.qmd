@@ -20,6 +20,77 @@ site documents the models and what was learned by comparing them.
   and then the same light and optics.
 * **[Reference](docs/reference/index.qmd).** Every module and function.
 
+## The models
+
+<!-- model-tables:start -->
+
+Each model links to its entry in the API reference. The input features are the required arguments of the function; *lat, day* are the latitude and day of year, used for day length and the sun angle.
+
+### Global depth-integrated models
+
+| Model | Type | Input features | Reference |
+|---|---|---|---|
+| [`eppley85.eppley85`](docs/reference/models.qmd#satpp.models.eppley85.eppley85) | Chl only | Chl | Eppley et al. 1985; Berger 1989 |
+| [`morel_berthon89.morel_berthon89`](docs/reference/models.qmd#satpp.models.morel_berthon89.morel_berthon89) | Chl × absorbed light | PAR, Chl | Morel & Berthon 1989 |
+| [`vgpm.vgpm`](docs/reference/models.qmd#satpp.models.vgpm.vgpm) | Chl × P–E | PAR, Chl, SST, lat, day | Behrenfeld & Falkowski 1997 |
+| [`kameda05.kameda05`](docs/reference/models.qmd#satpp.models.kameda05.kameda05) | Chl × P–E | PAR, Chl, SST, lat, day | Kameda & Ishizaka 2005 |
+| [`howard_yoder.howard_yoder`](docs/reference/models.qmd#satpp.models.howard_yoder.howard_yoder) | Chl × P–E | PAR, Chl, SST, MLD | Howard & Yoder 1997; Carr 2002 |
+| [`balch92.balch92`](docs/reference/models.qmd#satpp.models.balch92.balch92) | Chl × P–E | pigment, SST | Balch et al. 1992 |
+| [`hirawake.hirawake`](docs/reference/models.qmd#satpp.models.hirawake.hirawake) | Absorption × yield | PAR, a_ph(443), lat, day | Hirawake et al. 2011 |
+| [`hirata09.hirata09`](docs/reference/models.qmd#satpp.models.hirata09.hirata09) | Absorption × yield | a_ph(443) | Hirata et al. 2009 |
+| [`cbpm05.cbpm05`](docs/reference/models.qmd#satpp.models.cbpm05.cbpm05) | Carbon × growth | Chl, b_bp, PAR, Kd(490), MLD, lat, day | Behrenfeld et al. 2005 |
+| [`arteaga16.arteaga16`](docs/reference/models.qmd#satpp.models.arteaga16.arteaga16) | Carbon × growth | PAR, Chl, SST, NO3, MLD, Kd(490), lat, day | Arteaga et al. 2016 |
+
+### Global depth-resolved models
+
+| Model | Type | Input features | Reference |
+|---|---|---|---|
+| [`psm.daily`](docs/reference/models.qmd#satpp.models.psm.daily) | Chl × P–E | Chl profile, date, PAR, α^B, P^B_m, lat | Platt & Sathyendranath 1988; Kulk et al. 2020 |
+| [`morel91.morel91`](docs/reference/models.qmd#satpp.models.morel91.morel91) | Chl × absorbed light | PAR, Chl, SST, lat, day | Morel 1991; Antoine & Morel 1996 |
+| [`globcolour.globcolour`](docs/reference/models.qmd#satpp.models.globcolour.globcolour) | Chl × absorbed light | PAR, Chl, SST, MLD, lat, day | Antoine & Morel 1996; Uitz et al. 2006 |
+| [`smyth05.smyth05`](docs/reference/models.qmd#satpp.models.smyth05.smyth05) | Chl × absorbed light | PAR, Chl, SST, lat, day | Smyth, Tilstone & Groom 2005 |
+| [`uitz10.uitz10`](docs/reference/models.qmd#satpp.models.uitz10.uitz10) | Chl × absorbed light | PAR, Chl, MLD, lat, day | Uitz et al. 2010 |
+| [`kiefer_mitchell.kiefer_mitchell`](docs/reference/models.qmd#satpp.models.kiefer_mitchell.kiefer_mitchell) | Absorption × yield | PAR, Chl | Kiefer & Mitchell 1983 |
+| [`marra03.marra03`](docs/reference/models.qmd#satpp.models.marra03.marra03) | Absorption × yield | PAR, Chl, SST | Marra, Ho & Trees 2003 |
+| [`abpm.abpm`](docs/reference/models.qmd#satpp.models.abpm.abpm) | Absorption × yield | PAR, a_ph(443), a_dg(443), b_bp(443), b_bp slope, lat, day | Lee et al. 1996; Wu et al. 2024 |
+| [`ma14.ma14`](docs/reference/models.qmd#satpp.models.ma14.ma14) | Absorption × yield | PAR, a_ph(443), Kd(490) | Ma et al. 2014 |
+| [`cafe.cafe`](docs/reference/models.qmd#satpp.models.cafe.cafe) | Absorption × yield | PAR, Chl, MLD, a_ph(443), a_dg(443), b_bp(443), b_bp slope, SST, lat, day | Silsbe et al. 2016 |
+| [`drpp.drpp`](docs/reference/models.qmd#satpp.models.drpp.drpp) | Chl × P–E | PAR, Chl, SST, lat, day | Sundararaman & Shanmugam 2023 |
+| [`asanuma.asanuma`](docs/reference/models.qmd#satpp.models.asanuma.asanuma) | Chl × P–E | PAR, Chl, SST, lat, day | Asanuma et al. 2000 |
+| [`cbpm.cbpm2`](docs/reference/models.qmd#satpp.models.cbpm.cbpm2) | Carbon × growth | Chl, b_bp, PAR, Kd(490), MLD, nitracline depth, day length | Westberry et al. 2008 |
+| [`fox22.fox20`](docs/reference/models.qmd#satpp.models.fox22.fox20) | Carbon × growth | PAR, Chl, MLD, lat, day | Fox et al. 2020 |
+| [`fox22.fox22`](docs/reference/models.qmd#satpp.models.fox22.fox22) | Carbon × growth | PAR, Chl, MLD, lat, day | Fox et al. 2022 |
+
+### Regional models
+
+| Model | Type | Input features | Reference |
+|---|---|---|---|
+| [`dierssen00.dierssen00`](docs/reference/models.qmd#satpp.models.dierssen00.dierssen00) | Chl × P–E | PAR, Chl, lat, day | Dierssen, Vernet & Smith 2000 |
+| [`tripathy12.tripathy12`](docs/reference/models.qmd#satpp.models.tripathy12.tripathy12) | Chl × P–E | PAR, Chl, Zeu | Tripathy et al. 2012 |
+| [`hoepffner94.hoepffner94`](docs/reference/models.qmd#satpp.models.hoepffner94.hoepffner94) | Chl × P–E | PAR, Chl, lat, day | Hoepffner et al. 1994 |
+| [`kahru09.kahru09`](docs/reference/models.qmd#satpp.models.kahru09.kahru09) | Chl × P–E | PAR, Chl, SST, lat, day | Kahru et al. 2009 |
+| [`arrigo08.arrigo98`](docs/reference/models.qmd#satpp.models.arrigo08.arrigo98) | Carbon × growth | PAR, Chl, SST, lat, day | Arrigo et al. 1998 |
+| [`brewin17.brewin17`](docs/reference/models.qmd#satpp.models.brewin17.brewin17) | Chl × P–E | PAR, Chl, lat, day | Brewin et al. 2017 |
+| [`brewin17.curran18`](docs/reference/models.qmd#satpp.models.brewin17.curran18) | Chl × P–E | PAR, Chl, lat, day | Curran et al. 2018 |
+| [`barnes14.barnes14`](docs/reference/models.qmd#satpp.models.barnes14.barnes14) | Absorption × yield | PAR, a_ph(665), K_PAR | Barnes et al. 2014 |
+| [`arrigo08.arrigo08`](docs/reference/models.qmd#satpp.models.arrigo08.arrigo08) | Carbon × growth | PAR, Chl, SST, MLD, lat, day | Arrigo et al. 2008 |
+| [`belanger13.belanger13`](docs/reference/models.qmd#satpp.models.belanger13.belanger13) | Chl × absorbed light | PAR, Chl, lat, day | Bélanger et al. 2013 |
+| [`hill13.hill13`](docs/reference/models.qmd#satpp.models.hill13.hill13) | Chl only | Chl, Kd(490), MLD | Hill & Zimmerman 2010; Hill et al. 2013 |
+| [`ondrusek01.ondrusek01`](docs/reference/models.qmd#satpp.models.ondrusek01.ondrusek01) | Absorption × yield | PAR, Chl, lat, day | Ondrusek et al. 2001 |
+| [`zoffoli18.zoffoli18`](docs/reference/models.qmd#satpp.models.zoffoli18.zoffoli18) | Absorption × yield | PAR, a_ph(443), a_dg(443), b_bp(443), b_bp slope, SST, lat, day | Zoffoli, Lee & Marra 2018 |
+| [`wrm.wrm`](docs/reference/models.qmd#satpp.models.wrm.wrm) | Absorption × yield | PAR, a_ph(440), Kd(490), lat, day | Mili, Lohrenz et al. 2026 |
+
+### Geostationary models
+
+| Model | Type | Input features | Reference |
+|---|---|---|---|
+| [`son05.son05`](docs/reference/models.qmd#satpp.models.son05.son05) | Chl × P–E | PAR, Chl, region, month, lat, day | Son et al. 2005 |
+| [`goci_abpm.goci_abpm`](docs/reference/models.qmd#satpp.models.goci_abpm.goci_abpm) | Absorption × yield | hourly PAR, a_ph(443), a_dg(443), b_bp(443), b_bp slope, lat, day | Wu et al. 2022 |
+| [`asaoka20.asaoka20`](docs/reference/models.qmd#satpp.models.asaoka20.asaoka20) | Chl × P–E | PAR, hourly Chl, K (satellite) | Asaoka et al. 2020 |
+| [`kosc_vgpm.kosc_vgpm`](docs/reference/models.qmd#satpp.models.kosc_vgpm.kosc_vgpm) | Chl × P–E | PAR, Chl, SST, lat, day | KOSC/KIOST; Yoon et al. 2012 |
+
+<!-- model-tables:end -->
+
 ## Main findings
 
 **The models disagree by a factor of 2 to 10.** Run with their own defaults in the
