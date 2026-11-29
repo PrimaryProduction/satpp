@@ -332,8 +332,8 @@ def pages():
     list of Path
         Pages, without the generated API and notes pages.
     """
-    skip = ("_site", ".jupyter", "docs/code/", "docs/models/notes.qmd",
-            "docs/references.qmd")
+    skip = ("_site", ".jupyter", ".ipynb_checkpoints", "docs/code/",
+            "docs/models/notes.qmd", "docs/references.qmd")
     found = sorted(ROOT.glob("*.ipynb")) + sorted(ROOT.glob("*.qmd"))
     for d in ("docs", "model_notebooks"):
         found += sorted((ROOT / d).rglob("*.ipynb")) + sorted((ROOT / d).rglob("*.qmd"))

@@ -264,7 +264,7 @@ The notes are kept in `docs/scripts/model_notes.py`, which also writes them into
 
 ##### Missing information
 
-- The paper uses measured profiles. K_PAR (from Kd(490) with Morel et al. 2007) and the Chl profile (uniform by default) are supplied here.
+- The paper uses measured profiles. K_PAR, from Kd(490) with Morel et al. [-@morel2007], and the Chl profile (uniform by default) are supplied here.
 
 ##### Worth knowing
 
@@ -450,7 +450,7 @@ The notes are kept in `docs/scripts/model_notes.py`, which also writes them into
 
 ##### Missing information
 
-- The paper's default E_k uses the Waters et al. (1994) E_k/E_PAR function, whose coefficients are not printed. The depth × time E_k table (Table 3), which performed as well, is the default here.
+- The paper's default E_k uses the Waters et al. [-@waters1994] E_k/E_PAR function, whose coefficients are not printed. The depth × time E_k table (Table 3), which performed as well, is the default here.
 - The monthly HOT Chl profile parameters are shown only in Fig. 6. The Gaussian takes user parameters.
 - Bricaud a_ph and Case-1 Kd replace the 5S and two-stream light code.
 
@@ -601,7 +601,7 @@ The notes are kept in `docs/scripts/model_notes.py`, which also writes them into
 - **[The absorption-based model (AbPM)](../../model_notebooks/abpm.ipynb).** The coefficients of the `kd_model="lee2013"` option are as commonly cited and have not been checked against Lee et al. [-@lee2013].
 - **[Ma et al. 2014 (absorption, nitracline yield)](../../model_notebooks/ma14.ipynb).** The paper used the GIOP a_ph product, a cloud-corrected SBDART surface spectrum and the Lee et al. [-@lee2007] Zeu. Here a_ph comes from a_ph(443) with Lee et al. [-@lee1998] or from band values, the surface spectrum is the ASTM shape, and Zeu is the 1 % light depth.
 - **[Ma et al. 2014 (absorption, nitracline yield)](../../model_notebooks/ma14.ipynb).** The nitracline comes from the World Ocean Atlas in the paper. It is an input here, and the standard scenarios use a crude two-value rule.
-- **[DRPP (Sundararaman & Shanmugam 2023)](../../model_notebooks/drpp.ipynb).** The paper uses measured profiles. K_PAR (from Kd(490) with Morel et al. 2007) and the Chl profile (uniform by default) are supplied here.
+- **[DRPP (Sundararaman & Shanmugam 2023)](../../model_notebooks/drpp.ipynb).** The paper uses measured profiles. K_PAR, from Kd(490) with Morel et al. [-@morel2007], and the Chl profile (uniform by default) are supplied here.
 - **[Asanuma et al. 2000 (PAR-based, NASDA)](../../model_notebooks/asanuma.ipynb).** The integration depth is not given. The column is integrated to the 0.1 % light depth of Eq. 3.
 - **[Fox et al. 2020 and 2022 (photoacclimation growth)](../../model_notebooks/fox22.ipynb).** The papers used underway PAR at 1 min resolution. Here PAR is the daylight mean, daily PAR divided by day length.
 - **[Fox et al. 2020 and 2022 (photoacclimation growth)](../../model_notebooks/fox22.ipynb).** The absorption ratio a_nw(690)/a_nw(580) needs hyperspectral absorption (in situ, or PACE OCI). The default ratio is 1.
@@ -617,7 +617,7 @@ The notes are kept in `docs/scripts/model_notes.py`, which also writes them into
 - **[Arrigo et al. (2008) polar algorithm](../../model_notebooks/arrigo08.ipynb).** b_bp follows a Morel & Maritorena [-@morel2001]-type relation. The paper cites Smith & Baker [-@smith1981].
 - **[Bélanger et al. (2013) Arctic model](../../model_notebooks/belanger13.ipynb).** The Matsuoka et al. [-@matsuoka2011] Arctic absorption coefficients are not in the paper. Bricaud et al. [-@bricaud1998] is used.
 - **[Bélanger et al. (2013) Arctic model](../../model_notebooks/belanger13.ipynb).** Case-1 IOPs replace the QAA retrievals, and daily PAR spread as cos(zenith) replaces the SBDART cloud tables.
-- **[Ondrusek et al. (2001) HOT full spectral model](../../model_notebooks/ondrusek01.ipynb).** The paper's default E_k uses the Waters et al. (1994) E_k/E_PAR function, whose coefficients are not printed. The depth × time E_k table (Table 3), which performed as well, is the default here.
+- **[Ondrusek et al. (2001) HOT full spectral model](../../model_notebooks/ondrusek01.ipynb).** The paper's default E_k uses the Waters et al. [-@waters1994] E_k/E_PAR function, whose coefficients are not printed. The depth × time E_k table (Table 3), which performed as well, is the default here.
 - **[Ondrusek et al. (2001) HOT full spectral model](../../model_notebooks/ondrusek01.ipynb).** The monthly HOT Chl profile parameters are shown only in Fig. 6. The Gaussian takes user parameters.
 - **[Ondrusek et al. (2001) HOT full spectral model](../../model_notebooks/ondrusek01.ipynb).** Bricaud a_ph and Case-1 Kd replace the 5S and two-stream light code.
 - **[The wavelength-resolved model (WRM, Lohrenz)](../../model_notebooks/wrm.ipynb).** WRM uses measured absorption shapes and P–E parameters. The satellite version (WRMe) gets the P–E parameters from Kd(490), and the absorption shape here is Lee et al. [-@lee1998] unless one is given.

@@ -400,8 +400,8 @@ NOTES = {
     },
     "model_notebooks/drpp.ipynb": {
         "missing": [
-            "The paper uses measured profiles. K_PAR (from Kd(490) with Morel et al. "
-            "2007) and the Chl profile (uniform by default) are supplied here.",
+            "The paper uses measured profiles. K_PAR, from Kd(490) with Morel et al. "
+            "(2007), and the Chl profile (uniform by default) are supplied here.",
         ],
         "note": [
             "The P^B_opt regressions M2 to M8 disagree strongly outside the range "
