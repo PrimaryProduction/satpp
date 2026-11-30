@@ -166,7 +166,7 @@ cython_debug/
 
 
 .DS_Store
-notebooks/.jupyter/
+.jupyter/
 
 # pixi environments
 .pixi
