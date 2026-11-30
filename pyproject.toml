@@ -54,6 +54,8 @@ pythonpath = ["tests"]
 [tool.ruff]
 line-length = 88
 src = ["src", "tests"]
+# Code from the model authors, kept as received.
+extend-exclude = ["src/satpp/original_code"]
 
 [tool.ruff.lint]
 # pycodestyle, pyflakes, isort and numpydoc docstrings (NumPy's own conventions).

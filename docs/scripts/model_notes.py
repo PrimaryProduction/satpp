@@ -50,10 +50,17 @@ NOTES = {
         ],
     },
     "model_notebooks/vgpm.ipynb": {
+        "code": [
+            "Since February 2023 the OSU code (`opp_befa.c`) takes Zeu from surface "
+            "Chl with the Morel et al. (2007) cubic instead of Morel & Berthon "
+            "(1989). `version=\"osu\"` follows the current code. The default keeps "
+            "the paper's Morel & Berthon depth. In the standard scenarios the OSU "
+            "version gives 9 % more in the gyre and 10 % less in the bloom.",
+        ],
         "note": [
-            "The module follows the OSU Ocean Productivity code. The depth-resolved "
-            "form of Behrenfeld & Falkowski (1997) is not included here. DRPP is a "
-            "refit of that idea and has its own page.",
+            "The module follows the OSU Ocean Productivity code before 2023. The "
+            "depth-resolved form of Behrenfeld & Falkowski (1997) is not included "
+            "here. DRPP is a refit of that idea and has its own page.",
         ],
     },
     "model_notebooks/kameda05.ipynb": {
@@ -513,15 +520,29 @@ NOTES = {
     "model_notebooks/brewin17.ipynb": {
         "paper": [
             "Eq. 17 as printed multiplies the local K(z) by z, so the light at depth "
-            "depends on the Chl at that depth only. It gives 110, 52 and 19 mg C m⁻² "
+            "depends on the Chl at that depth only. It gives 109, 51 and 18 mg C m⁻² "
             "d⁻¹ in the worked example, against 140, 65 and 27 in the paper. The "
-            "optical depth ∫K dz gives 142, 67 and 28 and is the default. "
-            "`light=\"printed\"` gives the literal equation.",
-            "The papers are ambiguous on <B>. Brewin et al. (2017) call it the mean "
-            "of the profile and Curran et al. (2018) the mean within the euphotic "
-            "zone. The euphotic-zone mean is closer to the worked example.",
+            "authors' code attenuates layer by layer, which is the optical depth "
+            "∫K dz. `light=\"printed\"` gives the literal equation.",
+            "The papers are ambiguous on <B>, the mean Chl that scales K. Brewin et "
+            "al. (2017) call it the mean of the profile and Curran et al. (2018) the "
+            "mean within the euphotic zone. The authors' code uses the mean of the "
+            "profile to 1.5 Zp.",
+            "Curran et al. (2018) give their own Chl profile parameters in Section "
+            "3.4 (S = 0.432, B_m = 10^(−0.8 log10 B_s − 0.04), ζ_m = 0.492 and "
+            "σ = 0.166), not in Table 1 with the photosynthesis parameters.",
+        ],
+        "code": [
+            "The authors' code integrates on coarse grids, 21 depths to 1.5 Zp and "
+            "13 times from sunrise to sunset. The shelf code steps in whole hours "
+            "from sunrise and so stops up to an hour before sunset. The default "
+            "`numerics=\"original\"` follows the code. `numerics=\"fine\"` raises "
+            "production by 5 % in the worked example and 7 % in the shelf example.",
         ],
         "note": [
+            "Bob Brewin provided Python notebooks of both models. The module "
+            "reproduces them to round-off, including the day length from the upper "
+            "limb of the sun with refraction.",
             "Curran et al. (2018) take their size-class parameters from Brewin et "
             "al. (2017b, Front. Mar. Sci.) and always use the stratified profile.",
         ],

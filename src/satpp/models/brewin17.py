@@ -22,30 +22,41 @@ depth (Z_m):
   α^B_i = α^Bs_i exp(-S^α_i ζ).
 * Light, Eqs. (15)-(19): I_m(0+) = π PAR / (2D), 2 % reflected at the surface,
   I(0-, t) = I_m(0-) sin(π t / D) / 3600 in µmol m-2 s-1 at hourly steps, and
-  I(z, t) = I(0-, t) exp[-K(z) z], with
+  I(z, t) = I(0-, t) exp[-K(z) z] (but see below), with
   K(z) = (K_Zp - K_c) B(z) / <B> + K_c,  K_Zp = 4.6 / Zp,  K_c = 4.6 / Zp(0.01).
-  <B> is the mean Chl of the profile in the euphotic zone.
+  <B> is the mean Chl of the profile down to 1.5 Zp.
 
 * Day length from latitude and day of year with the CBM model of Forsythe et al.
-  (1995), Eqs. (1)-(3), sunrise and sunset at the centre of the sun.
+  (1995), Eqs. (1)-(3), with sunrise and sunset at the upper limb of the sun and
+  refraction (0.8333°).
 
-Eq. (17) as printed multiplies the local K(z) by z, so the light at depth z depends
-on the Chl at z and not on the Chl above it. That reading gives 110, 52 and 19 mg C
-m-2 d-1 for the three classes in the worked example of Sect. 2.6 (20° N, day 150,
-B_s = 0.08, PAR = 50, Z_m = 50 m), against 140, 65 and 27 in the paper. Attenuating
-with the optical depth, ∫ K dz, gives 142, 67 and 28, within 2 %. The module uses the
-integrated form by default (``light='integrated'``); ``light='printed'`` gives the
-literal Eq. (17). The papers are ambiguous on <B>: Brewin et al. (2017) call it the
-mean of the profile, and Curran et al. (2018) the mean over N depths "within the
-euphotic zone". The euphotic-zone mean is closer to the worked example (2 % against
-4 % for the mean to 1.5 Zp).
+Bob Brewin provided Python notebooks of both models. With the default
+``numerics='original'`` this module reproduces them to round-off, and with them
+the worked example of Brewin et al. (2017, Fig. 9: 20° N, day 150, B_s = 0.08,
+PAR = 50, Z_m = 50 m), 140, 65 and 27 mg C m-2 d-1 for the three classes. The
+code settles three points the papers leave open:
+
+* Light is attenuated layer by layer, I(z_i) = I(z_i-1) exp[-K(z_i) Δz], so the
+  light at depth depends on the Chl above it. Eq. (17) as printed, exp[-K(z) z],
+  uses only the Chl at z and gives 109, 51 and 18 in the worked example.
+  ``light='printed'`` gives the literal Eq. (17).
+* <B> is the mean of the profile to 1.5 Zp (Curran et al. 2018 describe it as the
+  mean within the euphotic zone).
+* The day length counts from the upper limb of the sun with refraction.
+
+The code integrates on coarse grids: 21 depths to 1.5 Zp and 13 times from sunrise
+to sunset (Brewin) or whole hours from sunrise, which stops up to an hour before
+sunset (Curran). ``numerics='fine'`` integrates on a fine depth grid with the
+trapezoidal optical depth and hourly steps to sunset. That raises production by
+about 5 % in the worked example (244 against 233) and 7 % in the Curran example.
 
 Curran et al. (2018) retuned the photosynthesis parameters for the UK shelf seas
-(Western English Channel and Celtic Sea, Table 1). They used the size classes < 2,
-2-20 and > 20 µm with the North Atlantic size-class parameters of Brewin et al.
-(2017b, Front. Mar. Sci.): C^m_p,n = 0.82, C^m_p = 0.13, D_p,n = 0.87,
-D_p = 0.73, with S = D / C^m. They kept the euphotic depth of Brewin et al. (2017),
-but always used the stratified (Gaussian) Chl profile, with no mixed-layer depth.
+(Western English Channel and Celtic Sea, Table 1) and the Chl profile (Section 3.4):
+S = 0.432, B_m = 10^(-0.8 log10 B_s - 0.04), ζ_m = 0.492 and σ = 0.166, always
+stratified, with no mixed-layer depth. They used the size classes < 2, 2-20 and
+> 20 µm with the North Atlantic size-class parameters of Brewin et al. (2017b, Front.
+Mar. Sci.): C^m_p,n = 0.82, C^m_p = 0.13, D_p,n = 0.87, D_p = 0.73, with S = D / C^m.
+They kept the euphotic depth of Brewin et al. (2017).
 
 Brewin, R. J. W., Tilstone, G. H., Jackson, T., Cain, T., Miller, P. I., Lange, P. K.,
 Misra, A. & Airs, R. L. (2017). Modelling size-fractionated primary production in the
@@ -65,25 +76,33 @@ import numpy as np
 
 # Brewin et al. (2017), Table 2
 ZEU = dict(qa=1.525, qb=-0.488, qc=-0.020, qd=0.013)
-PROFILE = dict(S=0.325, E=-0.785, F=-0.285, G=-0.219, H=0.719, sigma=0.295)
+# Chl profile parameters: Brewin et al. (2017), Table 2, and Curran et al. (2018),
+# Section 3.4 (zm is a constant there, so G = 0).
+PROFILES = {
+    "brewin17": dict(S=0.325, E=-0.785, F=-0.285, G=-0.219, H=0.719, sigma=0.295),
+    "curran18": dict(S=0.432, E=-0.8, F=-0.04, G=0.0, H=0.492, sigma=0.166),
+}
+PROFILE = PROFILES["brewin17"]
 PARAMS = {
     "brewin17": dict(
         size=dict(Bm12=1.28, Bm1=0.60, S12=0.75, S1=1.21),
         pm=(3.46, 5.13, 6.05), sp=(0.68, 0.59, 0.35),
         alpha=(0.011, 0.014, 0.016), sa=(-0.32, -0.12, -0.07),
         classes=("< 2 µm", "2-10 µm", "> 10 µm"), mixed=True),
-    # Curran et al. (2018), Table 1 (UK shelf); size classes from Brewin et al. 2017b
+    # Curran et al. (2018), Table 1 (UK shelf), with the slopes of S_alpha to three
+    # decimals as in the authors' code; size classes from Brewin et al. 2017b.
     "curran18": dict(
         size=dict(Bm12=0.82, Bm1=0.13, S12=0.87 / 0.82, S1=0.73 / 0.13),
         pm=(5.51, 4.43, 4.27), sp=(0.45, 0.38, 0.49),
-        alpha=(0.062, 0.050, 0.050), sa=(0.30, 0.25, 0.51),
+        alpha=(0.062, 0.050, 0.050), sa=(0.301, 0.254, 0.507),
         classes=("< 2 µm", "2-20 µm", "> 20 µm"), mixed=False),
 }
 SURFACE_REFLECTANCE = 0.02
 CHL_KC = 0.01
+SUN_ALTITUDE = 0.8333   # degrees: sunrise and sunset at the upper limb, refracted
 
 
-def daylength(lat, yd):
+def daylength(lat, yd, p=SUN_ALTITUDE):
     """Day length from the CBM model of Forsythe et al. (1995).
 
     Parameters
@@ -92,18 +111,23 @@ def daylength(lat, yd):
         Latitude [degrees].
     yd : float or array_like
         Day of year.
+    p : float, optional
+        Angle of the sun's centre below the horizon at sunrise and sunset
+        [degrees]. Default 0.8333, the upper limb with refraction, as in the
+        authors' code; 0 gives sunrise and sunset at the sun's centre.
 
     Returns
     -------
     ndarray
-        Day length [h], sunrise to sunset of the sun's centre.
+        Day length [h].
     """
     yd = np.asarray(yd, float)
     theta = 0.2163108 + 2 * np.arctan(0.9671396 * np.tan(0.00860 * (yd - 186)))
     phi = np.arcsin(0.39795 * np.cos(theta))
     lr = np.deg2rad(lat)
-    arg = np.clip(np.sin(lr) * np.sin(phi) / (np.cos(lr) * np.cos(phi)), -1, 1)
-    return 24.0 - 24.0 / np.pi * np.arccos(arg)
+    arg = ((np.sin(np.deg2rad(p)) + np.sin(lr) * np.sin(phi))
+           / (np.cos(lr) * np.cos(phi)))
+    return 24.0 - 24.0 / np.pi * np.arccos(np.clip(arg, -1, 1))
 
 
 def zeu(chl):
@@ -124,7 +148,7 @@ def zeu(chl):
     return 10.0 ** (q["qa"] + q["qb"] * x + q["qc"] * x**2 + q["qd"] * x**3)
 
 
-def chl_profile(chl, z, zp=None, mld=None):
+def chl_profile(chl, z, zp=None, mld=None, version="brewin17"):
     """Total Chl profile, Eqs. (4)-(5).
 
     Parameters
@@ -138,13 +162,16 @@ def chl_profile(chl, z, zp=None, mld=None):
     mld : float, optional
         Mixed-layer depth [m]. ``None`` always uses the stratified profile, as in
         Curran et al. (2018).
+    version : {'brewin17', 'curran18'}, optional
+        Profile parameters of Brewin et al. (2017, Table 2) or Curran et al. (2018,
+        Section 3.4).
 
     Returns
     -------
     ndarray
         B(z) [mg m-3].
     """
-    p = PROFILE
+    p = PROFILES[version]
     zp = zeu(chl) if zp is None else zp
     zeta = np.asarray(z, float) / zp
     bm = 10.0 ** (p["E"] * np.log10(chl) + p["F"])
@@ -221,15 +248,49 @@ def kpar(b, z, zp):
     Returns
     -------
     ndarray
-        K(z) [m-1].
+        K(z) [m-1]. <B> is the mean of the profile down to 1.5 Zp, as in the
+        authors' code.
     """
     b = np.asarray(b, float)
     kc = 4.6 / zeu(CHL_KC)
-    return (4.6 / zp - kc) * b / np.mean(b[np.asarray(z) <= zp]) + kc
+    return (4.6 / zp - kc) * b / np.mean(b[np.asarray(z) <= 1.5 * zp + 1e-9]) + kc
+
+
+def _grids(zp, D, version, numerics, dz):
+    """Depth and time grids.
+
+    Parameters
+    ----------
+    zp : float
+        Euphotic depth [m].
+    D : float
+        Day length [h].
+    version : {'brewin17', 'curran18'}
+        Parameter set.
+    numerics : {'original', 'fine'}
+        Grids of the authors' code, or a fine grid.
+    dz : float
+        Depth step [m] for ``numerics='fine'``.
+
+    Returns
+    -------
+    z, t : ndarray
+        Depths [m] and times after sunrise [h].
+    """
+    if numerics == "original":
+        z = np.linspace(0.0, 1.5 * zp, 21)
+        if version == "curran18":
+            t = np.arange(int(np.floor(D)) + 1, dtype=float)
+        else:
+            t = np.arange(13) / 12.0 * D
+    else:
+        z = np.arange(0.0, 1.5 * zp + dz / 2, dz)
+        t = np.append(np.arange(0.0, D, 1.0), D)
+    return z, t
 
 
 def brewin17(PAR, chl, lat, yd, mld=None, version="brewin17", light="integrated",
-             dz=0.5, full_output=False):
+             numerics="original", dz=0.5, full_output=False):
     """Daily size-fractionated column NPP.
 
     Parameters
@@ -250,8 +311,14 @@ def brewin17(PAR, chl, lat, yd, mld=None, version="brewin17", light="integrated"
     light : {'integrated', 'printed'}, optional
         Attenuate with the optical depth ∫ K dz (default), or with K(z) z as printed
         in Eq. (17).
+    numerics : {'original', 'fine'}, optional
+        'original' (default) uses the grids of the authors' code: 21 depths to
+        1.5 Zp, layer-by-layer attenuation with K at the bottom of each layer, and
+        13 times from sunrise to sunset (Brewin) or whole hours from sunrise
+        (Curran). 'fine' uses `dz`, the trapezoidal optical depth and hourly steps
+        to sunset.
     dz : float, optional
-        Depth step [m].
+        Depth step [m] for ``numerics='fine'``.
     full_output : bool, optional
         Return a dict of intermediate fields instead of the column total.
 
@@ -272,18 +339,19 @@ def brewin17(PAR, chl, lat, yd, mld=None, version="brewin17", light="integrated"
         out = dict(NPP=0.0, NPP_i=np.zeros(3))
         return out if full_output else 0.0
     zp = float(zeu(chl))
-    z = np.arange(0.0, 1.5 * zp + dz / 2, dz)
-    b = chl_profile(chl, z, zp, mld)
+    z, t = _grids(zp, D, version, numerics, dz)
+    b = chl_profile(chl, z, zp, mld, version)
     bi = np.array(size_classes(b, version))
     k = kpar(b, z, zp)
     if light == "printed":
         tau = k * z
+    elif numerics == "original":
+        tau = np.concatenate([[0.0], np.cumsum(k[1:] * np.diff(z))])
     else:
         tau = np.concatenate([[0.0], np.cumsum(0.5 * (k[1:] + k[:-1]) * np.diff(z))])
     pm, alpha = photophysiology(z / zp, version)
 
     im0 = (1 - SURFACE_REFLECTANCE) * np.pi * PAR * 1e6 / (2 * D)     # µmol m-2 h-1
-    t = np.append(np.arange(0.0, D, 1.0), D)
     i0 = im0 * np.sin(np.pi * t / D) / 3600.0                         # µmol m-2 s-1
     iz = i0[:, None] * np.exp(-tau)[None, :]                         # (nt, nz)
     pb = pm[:, None, :] * (1 - np.exp(-alpha[:, None, :] * iz[None] / pm[:, None, :]))
@@ -296,7 +364,8 @@ def brewin17(PAR, chl, lat, yd, mld=None, version="brewin17", light="integrated"
     return npp
 
 
-def curran18(PAR, chl, lat, yd, light="integrated", dz=0.5, full_output=False):
+def curran18(PAR, chl, lat, yd, light="integrated", numerics="original", dz=0.5,
+             full_output=False):
     """Daily NPP with the UK shelf parameters of Curran et al. (2018).
 
     Parameters
@@ -311,8 +380,10 @@ def curran18(PAR, chl, lat, yd, light="integrated", dz=0.5, full_output=False):
         Day of year.
     light : {'integrated', 'printed'}, optional
         Attenuation, as for :func:`brewin17`.
+    numerics : {'original', 'fine'}, optional
+        Grids, as for :func:`brewin17`.
     dz : float, optional
-        Depth step [m].
+        Depth step [m] for ``numerics='fine'``.
     full_output : bool, optional
         Return a dict of intermediate fields, as for :func:`brewin17`.
 
@@ -321,4 +392,5 @@ def curran18(PAR, chl, lat, yd, light="integrated", dz=0.5, full_output=False):
     float or dict
         Daily NPP [mg C m-2 d-1].
     """
-    return brewin17(PAR, chl, lat, yd, None, "curran18", light, dz, full_output)
+    return brewin17(PAR, chl, lat, yd, None, "curran18", light, numerics, dz,
+                    full_output)

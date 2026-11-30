@@ -880,7 +880,8 @@ def brewin17_(chl, mld, version="brewin17", dz=0.5, zmax=250.0, **_):
     """
     zp = float(brewin17_zeu(chl))
     z = np.arange(0, zmax + dz / 2, dz)
-    b = brewin17_chl_profile(chl, z, zp, None if version == "curran18" else mld)
+    b = brewin17_chl_profile(chl, z, zp, None if version == "curran18" else mld,
+                              version)
     k = brewin17_kpar(b, z, zp)
     k = np.where(z <= 1.5 * zp, k, 4.6 / brewin17_zeu(CHL_KC))
     label = "Curran 2018" if version == "curran18" else "Brewin 2017"

@@ -6,10 +6,10 @@ Each model page ends with a Notes section. This page collects them. The notes li
 
 | Kind | Notes |
 |---|---|
-| Issues in the papers | 36 |
+| Issues in the papers | 37 |
 | Missing information | 49 |
-| Issues in code | 10 |
-| Worth knowing | 48 |
+| Issues in code | 12 |
+| Worth knowing | 49 |
 
 The notes are kept in `docs/scripts/model_notes.py`, which also writes them into the model pages.
 
@@ -37,9 +37,13 @@ The notes are kept in `docs/scripts/model_notes.py`, which also writes them into
 
 #### [VGPM (Behrenfeld & Falkowski 1997)](../../model_notebooks/vgpm.ipynb)
 
+##### Issues in code
+
+- Since February 2023 the OSU code (`opp_befa.c`) takes Zeu from surface Chl with the Morel et al. [-@morel2007] cubic instead of Morel & Berthon [-@morel1989]. `version="osu"` follows the current code. The default keeps the paper's Morel & Berthon depth. In the standard scenarios the OSU version gives 9 % more in the gyre and 10 % less in the bloom.
+
 ##### Worth knowing
 
-- The module follows the OSU Ocean Productivity code. The depth-resolved form of Behrenfeld & Falkowski [-@behrenfeld1997] is not included here. DRPP is a refit of that idea and has its own page.
+- The module follows the OSU Ocean Productivity code before 2023. The depth-resolved form of Behrenfeld & Falkowski [-@behrenfeld1997] is not included here. DRPP is a refit of that idea and has its own page.
 
 
 #### [Kameda & Ishizaka (2005) two-phytoplankton VGPM](../../model_notebooks/kameda05.ipynb)
@@ -383,11 +387,17 @@ The notes are kept in `docs/scripts/model_notes.py`, which also writes them into
 
 ##### Issues in the papers
 
-- Eq. 17 as printed multiplies the local K(z) by z, so the light at depth depends on the Chl at that depth only. It gives 110, 52 and 19 mg C m⁻² d⁻¹ in the worked example, against 140, 65 and 27 in the paper. The optical depth ∫K dz gives 142, 67 and 28 and is the default. `light="printed"` gives the literal equation.
-- The papers are ambiguous on <B>. Brewin et al. [-@brewin2017] call it the mean of the profile and Curran et al. [-@curran2018] the mean within the euphotic zone. The euphotic-zone mean is closer to the worked example.
+- Eq. 17 as printed multiplies the local K(z) by z, so the light at depth depends on the Chl at that depth only. It gives 109, 51 and 18 mg C m⁻² d⁻¹ in the worked example, against 140, 65 and 27 in the paper. The authors' code attenuates layer by layer, which is the optical depth ∫K dz. `light="printed"` gives the literal equation.
+- The papers are ambiguous on <B>, the mean Chl that scales K. Brewin et al. [-@brewin2017] call it the mean of the profile and Curran et al. [-@curran2018] the mean within the euphotic zone. The authors' code uses the mean of the profile to 1.5 Zp.
+- Curran et al. [-@curran2018] give their own Chl profile parameters in Section 3.4 (S = 0.432, B_m = 10^(−0.8 log10 B_s − 0.04), ζ_m = 0.492 and σ = 0.166), not in Table 1 with the photosynthesis parameters.
+
+##### Issues in code
+
+- The authors' code integrates on coarse grids, 21 depths to 1.5 Zp and 13 times from sunrise to sunset. The shelf code steps in whole hours from sunrise and so stops up to an hour before sunset. The default `numerics="original"` follows the code. `numerics="fine"` raises production by 5 % in the worked example and 7 % in the shelf example.
 
 ##### Worth knowing
 
+- Bob Brewin provided Python notebooks of both models. The module reproduces them to round-off, including the day length from the upper limb of the sun with refraction.
 - Curran et al. [-@curran2018] take their size-class parameters from Brewin et al. [-@brewin2017b, Front. Mar. Sci.] and always use the stratified profile.
 
 
@@ -559,8 +569,9 @@ The notes are kept in `docs/scripts/model_notes.py`, which also writes them into
 - **[Tripathy et al. 2012 (VGPM for Ariake Bay)](../../model_notebooks/tripathy12.ipynb).** The median P^B_opt of 62.12 mg C (mg Chl)⁻¹ d⁻¹ is a daily rate from 24 h incubations, while the VGPM P^B_opt is hourly and multiplied by the day length. The module divides by the day length, so the day length drops out. Using 62.12 as an hourly rate would raise production by a factor of the day length.
 - **[Kahru et al. 2009 (VGPM-CAL)](../../model_notebooks/kahru09.ipynb).** The paper prints "10^(LOG10(VGPM)) − 0.1924", which subtracts 0.19 mg C m⁻² d⁻¹. The text says the mean bias in log space is removed, so the offset is put inside the power of ten (VGPM-CAL = 0.642 VGPM).
 - **[Kahru et al. 2009 (VGPM-CAL)](../../model_notebooks/kahru09.ipynb).** The paper says the adjusted model has slope 1.0 against the in situ data, while the VGPM has 0.662. A constant offset in log space cannot change the slope, so that statement cannot be reproduced from the published formula.
-- **[Brewin et al. 2017 and Curran et al. 2018 (size classes)](../../model_notebooks/brewin17.ipynb).** Eq. 17 as printed multiplies the local K(z) by z, so the light at depth depends on the Chl at that depth only. It gives 110, 52 and 19 mg C m⁻² d⁻¹ in the worked example, against 140, 65 and 27 in the paper. The optical depth ∫K dz gives 142, 67 and 28 and is the default. `light="printed"` gives the literal equation.
-- **[Brewin et al. 2017 and Curran et al. 2018 (size classes)](../../model_notebooks/brewin17.ipynb).** The papers are ambiguous on <B>. Brewin et al. [-@brewin2017] call it the mean of the profile and Curran et al. [-@curran2018] the mean within the euphotic zone. The euphotic-zone mean is closer to the worked example.
+- **[Brewin et al. 2017 and Curran et al. 2018 (size classes)](../../model_notebooks/brewin17.ipynb).** Eq. 17 as printed multiplies the local K(z) by z, so the light at depth depends on the Chl at that depth only. It gives 109, 51 and 18 mg C m⁻² d⁻¹ in the worked example, against 140, 65 and 27 in the paper. The authors' code attenuates layer by layer, which is the optical depth ∫K dz. `light="printed"` gives the literal equation.
+- **[Brewin et al. 2017 and Curran et al. 2018 (size classes)](../../model_notebooks/brewin17.ipynb).** The papers are ambiguous on <B>, the mean Chl that scales K. Brewin et al. [-@brewin2017] call it the mean of the profile and Curran et al. [-@curran2018] the mean within the euphotic zone. The authors' code uses the mean of the profile to 1.5 Zp.
+- **[Brewin et al. 2017 and Curran et al. 2018 (size classes)](../../model_notebooks/brewin17.ipynb).** Curran et al. [-@curran2018] give their own Chl profile parameters in Section 3.4 (S = 0.432, B_m = 10^(−0.8 log10 B_s − 0.04), ζ_m = 0.492 and σ = 0.166), not in Table 1 with the photosynthesis parameters.
 - **[Barnes et al. 2014 (absorption at 665 nm)](../../model_notebooks/barnes14.ipynb).** The printed column equation (Eq. 7b) takes the log of the integral and puts the integral inside the regression, which mixes units. The module integrates the depth-resolved regression, as the text describes.
 - **[Arrigo et al. (2008) polar algorithm](../../model_notebooks/arrigo08.ipynb).** The paper writes B with "log". log10 is used, because it reproduces the stated Ek'min and gives realistic acclimation. With ln, Ek' never leaves its minimum.
 - **[Arrigo et al. (2008) polar algorithm](../../model_notebooks/arrigo08.ipynb).** Eq. 1 as extracted reads exp[0.033 (z − MLD)], which grows with depth. The decaying form is used. The paper notes results are insensitive to this choice.
@@ -632,6 +643,7 @@ The notes are kept in `docs/scripts/model_notes.py`, which also writes them into
 
 ### Issues in code
 
+- **[VGPM (Behrenfeld & Falkowski 1997)](../../model_notebooks/vgpm.ipynb).** Since February 2023 the OSU code (`opp_befa.c`) takes Zeu from surface Chl with the Morel et al. [-@morel2007] cubic instead of Morel & Berthon [-@morel1989]. `version="osu"` follows the current code. The default keeps the paper's Morel & Berthon depth. In the standard scenarios the OSU version gives 9 % more in the gyre and 10 % less in the bloom.
 - **[The Platt Sathyendranath Model (PSM)](../../model_notebooks/light_field.ipynb).** `models/psm.py` replaces an earlier, unfinished port that referenced undefined names.
 - **[Marra, Ho & Trees (2003) absorption algorithm](../../model_notebooks/marra03.ipynb).** In the report's MATLAB code the integration depth `dp` is used but only defined in a commented-out line (50 layers, to 98 m). The 1 % light layer is computed and never used. The default here is all 50 layers.
 - **[Marra, Ho & Trees (2003) absorption algorithm](../../model_notebooks/marra03.ipynb).** Each layer is attenuated with its own K_PAR instead of the mean over the layer. This is kept.
@@ -642,6 +654,7 @@ The notes are kept in `docs/scripts/model_notes.py`, which also writes them into
 - **[The CAFE model (Carbon, Absorption, Fluorescence Euphotic-resolving)](../../model_notebooks/cafe.ipynb).** The C code returns negative NPP or NaN for daily PAR below 0.105 mol m⁻² d⁻¹, at polar night, or for non-positive a_φ(443). The module returns NaN.
 - **[CbPM2 (Westberry et al. 2008)](../../model_notebooks/cbpm2.ipynb).** For an MLD of 1 m or less the C code reads index −1 at the first depth (undefined behaviour). Here the first layer below the mixed layer starts from the surface values.
 - **[CbPM2 (Westberry et al. 2008)](../../model_notebooks/cbpm2.ipynb).** The C code returns the sentinel −9999 for a euphotic zone deeper than pure water allows. The module returns NaN (`sentinel=True` restores −9999).
+- **[Brewin et al. 2017 and Curran et al. 2018 (size classes)](../../model_notebooks/brewin17.ipynb).** The authors' code integrates on coarse grids, 21 depths to 1.5 Zp and 13 times from sunrise to sunset. The shelf code steps in whole hours from sunrise and so stops up to an hour before sunset. The default `numerics="original"` follows the code. `numerics="fine"` raises production by 5 % in the worked example and 7 % in the shelf example.
 
 ### Worth knowing
 
@@ -649,7 +662,7 @@ The notes are kept in `docs/scripts/model_notes.py`, which also writes them into
 - **[Eppley et al. 1985 (Chl only)](../../model_notebooks/eppley85.ipynb).** The model has no light, temperature or depth. It is the baseline for what the other models gain from their forcing.
 - **[Morel & Berthon 1989 (ψ*)](../../model_notebooks/morel_berthon89.ipynb).** ψ* is the constant 0.07 m² (g Chl)⁻¹ of Morel [-@morel1978]. Antoine et al. [-@antoine1996b] take ψ* from look-up tables of the full Morel [-@morel1991] model instead. Our Morel [-@morel1991] module implies a ψ* of 0.20 to 0.35, three to five times the constant.
 - **[Morel & Berthon 1989 (ψ*)](../../model_notebooks/morel_berthon89.ipynb).** Production is linear in light, so the dim winter scenario gets one of the lowest values in the catalogue.
-- **[VGPM (Behrenfeld & Falkowski 1997)](../../model_notebooks/vgpm.ipynb).** The module follows the OSU Ocean Productivity code. The depth-resolved form of Behrenfeld & Falkowski [-@behrenfeld1997] is not included here. DRPP is a refit of that idea and has its own page.
+- **[VGPM (Behrenfeld & Falkowski 1997)](../../model_notebooks/vgpm.ipynb).** The module follows the OSU Ocean Productivity code before 2023. The depth-resolved form of Behrenfeld & Falkowski [-@behrenfeld1997] is not included here. DRPP is a refit of that idea and has its own page.
 - **[Kameda & Ishizaka (2005) two-phytoplankton VGPM](../../model_notebooks/kameda05.ipynb).** Joo et al. [-@joo2015] ran the same model for the East/Japan Sea with Zeu = 4.6/Kd(490) from MODIS. It is the `kd490` option, not a separate model.
 - **[Howard & Yoder 1997 and Carr 2002](../../model_notebooks/howard_yoder.ipynb).** The C:Chl of 60 listed in the ATBD is not used in any of its equations.
 - **[Howard & Yoder 1997 and Carr 2002](../../model_notebooks/howard_yoder.ipynb).** E0 is the 24 h mean PAR in W m⁻², because α and Pmax are hourly rates times 24.
@@ -681,6 +694,7 @@ The notes are kept in `docs/scripts/model_notes.py`, which also writes them into
 - **[Tripathy et al. 2012 (VGPM for Ariake Bay)](../../model_notebooks/tripathy12.ipynb).** The paper also tuned the Tassan Chl algorithm to Ariake Bay. That belongs to the input, not to the production model.
 - **[Kahru et al. 2009 (VGPM-CAL)](../../model_notebooks/kahru09.ipynb).** The CalCOFI comparison scaled half-day (dawn to noon) incubations by 1.8 to full-day production.
 - **[Arrigo et al. 1998 (Southern Ocean)](../../model_notebooks/arrigo98.ipynb).** The model is for waters south of 50° S. The standard scenarios show how it behaves elsewhere.
+- **[Brewin et al. 2017 and Curran et al. 2018 (size classes)](../../model_notebooks/brewin17.ipynb).** Bob Brewin provided Python notebooks of both models. The module reproduces them to round-off, including the day length from the upper limb of the sun with refraction.
 - **[Brewin et al. 2017 and Curran et al. 2018 (size classes)](../../model_notebooks/brewin17.ipynb).** Curran et al. [-@curran2018] take their size-class parameters from Brewin et al. [-@brewin2017b, Front. Mar. Sci.] and always use the stratified profile.
 - **[Barnes et al. 2014 (absorption at 665 nm)](../../model_notebooks/barnes14.ipynb).** The model was calibrated at one coastal station (L4) with in situ a_ph. Elsewhere it needs a_ph(665) from an IOP inversion or from Chl.
 - **[Bélanger et al. (2013) Arctic model](../../model_notebooks/belanger13.ipynb).** PUR is normalised by a_ph(443), not by the maximum, as in the paper.

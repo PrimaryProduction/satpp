@@ -1452,30 +1452,41 @@ depth (Z_m):
   α^B_i = α^Bs_i exp(-S^α_i ζ).
 * Light, Eqs. (15)-(19): I_m(0+) = π PAR / (2D), 2 % reflected at the surface,
   I(0-, t) = I_m(0-) sin(π t / D) / 3600 in µmol m-2 s-1 at hourly steps, and
-  I(z, t) = I(0-, t) exp[-K(z) z], with
+  I(z, t) = I(0-, t) exp[-K(z) z] (but see below), with
   K(z) = (K_Zp - K_c) B(z) / <B> + K_c,  K_Zp = 4.6 / Zp,  K_c = 4.6 / Zp(0.01).
-  <B> is the mean Chl of the profile in the euphotic zone.
+  <B> is the mean Chl of the profile down to 1.5 Zp.
 
 * Day length from latitude and day of year with the CBM model of Forsythe et al.
-  (1995), Eqs. (1)-(3), sunrise and sunset at the centre of the sun.
+  (1995), Eqs. (1)-(3), with sunrise and sunset at the upper limb of the sun and
+  refraction (0.8333°).
 
-Eq. (17) as printed multiplies the local K(z) by z, so the light at depth z depends
-on the Chl at z and not on the Chl above it. That reading gives 110, 52 and 19 mg C
-m-2 d-1 for the three classes in the worked example of Sect. 2.6 (20° N, day 150,
-B_s = 0.08, PAR = 50, Z_m = 50 m), against 140, 65 and 27 in the paper. Attenuating
-with the optical depth, ∫ K dz, gives 142, 67 and 28, within 2 %. The module uses the
-integrated form by default (``light='integrated'``); ``light='printed'`` gives the
-literal Eq. (17). The papers are ambiguous on <B>: Brewin et al. (2017) call it the
-mean of the profile, and Curran et al. (2018) the mean over N depths "within the
-euphotic zone". The euphotic-zone mean is closer to the worked example (2 % against
-4 % for the mean to 1.5 Zp).
+Bob Brewin provided Python notebooks of both models. With the default
+``numerics='original'`` this module reproduces them to round-off, and with them
+the worked example of Brewin et al. (2017, Fig. 9: 20° N, day 150, B_s = 0.08,
+PAR = 50, Z_m = 50 m), 140, 65 and 27 mg C m-2 d-1 for the three classes. The
+code settles three points the papers leave open:
+
+* Light is attenuated layer by layer, I(z_i) = I(z_i-1) exp[-K(z_i) Δz], so the
+  light at depth depends on the Chl above it. Eq. (17) as printed, exp[-K(z) z],
+  uses only the Chl at z and gives 109, 51 and 18 in the worked example.
+  ``light='printed'`` gives the literal Eq. (17).
+* <B> is the mean of the profile to 1.5 Zp (Curran et al. 2018 describe it as the
+  mean within the euphotic zone).
+* The day length counts from the upper limb of the sun with refraction.
+
+The code integrates on coarse grids: 21 depths to 1.5 Zp and 13 times from sunrise
+to sunset (Brewin) or whole hours from sunrise, which stops up to an hour before
+sunset (Curran). ``numerics='fine'`` integrates on a fine depth grid with the
+trapezoidal optical depth and hourly steps to sunset. That raises production by
+about 5 % in the worked example (244 against 233) and 7 % in the Curran example.
 
 Curran et al. (2018) retuned the photosynthesis parameters for the UK shelf seas
-(Western English Channel and Celtic Sea, Table 1). They used the size classes < 2,
-2-20 and > 20 µm with the North Atlantic size-class parameters of Brewin et al.
-(2017b, Front. Mar. Sci.): C^m_p,n = 0.82, C^m_p = 0.13, D_p,n = 0.87,
-D_p = 0.73, with S = D / C^m. They kept the euphotic depth of Brewin et al. (2017),
-but always used the stratified (Gaussian) Chl profile, with no mixed-layer depth.
+(Western English Channel and Celtic Sea, Table 1) and the Chl profile (Section 3.4):
+S = 0.432, B_m = 10^(-0.8 log10 B_s - 0.04), ζ_m = 0.492 and σ = 0.166, always
+stratified, with no mixed-layer depth. They used the size classes < 2, 2-20 and
+> 20 µm with the North Atlantic size-class parameters of Brewin et al. (2017b, Front.
+Mar. Sci.): C^m_p,n = 0.82, C^m_p = 0.13, D_p,n = 0.87, D_p = 0.73, with S = D / C^m.
+They kept the euphotic depth of Brewin et al. (2017).
 
 Brewin, R. J. W., Tilstone, G. H., Jackson, T., Cain, T., Miller, P. I., Lange, P. K.,
 Misra, A. & Airs, R. L. (2017). Modelling size-fractionated primary production in the
@@ -1495,7 +1506,7 @@ Units: PAR mol photons m-2 d-1, Chl mg m-3, depths m. Returns mg C m-2 d-1.
 ### `daylength` {#satpp.models.brewin17.daylength}
 
 ```python
-def daylength(lat, yd)
+def daylength(lat, yd, p=0.8333)
 ```
 
 Day length from the CBM model of Forsythe et al. (1995).
@@ -1509,12 +1520,15 @@ Day length from the CBM model of Forsythe et al. (1995).
 `yd` : *float or array_like*
 :   Day of year.
 
+`p` : *float, optional*
+:   Angle of the sun's centre below the horizon at sunrise and sunset \[degrees\]. Default 0.8333, the upper limb with refraction, as in the authors' code; 0 gives sunrise and sunset at the sun's centre.
+
 
 **Returns**
 
 
 `ndarray`
-:   Day length \[h\], sunrise to sunset of the sun's centre.
+:   Day length \[h\].
 
 
 ### `zeu` {#satpp.models.brewin17.zeu}
@@ -1542,7 +1556,7 @@ Euphotic (1 % PAR) depth from surface Chl, Eq. (3).
 ### `chl_profile` {#satpp.models.brewin17.chl_profile}
 
 ```python
-def chl_profile(chl, z, zp=None, mld=None)
+def chl_profile(chl, z, zp=None, mld=None, version='brewin17')
 ```
 
 Total Chl profile, Eqs. (4)-(5).
@@ -1561,6 +1575,9 @@ Total Chl profile, Eqs. (4)-(5).
 
 `mld` : *float, optional*
 :   Mixed-layer depth \[m\]. ``None`` always uses the stratified profile, as in Curran et al. (2018).
+
+`version` : *{'brewin17', 'curran18'}, optional*
+:   Profile parameters of Brewin et al. (2017, Table 2) or Curran et al. (2018, Section 3.4).
 
 
 **Returns**
@@ -1645,13 +1662,13 @@ Depth-dependent PAR attenuation, Eqs. (18)-(19).
 
 
 `ndarray`
-:   K(z) \[m-1\].
+:   K(z) \[m-1\]. <B> is the mean of the profile down to 1.5 Zp, as in the authors' code.
 
 
 ### `brewin17` {#satpp.models.brewin17.brewin17}
 
 ```python
-def brewin17(PAR, chl, lat, yd, mld=None, version='brewin17', light='integrated', dz=0.5, full_output=False)
+def brewin17(PAR, chl, lat, yd, mld=None, version='brewin17', light='integrated', numerics='original', dz=0.5, full_output=False)
 ```
 
 Daily size-fractionated column NPP.
@@ -1680,8 +1697,11 @@ Daily size-fractionated column NPP.
 `light` : *{'integrated', 'printed'}, optional*
 :   Attenuate with the optical depth ∫ K dz (default), or with K(z) z as printed in Eq. (17).
 
+`numerics` : *{'original', 'fine'}, optional*
+:   'original' (default) uses the grids of the authors' code: 21 depths to 1.5 Zp, layer-by-layer attenuation with K at the bottom of each layer, and 13 times from sunrise to sunset (Brewin) or whole hours from sunrise (Curran). 'fine' uses `dz`, the trapezoidal optical depth and hourly steps to sunset.
+
 `dz` : *float, optional*
-:   Depth step \[m\].
+:   Depth step \[m\] for ``numerics='fine'``.
 
 `full_output` : *bool, optional*
 :   Return a dict of intermediate fields instead of the column total.
@@ -1697,7 +1717,7 @@ Daily size-fractionated column NPP.
 ### `curran18` {#satpp.models.brewin17.curran18}
 
 ```python
-def curran18(PAR, chl, lat, yd, light='integrated', dz=0.5, full_output=False)
+def curran18(PAR, chl, lat, yd, light='integrated', numerics='original', dz=0.5, full_output=False)
 ```
 
 Daily NPP with the UK shelf parameters of Curran et al. (2018).
@@ -1720,8 +1740,11 @@ Daily NPP with the UK shelf parameters of Curran et al. (2018).
 `light` : *{'integrated', 'printed'}, optional*
 :   Attenuation, as for :func:`brewin17`.
 
+`numerics` : *{'original', 'fine'}, optional*
+:   Grids, as for :func:`brewin17`.
+
 `dz` : *float, optional*
-:   Depth step \[m\].
+:   Depth step \[m\] for ``numerics='fine'``.
 
 `full_output` : *bool, optional*
 :   Return a dict of intermediate fields, as for :func:`brewin17`.
@@ -5676,9 +5699,9 @@ Class Chl profiles from Uitz et al. (2006), class P-I parameters from Uitz et al
 VGPM vertically generalized production model (Behrenfeld & Falkowski 1997).
 
 Vertically Generalized Production Model (Behrenfeld & Falkowski 1997, L&O 42, 1-20), as
-in the OSU Ocean Productivity code. Depth-integrated; included because it is the parent
-of DRPP (drpp.py), Kameda & Ishizaka (2005) and many regional variants, and because its
-P^B_opt(SST) polynomial is the M1 option of DRPP.
+in the OSU Ocean Productivity code before 2023. Depth-integrated; included because it
+is the parent of DRPP (drpp.py), Kameda & Ishizaka (2005) and many regional
+variants, and because its P^B_opt(SST) polynomial is the M1 option of DRPP.
 
     NPP     = 0.66125 P^B_opt(SST) [E0 / (E0 + 4.1)] Zeu Chl DL
     P^B_opt = 1.2956 + 2.749e-1 T + 6.17e-2 T^2 - 2.05e-2 T^3 + 2.462e-3 T^4
@@ -5687,6 +5710,13 @@ P^B_opt(SST) polynomial is the M1 option of DRPP.
     Zeu     : Morel & Berthon (1989) from the integrated Chl
               Ctot = 38.0 Chl^0.425 (Chl < 1) or 40.2 Chl^0.507;  Zeu = 200 Ctot^-0.293,
               or 568.2 Ctot^-0.746 when that first estimate is <= 102 m
+
+The OSU code (`opp_befa.c`) has taken Zeu from surface Chl with the Morel et al.
+(2007) cubic since February 2023, log10 Zeu = 1.524 - 0.436 X - 0.0145 X^2
++ 0.0186 X^3 with X = log10 Chl, and sets P^B_opt to zero below -10 C.
+``version='osu'`` follows that code. Its Zeu is shallower than Morel & Berthon
+(1989) at high Chl (16 m against 20 m at 5 mg m-3) and deeper in clear water (106 m
+against 97 m at 0.05 mg m-3).
 
 Behrenfeld & Falkowski (1997) also give a depth-resolved form in which P^B(z)/P^B_opt
 depends on relative light; DRPP (Sundararaman & Shanmugam 2023) is a refit of exactly
@@ -5719,7 +5749,7 @@ P^B_opt of the VGPM, a seventh-order polynomial in temperature.
 ### `vgpm` {#satpp.models.vgpm.vgpm}
 
 ```python
-def vgpm(PAR, chl, sst, lat, yd, full_output=False)
+def vgpm(PAR, chl, sst, lat, yd, version='bf97', full_output=False)
 ```
 
 Daily NPP of the VGPM (Behrenfeld & Falkowski 1997).
@@ -5743,6 +5773,9 @@ Daily NPP of the VGPM (Behrenfeld & Falkowski 1997).
 
 `yd` : *float*
 :   Day of the year.
+
+`version` : *{'bf97', 'osu'}, optional*
+:   'bf97' (default) takes Zeu from Morel & Berthon (1989), as in the paper. 'osu' follows the current OSU code: Zeu from Morel et al. (2007) and P^B_opt = 0 below -10 degrees C.
 
 `full_output` : *bool, optional*
 :   Return a dict of intermediate fields instead of the column total.
